@@ -7,6 +7,8 @@ type ButtonProps = {
 	label: string;
 	onPress: () => void;
 	variant?: 'primary' | 'secondary';
+	/** md is the full-width form button; sm fits in a header bar. */
+	size?: 'md' | 'sm';
 	icon?: LucideIcon;
 	isLoading?: boolean;
 	disabled?: boolean;
@@ -18,6 +20,7 @@ export function Button({
 	label,
 	onPress,
 	variant = 'primary',
+	size = 'md',
 	icon: Icon,
 	isLoading = false,
 	disabled = false,
@@ -34,7 +37,8 @@ export function Button({
 			accessibilityRole="button"
 			accessibilityState={{ disabled: disabled || isLoading, busy: isLoading }}
 			className={clsx(
-				'h-12 flex-row items-center justify-center gap-2 rounded-xl border px-4 active:opacity-80',
+				'flex-row items-center justify-center gap-2 border active:opacity-80',
+				size === 'md' ? 'h-12 rounded-xl px-4' : 'h-9 rounded-full px-4',
 				isPrimary ? 'border-primary bg-primary' : 'border-border-strong bg-transparent',
 				(disabled || isLoading) && 'opacity-40',
 				className,
@@ -47,7 +51,8 @@ export function Button({
 			)}
 			<Text
 				className={clsx(
-					'text-[15px] font-semibold',
+					'font-semibold',
+					size === 'md' ? 'text-[15px]' : 'text-[14px]',
 					isPrimary ? 'text-on-primary' : 'text-foreground',
 				)}
 			>
