@@ -47,6 +47,17 @@
 			"typedRoutes": true,
 			"reactCompiler": true
 		},
-		"backgroundColor": "#000000"
+		"backgroundColor": "#000000",
+		"extra": {
+			"router": {
+				"asyncRoutes": {
+					"web": true
+				}
+			},
+			"eas": {
+				"projectId": "97a2ab14-fc8c-4bc5-ba72-415ab6dcd94a"
+			}
+		},
+		"owner": "so-uo"
 	}
 }
