@@ -1,4 +1,4 @@
-# Mexboard Mobile: Quick Access Plan
+# Mexboard: Quick Access Plan (phone and desktop)
 
 Goal, on phone and desktop: **send what's on the phone's clipboard, or copy the newest clip, in one gesture, without hunting for the app.** Opening Mexboard, finding the clip and tapping Copy is three steps too many when you just want the link you copied on your desktop.
 
