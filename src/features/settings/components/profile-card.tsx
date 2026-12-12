@@ -2,9 +2,21 @@ import { Text, View } from 'react-native';
 import { authClient } from '@/features/auth/lib/auth-client';
 import { useActiveSubscription } from '@/features/subscription/hooks/use-active-subscription';
 
+/** "Focus" is the paid plan's name in Polar. */
+function getPlanLabel({
+	hasActiveSubscription,
+	isPaidPlan,
+}: {
+	hasActiveSubscription: boolean;
+	isPaidPlan: boolean;
+}) {
+	if (!hasActiveSubscription) return 'No plan';
+	return isPaidPlan ? 'Focus' : 'Free';
+}
+
 export function ProfileCard() {
 	const { data: session } = authClient.useSession();
-	const { hasActiveSubscription, isPending } = useActiveSubscription();
+	const { hasActiveSubscription, isPaidPlan, isPending } = useActiveSubscription();
 
 	if (!session) return null;
 
@@ -28,7 +40,7 @@ export function ProfileCard() {
 			{!isPending && (
 				<View className="rounded-full border border-border-strong px-2 py-0.5">
 					<Text className="text-[11.5px] font-semibold text-foreground">
-						{hasActiveSubscription ? 'Focus' : 'Free'}
+						{getPlanLabel({ hasActiveSubscription, isPaidPlan })}
 					</Text>
 				</View>
 			)}

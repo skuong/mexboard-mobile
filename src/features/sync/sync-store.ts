@@ -1,5 +1,8 @@
 import { create } from 'zustand';
-import type { SyncConnection, SyncStatus } from '@/features/sync/lib/sync-connection';
+import type { ConnectionStatus, SyncConnection } from '@/features/sync/lib/sync-connection';
+
+/** The connection's status, or 'needs-plan' when the user has no plan and sync stays off. */
+export type SyncStatus = ConnectionStatus | 'needs-plan';
 
 type SyncState = {
 	status: SyncStatus;

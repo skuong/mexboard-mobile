@@ -4,14 +4,16 @@ import { Pressable, Text, View } from 'react-native';
 import type { Clip } from '@/features/clipboard/clip';
 import { ClipContentText } from '@/features/clipboard/components/clip-content-text';
 import { ClipKindIcon } from '@/features/clipboard/components/clip-kind-icon';
+import { useClipSourceLabel } from '@/features/clipboard/hooks/use-clip-source-label';
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
-import { getClipSizeLabel, getClipSourceLabel } from '@/features/clipboard/lib/describe-clip';
+import { getClipSizeLabel } from '@/features/clipboard/lib/describe-clip';
 import { formatRelativeTime } from '@/features/clipboard/lib/format-relative-time';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
 /** Tap copies the clip; long-press opens it in full. */
 export function ClipRow({ clip }: { clip: Clip }) {
 	const colors = useThemeColors();
+	const sourceLabel = useClipSourceLabel(clip);
 
 	return (
 		<Pressable
@@ -25,7 +27,7 @@ export function ClipRow({ clip }: { clip: Clip }) {
 			<View className="min-w-0 flex-1">
 				<ClipContentText clip={clip} numberOfLines={1} />
 				<View className="mt-1.5 flex-row gap-2.5">
-					<Text className="text-[12.5px] text-muted">{getClipSourceLabel(clip)}</Text>
+					<Text className="text-[12.5px] text-muted">{sourceLabel}</Text>
 					<Text className="text-[12.5px] text-muted">{getClipSizeLabel(clip)}</Text>
 					<Text className="ml-auto text-[12.5px] text-muted">
 						{formatRelativeTime(clip.createdAt)}

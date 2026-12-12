@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import { Text, View } from 'react-native';
-import type { SyncStatus } from '@/features/sync/lib/sync-connection';
-import { useSyncStore } from '@/features/sync/sync-store';
+import { type SyncStatus, useSyncStore } from '@/features/sync/sync-store';
 
 const STATUS_LABELS: Record<SyncStatus, string> = {
 	live: 'Live',

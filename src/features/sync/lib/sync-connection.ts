@@ -1,14 +1,14 @@
 import { parseServerMessage } from '@/features/sync/lib/parse-server-message';
 import type { ClientMessage, ServerMessage } from '@/features/sync/lib/sync-protocol';
 
-export type SyncStatus = 'live' | 'connecting' | 'offline' | 'needs-plan';
+export type ConnectionStatus = 'live' | 'connecting' | 'offline';
 
 type SyncConnectionOptions = {
 	url: string;
 	bearerToken: string;
 	/** Asked on every (re)connect: the server sends clips that arrived after this time. */
 	getCatchUpSince: () => number;
-	onStatusChange: (status: SyncStatus) => void;
+	onStatusChange: (status: ConnectionStatus) => void;
 	onMessage: (message: ServerMessage) => void;
 };
 

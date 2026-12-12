@@ -3,8 +3,8 @@ import { QUERY_KEYS } from '@/constants/query-keys';
 import { authClient } from '@/features/auth/lib/auth-client';
 
 /**
- * Whether the signed-in user has a plan, free or paid. Syncing needs one; the server gives
- * every new account the free plan, so this is normally true once signed in.
+ * The signed-in user's plan. Syncing needs one, free or paid; the server gives every new
+ * account the free plan, so a signed-in user normally has one.
  */
 export function useActiveSubscription() {
 	const { data: session } = authClient.useSession();
@@ -18,11 +18,16 @@ export function useActiveSubscription() {
 		enabled: !!session,
 	});
 
-	const activeSubscription = customerState?.activeSubscriptions[0] ?? null;
+	// Right after upgrading, the free plan can still be active next to the paid one
+	// until the server ends it, so the paid plan wins.
+	const subscriptions = customerState?.activeSubscriptions ?? [];
+	const activeSubscription =
+		subscriptions.find((subscription) => subscription.amount > 0) ?? subscriptions[0] ?? null;
 
 	return {
 		activeSubscription,
-		hasActiveSubscription: !!activeSubscription,
+		hasActiveSubscription: activeSubscription !== null,
+		isPaidPlan: (activeSubscription?.amount ?? 0) > 0,
 		isPending,
 	};
 }

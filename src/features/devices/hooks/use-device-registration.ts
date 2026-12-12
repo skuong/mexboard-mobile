@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
+import { QUERY_KEYS } from '@/constants/query-keys';
 import { devicesQuery } from '@/features/devices/devices-query';
 import { useDeviceId } from '@/features/devices/hooks/use-device-id';
 import { registerDevice } from '@/features/devices/lib/register-device';
@@ -24,7 +25,7 @@ export function useDeviceRegistration(sessionToken: string) {
 			const pushTokenResult = notificationsEnabled ? await requestPushToken() : null;
 			const pushToken = pushTokenResult?.status === 'granted' ? pushTokenResult.pushToken : null;
 			await registerDevice(sessionToken, deviceId, { pushToken, showClipInNotifications });
-			await queryClient.invalidateQueries({ queryKey: ['devices'] });
+			await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DEVICES] });
 		};
 
 		register().catch((error) => console.warn('Device registration failed', error));

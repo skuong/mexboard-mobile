@@ -1,6 +1,6 @@
 import { useClipStore } from '@/features/clipboard/clip-store';
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
-import { getDeviceDisplayName } from '@/features/devices/lib/get-device-display-name';
+import { getCachedDeviceName } from '@/features/devices/lib/device-name';
 import type { SyncedClip } from '@/features/sync/lib/sync-protocol';
 import { useToastStore } from '@/features/toast/toast-store';
 import { apiFetch } from '@/lib/api-fetch';
@@ -27,10 +27,10 @@ export async function copyClipFromNotification(
 		return;
 	}
 
-	const clip = await useClipStore.getState().addClip(syncedClip.content, 'received', syncedClip);
+	const clip = await useClipStore.getState().addReceivedClip(syncedClip);
 	await copyClipToSystemClipboard(clip);
 	showToast({
-		title: `Copied from ${getDeviceDisplayName(syncedClip.fromDeviceId)}`,
+		title: `Copied from ${getCachedDeviceName(syncedClip.fromDeviceId)}`,
 		message: clip.content,
 	});
 }

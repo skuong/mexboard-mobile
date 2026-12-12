@@ -3,6 +3,9 @@
  * Mirrors apps/hono/features/realtime-sync/lib/sync-protocol.ts in skuong/mexboard.com.
  */
 
+/** The server ignores longer clips (in characters, as `string.length` counts them). */
+export const MAX_CLIP_CONTENT_LENGTH = 256 * 1024;
+
 export type SyncedClip = {
 	id: string;
 	content: string;
