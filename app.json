@@ -40,7 +40,8 @@
 			"expo-status-bar",
 			"expo-web-browser",
 			"expo-sqlite",
-			"expo-notifications"
+			"expo-notifications",
+			"expo-font"
 		],
 		"experiments": {
 			"typedRoutes": true,

@@ -1,16 +1,22 @@
 import clsx from 'clsx';
 import { TabList, TabSlot, Tabs, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { Inbox, type LucideIcon, Settings } from 'lucide-react-native';
+import type { ComponentRef, Ref } from 'react';
 import { Pressable, Text } from 'react-native';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
 type TabButtonProps = TabTriggerSlotProps & { icon: LucideIcon; label: string };
 
-function TabButton({ icon: Icon, label, isFocused, ...pressableProps }: TabButtonProps) {
+function TabButton({ icon: Icon, label, isFocused, ref, ...pressableProps }: TabButtonProps) {
 	const colors = useThemeColors();
 
 	return (
-		<Pressable {...pressableProps} className="w-20 items-center gap-1 pt-2.5">
+		<Pressable
+			{...pressableProps}
+			// expo-router types this ref against the old class-based View; on RN 0.88 the host element is ReactNativeElement.
+			ref={ref as unknown as Ref<ComponentRef<typeof Pressable>>}
+			className="w-20 items-center gap-1 pt-2.5"
+		>
 			<Icon size={24} strokeWidth={1.75} color={isFocused ? colors.foreground : colors.subtle} />
 			<Text
 				className={clsx('text-[11px] font-medium', isFocused ? 'text-foreground' : 'text-subtle')}
