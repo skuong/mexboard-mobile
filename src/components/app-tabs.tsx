@@ -1,32 +1,25 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
-import { useColorScheme } from 'react-native';
+import { useThemeColors } from '@/theme/use-theme-colors';
 
-import { Colors } from '@/constants/theme';
-
-export default function AppTabs() {
-	const scheme = useColorScheme();
-	const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
+/** The system tab bar on iOS and Android. See app-tabs.web.tsx for web. */
+export function AppTabs() {
+	const colors = useThemeColors();
 
 	return (
 		<NativeTabs
 			backgroundColor={colors.background}
-			indicatorColor={colors.backgroundElement}
-			labelStyle={{ selected: { color: colors.text } }}
+			indicatorColor={colors.surfaceStrong}
+			iconColor={{ default: colors.subtle, selected: colors.foreground }}
+			labelStyle={{ default: { color: colors.subtle }, selected: { color: colors.foreground } }}
 		>
 			<NativeTabs.Trigger name="index">
-				<NativeTabs.Trigger.Label>Clipboards</NativeTabs.Trigger.Label>
-				<NativeTabs.Trigger.Icon
-					src={require('@/assets/images/tabIcons/home.png')}
-					renderingMode="template"
-				/>
+				<NativeTabs.Trigger.Label>Inbox</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Icon sf="doc.on.clipboard" md="content_paste" />
 			</NativeTabs.Trigger>
 
 			<NativeTabs.Trigger name="settings">
 				<NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
-				<NativeTabs.Trigger.Icon
-					src={require('@/assets/images/tabIcons/explore.png')}
-					renderingMode="template"
-				/>
+				<NativeTabs.Trigger.Icon sf="gearshape" md="settings" />
 			</NativeTabs.Trigger>
 		</NativeTabs>
 	);

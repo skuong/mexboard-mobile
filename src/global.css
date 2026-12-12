@@ -4,29 +4,43 @@
 
 @import "nativewind/theme";
 
+/*
+ * Black & white design tokens. Keep in sync with src/theme/colors.ts,
+ * which holds the same values for places that need a raw color (icons, native tabs).
+ */
+@theme {
+	--color-background: var(--mexboard-background);
+	--color-surface: var(--mexboard-surface);
+	--color-surface-strong: var(--mexboard-surface-strong);
+	--color-border: var(--mexboard-border);
+	--color-border-strong: var(--mexboard-border-strong);
+	--color-foreground: var(--mexboard-foreground);
+	--color-muted: var(--mexboard-muted);
+	--color-subtle: var(--mexboard-subtle);
+	--color-primary: var(--mexboard-foreground);
+	--color-on-primary: var(--mexboard-background);
+}
+
 :root {
-	--font-display:
-		Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol, Noto Color Emoji;
-	--font-mono:
-		ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
-	--font-rounded: "SF Pro Rounded", "Hiragino Maru Gothic ProN", Meiryo, "MS PGothic", sans-serif;
-	--font-serif: Georgia, "Times New Roman", serif;
-}
+	/* 1rem = 16px on native too (NativeWind defaults to 14px), so spacing matches web. */
+	font-size: 16px;
+	--mexboard-background: #ffffff;
+	--mexboard-surface: #f7f7f7;
+	--mexboard-surface-strong: #efefef;
+	--mexboard-border: #e6e6e6;
+	--mexboard-border-strong: #d4d4d4;
+	--mexboard-foreground: #000000;
+	--mexboard-muted: #6b6b6b;
+	--mexboard-subtle: #a3a3a3;
 
-@media android {
-	:root {
-		--font-mono: monospace;
-		--font-rounded: normal;
-		--font-serif: serif;
-		--font-sans: normal;
-	}
-}
-
-@media ios {
-	:root {
-		--font-mono: ui-monospace;
-		--font-serif: ui-serif;
-		--font-sans: system-ui;
-		--font-rounded: ui-rounded;
+	@media (prefers-color-scheme: dark) {
+		--mexboard-background: #000000;
+		--mexboard-surface: #0a0a0a;
+		--mexboard-surface-strong: #141414;
+		--mexboard-border: #1f1f1f;
+		--mexboard-border-strong: #2a2a2a;
+		--mexboard-foreground: #ffffff;
+		--mexboard-muted: #a3a3a3;
+		--mexboard-subtle: #5c5c5c;
 	}
 }

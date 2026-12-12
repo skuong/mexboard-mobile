@@ -1,56 +1,75 @@
-# Welcome to your Expo app 👋
+# Mexboard Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The phone companion to [Mexboard](https://github.com/skuong/mexboard), the desktop clipboard manager.
+Clips you copy on your desktop arrive here and land on the phone's clipboard, ready to paste.
+You can also send text from the phone to your desktop.
 
-## Get started
+Built with Expo (SDK 56), Expo Router, NativeWind and better-auth.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting started
 
 ```bash
-npm run reset-project
+pnpm install
+cp .env.example .env   # point it at your Mexboard server
+pnpm ios               # or: pnpm android
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+The app uses native modules (SQLite, haptics, the iOS paste button), so it needs a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/) rather than Expo Go.
+`pnpm web` runs a browser preview.
 
-### Other setup steps
+| Script | What it does |
+| --- | --- |
+| `pnpm lint` / `pnpm lint:fix` | Biome lint and format check |
+| `pnpm typecheck` | TypeScript |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## How syncing works
 
-## Learn more
+The server side lives in [skuong/mexboard.com](https://github.com/skuong/mexboard.com) (`apps/hono`);
+its README documents the API.
 
-To learn more about developing your project with Expo, look at the following resources:
+1. After you sign in, the app checks your plan. Sync is free: every account gets the Free plan,
+   and the paid Focus plan has the same features. The app then registers this phone with
+   `PUT /api/devices/:deviceId`. The device id is random and created once per install.
+2. While the app is on screen it keeps a WebSocket open to `/ws?deviceId=…&protocol=json`.
+   On connect it sends `hello` with the time of the newest clip it has, and the server replies
+   with the clips it missed (kept for 24 hours). Only the newest of those is auto-copied.
+3. A clip that arrives is saved to local history (SQLite) and, if **Auto-copy** is on,
+   written to the system clipboard with a haptic tap and a toast naming the sender.
+4. **Send** passes a clip to your other devices over the same socket.
+5. While the app is closed, the server sends a push notification instead
+   (turn on **Notify when the app is closed** in Settings). Tapping it, or its **Copy** button,
+   opens the app, fetches the clip from `GET /api/clips` and copies it.
+   Notifications only show the clip's text if **Show clip in notifications** is on.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Push notifications setup
 
-## Join the community
+Push tokens come from Expo's push service, which needs an EAS project id:
+run `eas init` once, which writes `extra.eas.projectId` into `app.json`.
+Push notifications only work on real devices, not simulators.
 
-Join our community of developers creating universal apps.
+## Project layout
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+src/
+  app/                 Routes (Expo Router)
+    (tabs)/            Inbox and Settings
+    clip/[id].tsx      Clip detail sheet
+    send.tsx           Send screen
+    sign-in.tsx
+  components/          Shared UI: Button, TextField, Logo, tabs…
+  features/
+    auth/              better-auth client and sign-in forms
+    clipboard/         Clip model, SQLite history, store, Inbox components
+    devices/           Device id and registration with the server
+    notifications/     Push notifications and the Copy action
+    send/              Sending clips
+    settings/          Settings store and rows
+    subscription/      Polar plan check
+    sync/              WebSocket connection and status
+    toast/             In-app notices
+  theme/               Black & white color tokens
+  global.css           The same tokens as Tailwind theme variables
+```
+
+The design is in [docs/design](docs/design).
