@@ -172,9 +172,12 @@ Extensions can't keep a WebSocket open, so they need plain HTTP:
 
 Phase B is where it gets genuinely fast (one press, no screen) on both platforms, so I'd move to it as soon as A ships.
 
-## 10. Open questions
+## 10. Decisions
 
-1. Are quick access features free, or part of the paid plan like sync itself? (They're useless without sync, so they probably follow it.)
-2. OK to require iOS 17+ for widgets and 18+ for controls, with older iOS just getting quick actions, share and Shortcuts?
-3. Should the widget ever show clip text when **Show clip in notifications** is off, or follow that setting exactly as proposed?
-4. Is the desktop app expected to gain the same "send from anywhere" idea (global hotkey)? That would decide whether "Send to which device?" needs to exist on the server soon.
+1. **Plan:** quick access needs sync, and sync needs an account, so it follows the subscription like sync does. Every account gets one: there is a **free plan** in the subscription, so a free subscriber gets quick access too. Signed out, the shortcuts, tiles and widgets show "Sign in to Mexboard" and open the sign-in screen.
+2. **OS versions:** widgets need iOS 17+, Control Center controls iOS 18+. Older iOS gets quick actions, the share sheet and Shortcuts.
+3. **Widget privacy:** widgets show clip text only when **Show clip in notifications** is on; otherwise "New clip from Workstation · tap to copy". Secrets are always masked.
+
+## 11. Open questions
+
+1. Is the desktop app expected to gain the same "send from anywhere" idea (global hotkey)? That would decide whether "Send to which device?" needs to exist on the server soon.
