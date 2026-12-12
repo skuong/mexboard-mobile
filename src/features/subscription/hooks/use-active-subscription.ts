@@ -2,7 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/query-keys';
 import { authClient } from '@/features/auth/lib/auth-client';
 
-/** Whether the signed-in user has a paid plan. Sync is a paid feature, as on desktop. */
+/**
+ * Whether the signed-in user has a plan, free or paid. Syncing needs one; the server gives
+ * every new account the free plan, so this is normally true once signed in.
+ */
 export function useActiveSubscription() {
 	const { data: session } = authClient.useSession();
 

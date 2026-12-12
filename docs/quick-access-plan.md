@@ -1,6 +1,6 @@
 # Mexboard Mobile: Quick Access Plan
 
-Goal: **send what's on the phone's clipboard, or copy the newest clip, in one gesture, without hunting for the app.** Opening Mexboard, finding the clip and tapping Copy is three steps too many when you just want the link you copied on your desktop.
+Goal, on phone and desktop: **send what's on the phone's clipboard, or copy the newest clip, in one gesture, without hunting for the app.** Opening Mexboard, finding the clip and tapping Copy is three steps too many when you just want the link you copied on your desktop.
 
 This plan builds on [design-plan.md](./design-plan.md) and the sync API now on the server (`/ws?deviceId=…&protocol=json`, `GET /api/clips`, `/api/devices`).
 
@@ -162,7 +162,68 @@ Extensions can't keep a WebSocket open, so they need plain HTTP:
 3. Memory: does a React Native share extension fit iOS's limit with our bundle? If not, write that extension in SwiftUI (it's one text view and one button).
 4. `expo-app-intents` and `expo-widgets` compatibility with each other and with SDK 56 in a single build.
 
-## 9. Phasing
+## 9. Desktop (`skuong/mexboard`, Tauri)
+
+### 9.1 What desktop does today
+
+- **Sends every new text copy automatically** while connected (`clipboard/monitoring.rs` → `send_text_via_websocket`). Images aren't sent. There's no way to copy something on the desktop *without* it reaching the phone, password-manager copies included.
+- **Saves received text to history** (`connect_websocket.rs`) but never puts it on the system clipboard.
+- Uses the legacy `/ws/:userId` text protocol, with no device id, so phones label it "desktop".
+- Already has the infrastructure to build on:
+  - **System-wide shortcuts:** the `GlobalShortcutAction` enum, which stores the key combo in settings, sets a default per OS and lets the user rebind it in Preferences.
+  - **CLI subcommands:** `mexboard show` and `mexboard paste-next`. Wayland users bind these in their desktop's keyboard settings.
+  - **Other building blocks:** a tray menu, the `mexboard://` deep link, and Ctrl/Cmd+key simulation with `enigo`.
+
+### 9.2 New: a "when to send" setting
+
+Preferences → Sync → **Send copies to your phone**:
+
+- **Automatically** (today's behaviour, stays the default for existing users).
+- **Only when I ask** (default for new users): copies stay on the desktop until you use one of the actions below.
+
+Either way, skip copies that password managers mark as secret:
+
+| OS | Clipboard type that marks a copy as secret |
+|---|---|
+| macOS | `org.nspasteboard.ConcealedType` |
+| Windows | `ExcludeClipboardContentFromMonitorProcessing` |
+| KDE | `x-kde-passwordManagerHint` |
+
+`arboard` doesn't expose these types, so this needs a small per-OS check next to `read_text`.
+
+### 9.3 New actions, reachable four ways
+
+| Action | Does |
+|---|---|
+| **Send selection** | Presses Ctrl/Cmd+C in the focused app (same `enigo` code as paste), waits for the clipboard to change, sends it. Nothing selected ⇒ sends the current clipboard. Shows "Sent to iPhone". |
+| **Copy latest from phone** | Puts the newest clip received from a phone on the system clipboard. Shows "Copied from iPhone". |
+
+| Entry point | How | Platforms |
+|---|---|---|
+| **Global shortcut** | Two new `GlobalShortcutAction` variants: `SendSelection` (default Control+Alt+S, i.e. ⌃⌥S on macOS) and `CopyLatestFromPhone` (default Control+Alt+G), rebindable in Preferences like the existing two. This is the main entry point, the desktop equivalent of the phone's Action Button. | all |
+| **CLI** | `mexboard send [text]` (text, else stdin, else clipboard) and `mexboard copy-latest`. They go through the running app via `single-instance`, like `paste-next`. Wayland users bind them in system settings; macOS users can call them from Raycast, Alfred or Shortcuts; Windows users from AutoHotkey or PowerToys. | all |
+| **Tray menu** | "Send clipboard to phone", "Copy latest from phone", then the last 3 received clips (click = copy). | all |
+| **Share / context menu** | See 9.4. | per OS |
+
+### 9.4 Share menus
+
+| OS | What's possible | Plan |
+|---|---|---|
+| **macOS** | **Services menu**: select text in any app → right-click → Services → **Send to Mexboard**. Declared with `NSServices` in `Info.plist` plus a small service provider registered at launch (Objective-C via `objc2`). Works in almost every app. A full share-sheet extension needs a separate app-extension target, so that comes later, if at all. | Phase B |
+| **Windows** | The Windows Share target needs package identity (MSIX). Mexboard ships NSIS/MSI, so it can't appear there. Explorer's "Send to" only takes files. | Rely on the shortcut, CLI and tray. Revisit if we ever ship MSIX. |
+| **Linux** | There's no system-wide share menu. `.desktop` file **Actions** add "Send clipboard" and "Copy latest" to the app's launcher right-click menu in GNOME and KDE. | Phase B |
+
+### 9.5 Receiving on desktop
+
+- **Notification on receive:** "Clip from iPhone · github.com/…", with a **Copy** button on macOS and Windows. Linux gets a plain notification; clicking it copies. It follows the same **Show clip in notifications** setting as the phone.
+- An optional **Auto-copy clips from my phone** setting, off by default: writing the desktop clipboard behind the user's back is more surprising on a computer than on a phone.
+
+### 9.6 Prerequisites
+
+1. **Plan screen:** Sync shows "Pricing and plans" only when the user has *no* subscription. Once everyone has the free plan, free users would never see an upgrade. Change it to show the plan's name and an **Upgrade** button when on Free. **This must ship before `POLAR_FREE_PRODUCT_ID` is set on the server.**
+2. **Sync protocol:** move to `/ws?deviceId=…&protocol=json` and register via `PUT /api/devices`, so phones can say "from MacBook" and the desktop gets the catch-up backlog after sleep.
+
+## 10. Phasing
 
 | Phase | Ships | Native code |
 |---|---|---|
@@ -170,14 +231,24 @@ Extensions can't keep a WebSocket open, so they need plain HTTP:
 | **B** | App Intents + two ready-made Shortcuts (iOS); Quick Settings tiles + text-selection menu (Android); Android background "Copy" notification action; `GET /api/clips/latest` | Swift intents, Kotlin module |
 | **C** | Home/Lock-Screen widgets (both), iOS 18 controls, widget refresh from push | widget extension |
 
+Desktop, alongside:
+
+| Phase | Ships |
+|---|---|
+| **A** | Plan screen with Upgrade (9.6.1), JSON protocol + device registration (9.6.2), the "when to send" setting and secret-copy skipping (9.2) |
+| **B** | Send selection and Copy latest from phone, via shortcut, CLI and tray (9.3); macOS Services and Linux `.desktop` actions (9.4); notifications on receive (9.5) |
+
 Phase B is where it gets genuinely fast (one press, no screen) on both platforms, so I'd move to it as soon as A ships.
 
-## 10. Decisions
+## 11. Decisions
 
 1. **Plan:** quick access needs sync, and sync needs an account, so it follows the subscription like sync does. Every account gets one: there is a **free plan** in the subscription, so a free subscriber gets quick access too. Signed out, the shortcuts, tiles and widgets show "Sign in to Mexboard" and open the sign-in screen.
 2. **OS versions:** widgets need iOS 17+, Control Center controls iOS 18+. Older iOS gets quick actions, the share sheet and Shortcuts.
 3. **Widget privacy:** widgets show clip text only when **Show clip in notifications** is on; otherwise "New clip from Workstation · tap to copy". Secrets are always masked.
 
-## 11. Open questions
+4. **Desktop:** gets the same quick send/copy, through a global shortcut, CLI, tray and share menus where the OS has one (§9).
+5. **Free plan:** the server now gives every new user a $0 Polar subscription, and a script covers existing users. Upgrading replaces it; when a paid plan ends, the user goes back to Free (`mexboard.com/apps/hono/README.md` → *Free plan*).
 
-1. Is the desktop app expected to gain the same "send from anywhere" idea (global hotkey)? That would decide whether "Send to which device?" needs to exist on the server soon.
+## 12. Open questions
+
+1. Should "Send selection" go to every device, or should the shortcut pick the most recently active phone? Today the server sends every clip to all of the user's devices.
