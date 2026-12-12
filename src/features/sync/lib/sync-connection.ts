@@ -6,8 +6,6 @@ export type ConnectionStatus = 'live' | 'connecting' | 'offline';
 type SyncConnectionOptions = {
 	url: string;
 	bearerToken: string;
-	/** Asked on every (re)connect: the server sends clips that arrived after this time. */
-	getCatchUpSince: () => number;
 	onStatusChange: (status: ConnectionStatus) => void;
 	onMessage: (message: ServerMessage) => void;
 };
@@ -64,7 +62,6 @@ export class SyncConnection {
 		socket.onopen = () => {
 			this.retryAttempt = 0;
 			this.options.onStatusChange('live');
-			this.send({ type: 'hello', since: this.options.getCatchUpSince() });
 		};
 		socket.onmessage = (event) => {
 			const message = typeof event.data === 'string' ? parseServerMessage(event.data) : null;

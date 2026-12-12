@@ -32,8 +32,7 @@ its README documents the API.
    and the paid Focus plan has the same features. The app then registers this phone with
    `PUT /api/devices/:deviceId`. The device id is random and created once per install.
 2. While the app is on screen it keeps a WebSocket open to `/ws?deviceId=…&protocol=json`.
-   On connect it sends `hello` with the time of the newest clip it has, and the server replies
-   with the clips it missed (kept for 24 hours). Only the newest of those is auto-copied.
+   It only receives clips sent while it's connected: it doesn't ask for the ones it missed.
 3. A clip that arrives is saved to local history (SQLite) and, if **Auto-copy** is on,
    written to the system clipboard with a haptic tap and a toast naming the sender.
 4. **Send** passes a clip to your other devices over the same socket.
