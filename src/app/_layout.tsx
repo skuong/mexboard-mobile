@@ -6,15 +6,17 @@ import { ThemeProvider } from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { authClient } from '@/features/auth/lib/auth-client';
+import { configureNotifications } from '@/features/notifications/lib/configure-notifications';
 import { useApplyThemePreference } from '@/features/settings/hooks/use-apply-theme-preference';
 import { ToastOverlay } from '@/features/toast/toast-overlay';
 import { queryClient } from '@/lib/query-client';
 import { navigationThemes } from '@/theme/navigation-theme';
 
 SplashScreen.preventAutoHideAsync();
+if (Platform.OS !== 'web') configureNotifications();
 
 export default function RootLayout() {
 	const colorScheme = useColorScheme();

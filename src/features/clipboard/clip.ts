@@ -11,8 +11,3 @@ export type Clip = {
 	/** Milliseconds since the epoch. */
 	createdAt: number;
 };
-
-export function createClipId(): string {
-	const randomPart = Math.random().toString(36).slice(2, 10);
-	return `${Date.now()}-${randomPart}`;
-}

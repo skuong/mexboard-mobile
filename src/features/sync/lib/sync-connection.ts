@@ -1,12 +1,15 @@
-import { readClipTextFromMessage } from '@/features/sync/lib/read-clip-text-from-message';
+import { parseServerMessage } from '@/features/sync/lib/parse-server-message';
+import type { ClientMessage, ServerMessage } from '@/features/sync/lib/sync-protocol';
 
 export type SyncStatus = 'live' | 'connecting' | 'offline' | 'needs-plan';
 
 type SyncConnectionOptions = {
 	url: string;
 	bearerToken: string;
+	/** Asked on every (re)connect: the server sends clips that arrived after this time. */
+	getCatchUpSince: () => number;
 	onStatusChange: (status: SyncStatus) => void;
-	onClipText: (text: string) => void;
+	onMessage: (message: ServerMessage) => void;
 };
 
 const FIRST_RETRY_DELAY_MS = 1_000;
@@ -35,9 +38,13 @@ export class SyncConnection {
 	}
 
 	/** Returns false when not connected, so the caller can tell the user. */
-	sendText(text: string): boolean {
+	sendClip(content: string): boolean {
+		return this.send({ type: 'clip', content });
+	}
+
+	private send(message: ClientMessage): boolean {
 		if (this.socket?.readyState !== WebSocket.OPEN) return false;
-		this.socket.send(text);
+		this.socket.send(JSON.stringify(message));
 		return true;
 	}
 
@@ -57,11 +64,11 @@ export class SyncConnection {
 		socket.onopen = () => {
 			this.retryAttempt = 0;
 			this.options.onStatusChange('live');
+			this.send({ type: 'hello', since: this.options.getCatchUpSince() });
 		};
 		socket.onmessage = (event) => {
-			if (typeof event.data !== 'string') return;
-			const text = readClipTextFromMessage(event.data);
-			if (text !== null) this.options.onClipText(text);
+			const message = typeof event.data === 'string' ? parseServerMessage(event.data) : null;
+			if (message) this.options.onMessage(message);
 		};
 		socket.onclose = () => {
 			if (this.socket !== socket || this.isStopped) return;

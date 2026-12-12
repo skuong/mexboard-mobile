@@ -7,9 +7,15 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 type SettingsState = {
 	autoCopyIncomingClips: boolean;
 	hapticsEnabled: boolean;
+	/** Push notifications for clips that arrive while the app is closed. */
+	notificationsEnabled: boolean;
+	/** Whether those notifications show the clip's text. Off by default for privacy. */
+	showClipInNotifications: boolean;
 	themePreference: ThemePreference;
 	setAutoCopyIncomingClips: (enabled: boolean) => void;
 	setHapticsEnabled: (enabled: boolean) => void;
+	setNotificationsEnabled: (enabled: boolean) => void;
+	setShowClipInNotifications: (enabled: boolean) => void;
 	setThemePreference: (preference: ThemePreference) => void;
 };
 
@@ -18,9 +24,13 @@ export const useSettingsStore = create<SettingsState>()(
 		(set) => ({
 			autoCopyIncomingClips: true,
 			hapticsEnabled: true,
+			notificationsEnabled: false,
+			showClipInNotifications: false,
 			themePreference: 'system',
 			setAutoCopyIncomingClips: (enabled) => set({ autoCopyIncomingClips: enabled }),
 			setHapticsEnabled: (enabled) => set({ hapticsEnabled: enabled }),
+			setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
+			setShowClipInNotifications: (enabled) => set({ showClipInNotifications: enabled }),
 			setThemePreference: (preference) => set({ themePreference: preference }),
 		}),
 		{

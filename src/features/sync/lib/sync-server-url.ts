@@ -1,15 +1,11 @@
+import { getServerUrl } from '@/lib/server-url';
+
 /**
- * The WebSocket URL for a user's sync room on the Mexboard server.
- * Uses EXPO_PUBLIC_WEBSOCKET_URL when set, otherwise the auth server's URL with a ws(s) scheme.
+ * The WebSocket URL of the user's sync room. The server picks the room from the session.
+ * Uses EXPO_PUBLIC_WEBSOCKET_URL when set, otherwise the server URL with a ws(s) scheme.
  */
-export function getSyncServerUrl(userId: string): string {
-	const baseUrl =
-		process.env.EXPO_PUBLIC_WEBSOCKET_URL ??
-		process.env.EXPO_PUBLIC_BETTER_AUTH_URL?.replace(/^http/, 'ws');
-
-	if (!baseUrl) {
-		throw new Error('Set EXPO_PUBLIC_WEBSOCKET_URL or EXPO_PUBLIC_BETTER_AUTH_URL');
-	}
-
-	return `${baseUrl.replace(/\/$/, '')}/ws/${encodeURIComponent(userId)}`;
+export function getSyncServerUrl(deviceId: string): string {
+	const baseUrl = process.env.EXPO_PUBLIC_WEBSOCKET_URL ?? getServerUrl().replace(/^http/, 'ws');
+	const query = new URLSearchParams({ deviceId, protocol: 'json' });
+	return `${baseUrl.replace(/\/$/, '')}/ws?${query}`;
 }

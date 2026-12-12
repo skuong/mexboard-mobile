@@ -1,11 +1,13 @@
 import { Vibrate, Zap } from 'lucide-react-native';
 import { ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NotificationsSwitchRow } from '@/features/notifications/components/notifications-switch-row';
 import { ClearHistoryRow } from '@/features/settings/components/clear-history-row';
 import { ManageSubscriptionRow } from '@/features/settings/components/manage-subscription-row';
 import { ProfileCard } from '@/features/settings/components/profile-card';
 import { SettingsGroup } from '@/features/settings/components/settings-group';
 import { SettingsSwitchRow } from '@/features/settings/components/settings-switch-row';
+import { ShowClipInNotificationsRow } from '@/features/settings/components/show-clip-in-notifications-row';
 import { SignOutRow } from '@/features/settings/components/sign-out-row';
 import { ThemePickerRow } from '@/features/settings/components/theme-picker-row';
 import { useSettingsStore } from '@/features/settings/settings-store';
@@ -39,6 +41,8 @@ export default function SettingsScreen() {
 					value={settings.hapticsEnabled}
 					onValueChange={settings.setHapticsEnabled}
 				/>
+				<NotificationsSwitchRow />
+				<ShowClipInNotificationsRow />
 			</SettingsGroup>
 
 			<SettingsGroup title="History & look">

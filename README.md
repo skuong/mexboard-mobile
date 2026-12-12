@@ -25,16 +25,27 @@ The app uses native modules (SQLite, haptics, the iOS paste button), so it needs
 
 ## How syncing works
 
-1. After you sign in, the app checks your plan (sync is a paid feature, as on desktop).
-2. While the app is on screen it keeps a WebSocket open to `/ws/:userId` on the server,
-   which relays text between all of your connected devices.
-3. A clip that arrives is saved to local history (SQLite) and, if **Auto-copy** is on,
-   written to the system clipboard with a haptic tap and a toast.
-4. **Send** writes text to the same socket, so your desktop receives it.
+The server side lives in [skuong/mexboard.com](https://github.com/skuong/mexboard.com) (`apps/hono`);
+its README documents the API.
 
-The socket closes when the app goes to the background, because iOS and Android suspend it anyway.
-Receiving clips while the app is closed needs push notifications from the server;
-see [docs/design-plan.md](docs/design-plan.md).
+1. After you sign in, the app checks your plan (sync is a paid feature, as on desktop) and
+   registers this phone with `PUT /api/devices/:deviceId`. The device id is random and created once per install.
+2. While the app is on screen it keeps a WebSocket open to `/ws?deviceId=…&protocol=json`.
+   On connect it sends `hello` with the time of the newest clip it has, and the server replies
+   with the clips it missed (kept for 24 hours). Only the newest of those is auto-copied.
+3. A clip that arrives is saved to local history (SQLite) and, if **Auto-copy** is on,
+   written to the system clipboard with a haptic tap and a toast naming the sender.
+4. **Send** passes a clip to your other devices over the same socket.
+5. While the app is closed, the server sends a push notification instead
+   (turn on **Notify when the app is closed** in Settings). Tapping it, or its **Copy** button,
+   opens the app, fetches the clip from `GET /api/clips` and copies it.
+   Notifications only show the clip's text if **Show clip in notifications** is on.
+
+### Push notifications setup
+
+Push tokens come from Expo's push service, which needs an EAS project id:
+run `eas init` once, which writes `extra.eas.projectId` into `app.json`.
+Push notifications only work on real devices, not simulators.
 
 ## Project layout
 
@@ -49,6 +60,8 @@ src/
   features/
     auth/              better-auth client and sign-in forms
     clipboard/         Clip model, SQLite history, store, Inbox components
+    devices/           Device id and registration with the server
+    notifications/     Push notifications and the Copy action
     send/              Sending clips
     settings/          Settings store and rows
     subscription/      Polar plan check

@@ -7,7 +7,7 @@ import { useToastStore } from '@/features/toast/toast-store';
  * Returns false when there's no live connection, so nothing was sent.
  */
 export async function sendClip(text: string): Promise<boolean> {
-	const wasSent = useSyncStore.getState().sendText(text);
+	const wasSent = useSyncStore.getState().sendClip(text);
 	if (!wasSent) return false;
 
 	await useClipStore.getState().addClip(text, 'sent');

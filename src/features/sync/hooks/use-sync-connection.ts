@@ -1,7 +1,10 @@
 import { useEffect } from 'react';
 import { authClient } from '@/features/auth/lib/auth-client';
+import { useClipStore } from '@/features/clipboard/clip-store';
+import { getNewestReceivedClipTime } from '@/features/clipboard/lib/get-newest-received-clip-time';
+import { useDeviceId } from '@/features/devices/hooks/use-device-id';
 import { useActiveSubscription } from '@/features/subscription/hooks/use-active-subscription';
-import { handleIncomingClipText } from '@/features/sync/lib/handle-incoming-clip-text';
+import { handleServerMessage } from '@/features/sync/lib/handle-server-message';
 import { SyncConnection } from '@/features/sync/lib/sync-connection';
 import { getSyncServerUrl } from '@/features/sync/lib/sync-server-url';
 import { useSyncStore } from '@/features/sync/sync-store';
@@ -15,14 +18,15 @@ export function useSyncConnection() {
 	const { data: session } = authClient.useSession();
 	const { hasActiveSubscription, isPending: isSubscriptionPending } = useActiveSubscription();
 	const isInForeground = useIsAppInForeground();
+	const deviceId = useDeviceId();
+	const isHistoryLoaded = useClipStore((state) => state.isHistoryLoaded);
 	const setStatus = useSyncStore((state) => state.setStatus);
 	const setConnection = useSyncStore((state) => state.setConnection);
 
-	const userId = session?.user.id;
 	const bearerToken = session?.session.token;
 
 	useEffect(() => {
-		if (!userId || !bearerToken || isSubscriptionPending) return;
+		if (!bearerToken || !deviceId || !isHistoryLoaded || isSubscriptionPending) return;
 
 		if (!hasActiveSubscription) {
 			setStatus('needs-plan');
@@ -31,10 +35,11 @@ export function useSyncConnection() {
 		if (!isInForeground) return;
 
 		const connection = new SyncConnection({
-			url: getSyncServerUrl(userId),
+			url: getSyncServerUrl(deviceId),
 			bearerToken,
+			getCatchUpSince: () => getNewestReceivedClipTime(useClipStore.getState().clips),
 			onStatusChange: setStatus,
-			onClipText: handleIncomingClipText,
+			onMessage: handleServerMessage,
 		});
 		setConnection(connection);
 		connection.start();
@@ -44,8 +49,9 @@ export function useSyncConnection() {
 			setConnection(null);
 		};
 	}, [
-		userId,
 		bearerToken,
+		deviceId,
+		isHistoryLoaded,
 		hasActiveSubscription,
 		isSubscriptionPending,
 		isInForeground,
