@@ -5,7 +5,7 @@ import { Stack } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { authClient } from '@/features/auth/lib/auth-client';
@@ -24,13 +24,18 @@ export default function RootLayout() {
 	const colorScheme = useColorScheme();
 	const { data: session, isPending } = authClient.useSession();
 	const isSignedIn = !!session;
+	// Only the first session check blocks rendering. A signed-out refetch also reports isPending,
+	// and unmounting the navigator then would drop the screen that started it.
+	const [hasCheckedSession, setHasCheckedSession] = useState(false);
 	useApplyThemePreference();
 
 	useEffect(() => {
-		if (!isPending) SplashScreen.hideAsync();
-	}, [isPending]);
+		if (isPending || hasCheckedSession) return;
+		setHasCheckedSession(true);
+		SplashScreen.hideAsync();
+	}, [isPending, hasCheckedSession]);
 
-	if (isPending) return null;
+	if (!hasCheckedSession) return null;
 
 	return (
 		<QueryClientProvider client={queryClient}>
