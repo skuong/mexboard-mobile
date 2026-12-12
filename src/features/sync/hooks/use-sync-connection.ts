@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { authClient } from '@/features/auth/lib/auth-client';
 import { useClipStore } from '@/features/clipboard/clip-store';
-import { getNewestReceivedClipTime } from '@/features/clipboard/lib/get-newest-received-clip-time';
 import { useDeviceId } from '@/features/devices/hooks/use-device-id';
 import { useActiveSubscription } from '@/features/subscription/hooks/use-active-subscription';
 import { handleServerMessage } from '@/features/sync/lib/handle-server-message';
@@ -37,7 +36,6 @@ export function useSyncConnection() {
 		const connection = new SyncConnection({
 			url: getSyncServerUrl(deviceId),
 			bearerToken,
-			getCatchUpSince: () => getNewestReceivedClipTime(useClipStore.getState().clips),
 			onStatusChange: setStatus,
 			onMessage: handleServerMessage,
 		});

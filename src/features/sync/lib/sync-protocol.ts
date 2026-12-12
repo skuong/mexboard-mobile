@@ -14,12 +14,10 @@ export type SyncedClip = {
 	createdAt: number;
 };
 
-export type ClientMessage =
-	| { type: 'clip'; content: string }
-	/** Asks for the clips that arrived after `since` (ms since the epoch). */
-	| { type: 'hello'; since: number };
+/**
+ * The server also understands `hello` and answers it with a `backlog` of missed clips.
+ * The app doesn't send it: clips sent while the app is closed reach it as notifications.
+ */
+export type ClientMessage = { type: 'clip'; content: string };
 
-export type ServerMessage =
-	| { v: 1; type: 'clip'; clip: SyncedClip }
-	/** Clips that arrived while this device was away, oldest first. */
-	| { v: 1; type: 'backlog'; clips: SyncedClip[] };
+export type ServerMessage = { v: 1; type: 'clip'; clip: SyncedClip };

@@ -23,8 +23,5 @@ export function parseServerMessage(frame: string): ServerMessage | null {
 	if (message.type === 'clip' && isSyncedClip(message.clip)) {
 		return { v: 1, type: 'clip', clip: message.clip };
 	}
-	if (message.type === 'backlog' && Array.isArray(message.clips)) {
-		return { v: 1, type: 'backlog', clips: message.clips.filter(isSyncedClip) };
-	}
 	return null;
 }

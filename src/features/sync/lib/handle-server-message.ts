@@ -1,4 +1,3 @@
-import type { Clip } from '@/features/clipboard/clip';
 import { useClipStore } from '@/features/clipboard/clip-store';
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
 import { getCachedDeviceName } from '@/features/devices/lib/device-name';
@@ -23,30 +22,6 @@ async function receiveLiveClip(syncedClip: SyncedClip) {
 	});
 }
 
-/**
- * Clips that arrived while the app was closed. All are saved; only the newest is copied,
- * so an older clip never replaces something newer on the clipboard.
- */
-async function receiveMissedClips(syncedClips: SyncedClip[]) {
-	const knownIds = new Set(useClipStore.getState().clips.map((clip) => clip.id));
-	const newClips = syncedClips.filter((clip) => !knownIds.has(clip.id));
-	if (newClips.length === 0) return;
-
-	const { addReceivedClip } = useClipStore.getState();
-	const savedClips: Clip[] = [];
-	for (const syncedClip of newClips) savedClips.push(await addReceivedClip(syncedClip));
-	// The backlog is oldest first, so the last one saved is the newest.
-	const newestClip = savedClips[savedClips.length - 1];
-	const wasCopied = await tryAutoCopy(newestClip);
-	const clipCountLabel = newClips.length === 1 ? '1 clip' : `${newClips.length} clips`;
-
-	useToastStore.getState().showToast({
-		title: `${clipCountLabel} arrived while you were away`,
-		message: wasCopied ? 'The newest one is on your clipboard.' : undefined,
-	});
-}
-
 export function handleServerMessage(message: ServerMessage) {
-	if (message.type === 'clip') return receiveLiveClip(message.clip);
-	return receiveMissedClips(message.clips);
+	return receiveLiveClip(message.clip);
 }
