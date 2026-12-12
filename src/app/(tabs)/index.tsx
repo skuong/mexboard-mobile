@@ -33,7 +33,7 @@ export default function InboxScreen() {
 						hasEarlierClips={listedClips.length > 0}
 					/>
 				}
-				ListEmptyComponent={latestClip ? null : <InboxEmptyState isSearching={isSearching} />}
+				ListEmptyComponent={latestClip ? undefined : <InboxEmptyState isSearching={isSearching} />}
 				keyboardDismissMode="on-drag"
 				keyboardShouldPersistTaps="handled"
 				contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 120 }}
