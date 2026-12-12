@@ -4,7 +4,8 @@ import { openClipDatabase } from '@/features/clipboard/lib/open-clip-database';
 /** Older clips are deleted as new ones are saved. */
 const MAX_SAVED_CLIPS = 500;
 
-type ClipRow = {
+/** A row of the `clips` table, with its snake_case column names. */
+type ClipDatabaseRow = {
 	id: string;
 	content: string;
 	kind: ClipKind;
@@ -13,7 +14,7 @@ type ClipRow = {
 	created_at: number;
 };
 
-function toClip(row: ClipRow): Clip {
+function toClip(row: ClipDatabaseRow): Clip {
 	return {
 		id: row.id,
 		content: row.content,
@@ -27,7 +28,7 @@ function toClip(row: ClipRow): Clip {
 /** Newest first. */
 export async function loadClipHistory(): Promise<Clip[]> {
 	const database = await openClipDatabase();
-	const rows = await database.getAllAsync<ClipRow>(
+	const rows = await database.getAllAsync<ClipDatabaseRow>(
 		'SELECT * FROM clips ORDER BY created_at DESC LIMIT ?',
 		MAX_SAVED_CLIPS,
 	);

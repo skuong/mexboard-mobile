@@ -16,7 +16,9 @@ import { queryClient } from '@/lib/query-client';
 import { navigationThemes } from '@/theme/navigation-theme';
 
 SplashScreen.preventAutoHideAsync();
-if (Platform.OS !== 'web') configureNotifications();
+if (Platform.OS !== 'web') {
+	configureNotifications().catch((error) => console.warn('Setting up notifications failed', error));
+}
 
 export default function RootLayout() {
 	const colorScheme = useColorScheme();

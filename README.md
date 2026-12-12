@@ -28,8 +28,9 @@ The app uses native modules (SQLite, haptics, the iOS paste button), so it needs
 The server side lives in [skuong/mexboard.com](https://github.com/skuong/mexboard.com) (`apps/hono`);
 its README documents the API.
 
-1. After you sign in, the app checks your plan (sync is a paid feature, as on desktop) and
-   registers this phone with `PUT /api/devices/:deviceId`. The device id is random and created once per install.
+1. After you sign in, the app checks your plan. Sync is free: every account gets the Free plan,
+   and the paid Focus plan has the same features. The app then registers this phone with
+   `PUT /api/devices/:deviceId`. The device id is random and created once per install.
 2. While the app is on screen it keeps a WebSocket open to `/ws?deviceId=…&protocol=json`.
    On connect it sends `hello` with the time of the newest clip it has, and the server replies
    with the clips it missed (kept for 24 hours). Only the newest of those is auto-copied.

@@ -153,7 +153,8 @@ onboarding. Settings keeps the account card and sign-out.
 3. **Notifications:** explain the value before the OS prompt: "Get clips from your
    desktop even when Mexboard is closed." Offer *Allow* and *Not now*.
 4. **Plan gate:** if `customer.state()` has no active subscription, show a short
-   plan card. Sync is the paid feature (matching desktop). *Manage on web* opens
+   plan card. Sync is free (every account gets the Free plan; Focus is the paid plan
+   for supporting development). *Manage on web* opens
    the Polar portal in `expo-web-browser`.
 
 ### 6.2 Inbox (home)
@@ -371,8 +372,8 @@ Desktop copy ──WS──▶ Durable Object ──▶ buffer (SQLite, 24h)
 ## 11. Open questions
 1. **Push provider:** Expo Push (simplest, recommended to start) or FCM/APNs
    directly (no Expo dependency, needed if you leave EAS)?
-2. **Free tier:** is receive-only sync free, with send or history paid? Today
-   desktop gates all sync behind a subscription.
+2. **Free tier:** decided: sync is free for everyone, and the paid Focus plan has
+   the same features.
 3. **Server buffer:** is 24h / 50 items acceptable, or do you want zero
    server-side retention (live and push-payload only)?
 4. **E2E encryption:** needed before launch or later?
