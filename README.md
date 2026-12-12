@@ -4,7 +4,7 @@ The phone companion to [Mexboard](https://github.com/skuong/mexboard), the deskt
 Clips you copy on your desktop arrive here and land on the phone's clipboard, ready to paste.
 You can also send text from the phone to your desktop.
 
-Built with Expo (SDK 56), Expo Router, NativeWind and better-auth.
+Built with Expo (SDK 58), Expo Router, NativeWind and better-auth.
 
 ## Getting started
 
