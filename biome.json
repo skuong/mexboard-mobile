@@ -6,7 +6,7 @@
 		"useIgnoreFile": true
 	},
 	"files": {
-		"includes": ["**", "!!**/dist", "!!**/src-tauri", "!**/src/bindings.ts"]
+		"includes": ["**", "!!**/dist", "!!docs/design"]
 	},
 	"formatter": {
 		"enabled": true,
@@ -36,13 +36,5 @@
 				"organizeImports": "on"
 			}
 		}
-	},
-	"overrides": [
-		{
-			"includes": ["**/src/components/ui/**"],
-			"linter": {
-				"enabled": false
-			}
-		}
-	]
+	}
 }

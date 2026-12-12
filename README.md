@@ -1,56 +1,61 @@
-# Welcome to your Expo app 👋
+# Mexboard Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The phone companion to [Mexboard](https://github.com/skuong/mexboard), the desktop clipboard manager.
+Clips you copy on your desktop arrive here and land on the phone's clipboard, ready to paste.
+You can also send text from the phone to your desktop.
 
-## Get started
+Built with Expo (SDK 56), Expo Router, NativeWind and better-auth.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting started
 
 ```bash
-npm run reset-project
+pnpm install
+cp .env.example .env   # point it at your Mexboard server
+pnpm ios               # or: pnpm android
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+The app uses native modules (SQLite, haptics, the iOS paste button), so it needs a
+[development build](https://docs.expo.dev/develop/development-builds/introduction/) rather than Expo Go.
+`pnpm web` runs a browser preview.
 
-### Other setup steps
+| Script | What it does |
+| --- | --- |
+| `pnpm lint` / `pnpm lint:fix` | Biome lint and format check |
+| `pnpm typecheck` | TypeScript |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## How syncing works
 
-## Learn more
+1. After you sign in, the app checks your plan (sync is a paid feature, as on desktop).
+2. While the app is on screen it keeps a WebSocket open to `/ws/:userId` on the server,
+   which relays text between all of your connected devices.
+3. A clip that arrives is saved to local history (SQLite) and, if **Auto-copy** is on,
+   written to the system clipboard with a haptic tap and a toast.
+4. **Send** writes text to the same socket, so your desktop receives it.
 
-To learn more about developing your project with Expo, look at the following resources:
+The socket closes when the app goes to the background, because iOS and Android suspend it anyway.
+Receiving clips while the app is closed needs push notifications from the server;
+see [docs/design-plan.md](docs/design-plan.md).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Project layout
 
-## Join the community
+```
+src/
+  app/                 Routes (Expo Router)
+    (tabs)/            Inbox and Settings
+    clip/[id].tsx      Clip detail sheet
+    send.tsx           Send screen
+    sign-in.tsx
+  components/          Shared UI: Button, TextField, Logo, tabs…
+  features/
+    auth/              better-auth client and sign-in forms
+    clipboard/         Clip model, SQLite history, store, Inbox components
+    send/              Sending clips
+    settings/          Settings store and rows
+    subscription/      Polar plan check
+    sync/              WebSocket connection and status
+    toast/             In-app notices
+  theme/               Black & white color tokens
+  global.css           The same tokens as Tailwind theme variables
+```
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The design is in [docs/design](docs/design).

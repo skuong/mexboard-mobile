@@ -1,114 +1,39 @@
-import {
-	TabList,
-	type TabListProps,
-	TabSlot,
-	Tabs,
-	TabTrigger,
-	type TabTriggerSlotProps,
-} from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
-import { Pressable, StyleSheet, useColorScheme, View } from 'react-native';
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
-import { ExternalLink } from './external-link';
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
+import clsx from 'clsx';
+import { TabList, TabSlot, Tabs, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
+import { Inbox, type LucideIcon, Settings } from 'lucide-react-native';
+import { Pressable, Text } from 'react-native';
+import { useThemeColors } from '@/theme/use-theme-colors';
 
-export default function AppTabs() {
-	return (
-		<Tabs>
-			<TabSlot style={{ height: '100%' }} />
-			<TabList asChild>
-				<CustomTabList>
-					<TabTrigger name="home" href="/" asChild>
-						<TabButton>Home</TabButton>
-					</TabTrigger>
-					<TabTrigger name="explore" href="/explore" asChild>
-						<TabButton>Explore</TabButton>
-					</TabTrigger>
-				</CustomTabList>
-			</TabList>
-		</Tabs>
-	);
-}
+type TabButtonProps = TabTriggerSlotProps & { icon: LucideIcon; label: string };
 
-export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+function TabButton({ icon: Icon, label, isFocused, ...pressableProps }: TabButtonProps) {
+	const colors = useThemeColors();
+
 	return (
-		<Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-			<ThemedView
-				type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-				style={styles.tabButtonView}
+		<Pressable {...pressableProps} className="w-20 items-center gap-1 pt-2.5">
+			<Icon size={24} strokeWidth={1.75} color={isFocused ? colors.foreground : colors.subtle} />
+			<Text
+				className={clsx('text-[11px] font-medium', isFocused ? 'text-foreground' : 'text-subtle')}
 			>
-				<ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-					{children}
-				</ThemedText>
-			</ThemedView>
+				{label}
+			</Text>
 		</Pressable>
 	);
 }
 
-export function CustomTabList(props: TabListProps) {
-	const scheme = useColorScheme();
-	const colors = Colors[scheme === 'unspecified' ? 'light' : scheme];
-
+/** Web stand-in for the native tab bar, so the app can be previewed in a browser. */
+export function AppTabs() {
 	return (
-		<View {...props} style={styles.tabListContainer}>
-			<ThemedView type="backgroundElement" style={styles.innerContainer}>
-				<ThemedText type="smallBold" style={styles.brandText}>
-					Expo Starter
-				</ThemedText>
-
-				{props.children}
-
-				<ExternalLink href="https://docs.expo.dev" asChild>
-					<Pressable style={styles.externalPressable}>
-						<ThemedText type="link">Docs</ThemedText>
-						<SymbolView
-							tintColor={colors.text}
-							name={{ ios: 'arrow.up.right.square', web: 'link' }}
-							size={12}
-						/>
-					</Pressable>
-				</ExternalLink>
-			</ThemedView>
-		</View>
+		<Tabs className="flex-1">
+			<TabSlot />
+			<TabList className="h-20 flex-row justify-around border-t border-border bg-background">
+				<TabTrigger name="index" href="/" asChild>
+					<TabButton icon={Inbox} label="Inbox" />
+				</TabTrigger>
+				<TabTrigger name="settings" href="/settings" asChild>
+					<TabButton icon={Settings} label="Settings" />
+				</TabTrigger>
+			</TabList>
+		</Tabs>
 	);
 }
-
-const styles = StyleSheet.create({
-	tabListContainer: {
-		position: 'absolute',
-		width: '100%',
-		padding: Spacing.three,
-		justifyContent: 'center',
-		alignItems: 'center',
-		flexDirection: 'row',
-	},
-	innerContainer: {
-		paddingVertical: Spacing.two,
-		paddingHorizontal: Spacing.five,
-		borderRadius: Spacing.five,
-		flexDirection: 'row',
-		alignItems: 'center',
-		flexGrow: 1,
-		gap: Spacing.two,
-		maxWidth: MaxContentWidth,
-	},
-	brandText: {
-		marginRight: 'auto',
-	},
-	pressed: {
-		opacity: 0.7,
-	},
-	tabButtonView: {
-		paddingVertical: Spacing.one,
-		paddingHorizontal: Spacing.three,
-		borderRadius: Spacing.three,
-	},
-	externalPressable: {
-		flexDirection: 'row',
-		justifyContent: 'center',
-		alignItems: 'center',
-		gap: Spacing.one,
-		marginLeft: Spacing.three,
-	},
-});

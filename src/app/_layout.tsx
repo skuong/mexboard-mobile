@@ -1,30 +1,59 @@
 import '@/global.css';
 
-import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { addNetworkStateListener } from 'expo-network';
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import { ThemeProvider } from 'expo-router/react-navigation';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { authClient } from '@/features/auth/lib/auth-client';
+import { useApplyThemePreference } from '@/features/settings/hooks/use-apply-theme-preference';
+import { ToastOverlay } from '@/features/toast/toast-overlay';
+import { queryClient } from '@/lib/query-client';
+import { navigationThemes } from '@/theme/navigation-theme';
 
-onlineManager.setEventListener((setOnline) => {
-	return () =>
-		addNetworkStateListener(({ isConnected }) => {
-			setOnline(!!isConnected);
-		});
-});
-const queryClient = new QueryClient();
+SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
+export default function RootLayout() {
 	const colorScheme = useColorScheme();
+	const { data: session, isPending } = authClient.useSession();
+	const isSignedIn = !!session;
+	useApplyThemePreference();
+
+	useEffect(() => {
+		if (!isPending) SplashScreen.hideAsync();
+	}, [isPending]);
+
+	if (isPending) return null;
 
 	return (
 		<QueryClientProvider client={queryClient}>
-			<ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+			<ThemeProvider
+				value={colorScheme === 'dark' ? navigationThemes.dark : navigationThemes.light}
+			>
 				<SafeAreaProvider>
-					<AnimatedSplashOverlay />
-					<AppTabs />
+					<Stack screenOptions={{ headerShown: false }}>
+						<Stack.Protected guard={isSignedIn}>
+							<Stack.Screen name="(tabs)" />
+							<Stack.Screen
+								name="clip/[id]"
+								options={{
+									presentation: 'formSheet',
+									sheetAllowedDetents: [0.75, 1],
+									sheetGrabberVisible: true,
+									sheetCornerRadius: 28,
+								}}
+							/>
+							<Stack.Screen name="send" options={{ presentation: 'modal' }} />
+						</Stack.Protected>
+						<Stack.Protected guard={!isSignedIn}>
+							<Stack.Screen name="sign-in" />
+						</Stack.Protected>
+					</Stack>
+					<ToastOverlay />
+					<StatusBar style="auto" />
 				</SafeAreaProvider>
 			</ThemeProvider>
 		</QueryClientProvider>

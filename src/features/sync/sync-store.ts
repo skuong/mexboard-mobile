@@ -1,0 +1,19 @@
+import { create } from 'zustand';
+import type { SyncConnection, SyncStatus } from '@/features/sync/lib/sync-connection';
+
+type SyncState = {
+	status: SyncStatus;
+	connection: SyncConnection | null;
+	setStatus: (status: SyncStatus) => void;
+	setConnection: (connection: SyncConnection | null) => void;
+	/** Sends text to the user's other devices. Returns false when not connected. */
+	sendText: (text: string) => boolean;
+};
+
+export const useSyncStore = create<SyncState>()((set, get) => ({
+	status: 'offline',
+	connection: null,
+	setStatus: (status) => set({ status }),
+	setConnection: (connection) => set({ connection }),
+	sendText: (text) => get().connection?.sendText(text) ?? false,
+}));
