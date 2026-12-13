@@ -8,7 +8,13 @@ export type AccountEncryption =
 	{ state: 'unknown' } | { state: 'off' } | { state: 'on'; keyId: string };
 
 /** A key request this phone made and is waiting on. */
-export type PendingKeyRequest = { id: string; secret: KeyRequestSecret; pairingCode: string };
+export type PendingKeyRequest = {
+	id: string;
+	secret: KeyRequestSecret;
+	pairingCode: string;
+	/** When the server drops the request, in milliseconds since 1970. */
+	expiresAt: number;
+};
 
 type SyncEncryptionState = {
 	localKey: SyncKey | null;

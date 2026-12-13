@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
-import { askForSyncKey, checkSyncKeyRequest } from '../lib/ask-for-sync-key';
+import { askForSyncKey, currentSyncKeyRequest } from '../lib/ask-for-sync-key';
 import { useSessionToken } from './use-session-token';
-
-const CHECK_EVERY_MS = 3000;
+import { useSyncKeyRequestChecks } from './use-sync-key-request-checks';
 
 type WaitingRequest = { pairingCode: string; expiresAt: number };
 
 /**
- * Asks the user's other devices for the sync key and checks every few
- * seconds whether one approved. On approval the key is saved and the status
- * changes to on, which replaces the waiting screen.
+ * Asks the user's other devices for the sync key, once. If this phone is
+ * already waiting on a request that hasn't expired, that one is shown again
+ * instead of sending a new one, so reopening the screen doesn't prompt the
+ * other devices a second time. A new request is only sent when the user asks.
  */
 export function useSyncKeyRequest() {
 	const sessionToken = useSessionToken();
@@ -27,24 +27,20 @@ export function useSyncKeyRequest() {
 	}, [sessionToken]);
 
 	useEffect(() => {
-		void ask();
+		const waiting = currentSyncKeyRequest();
+		if (waiting) setRequest(waiting);
+		else void ask();
 	}, [ask]);
 
-	useEffect(() => {
-		if (!sessionToken || !request) return;
-		const timer = setInterval(async () => {
-			try {
-				const outcome = await checkSyncKeyRequest(sessionToken);
-				if (outcome === 'waiting' || outcome === 'approved') return;
-				setRequest(null);
-				setProblem(outcome === 'denied' ? 'The request was denied.' : 'The request expired.');
-			} catch (error) {
-				setRequest(null);
-				setProblem(error instanceof Error ? error.message : 'Could not check the request');
-			}
-		}, CHECK_EVERY_MS);
-		return () => clearInterval(timer);
-	}, [sessionToken, request]);
+	useSyncKeyRequestChecks(
+		sessionToken,
+		request,
+		(reason) => {
+			setRequest(null);
+			setProblem(reason);
+		},
+		setProblem,
+	);
 
 	return { request, problem, askAgain: () => void ask() };
 }

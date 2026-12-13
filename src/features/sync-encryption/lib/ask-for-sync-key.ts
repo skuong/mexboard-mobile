@@ -19,8 +19,26 @@ export async function askForSyncKey(
 	const deviceName = Device.deviceName ?? Device.modelName ?? 'Phone';
 	const request = await createKeyRequest(sessionToken, deviceName, secret.publicKey);
 	const pairingCode = getPairingCode(secret.publicKey);
-	useSyncEncryptionStore.getState().setPendingRequest({ id: request.id, secret, pairingCode });
+	useSyncEncryptionStore
+		.getState()
+		.setPendingRequest({ id: request.id, secret, pairingCode, expiresAt: request.expiresAt });
 	return { pairingCode, expiresAt: request.expiresAt };
+}
+
+/**
+ * The request this phone is still waiting on, if it hasn't expired, so
+ * reopening the screen shows it again instead of asking a second time.
+ */
+export function currentSyncKeyRequest(): { pairingCode: string; expiresAt: number } | null {
+	const pending = useSyncEncryptionStore.getState().pendingRequest;
+	if (!pending || pending.expiresAt <= Date.now()) return null;
+	return { pairingCode: pending.pairingCode, expiresAt: pending.expiresAt };
+}
+
+/** Clears the waiting request, unless a newer one has replaced it meanwhile. */
+function endPendingRequest(id: string) {
+	const store = useSyncEncryptionStore.getState();
+	if (store.pendingRequest?.id === id) store.setPendingRequest(null);
 }
 
 /**
@@ -34,7 +52,7 @@ export async function checkSyncKeyRequest(sessionToken: string): Promise<KeyRequ
 
 	const answer = await takeKeyRequestAnswer(sessionToken, pending.id);
 	if (answer?.status === 'pending') return 'waiting';
-	store.setPendingRequest(null);
+	endPendingRequest(pending.id);
 	if (!answer) return 'ended';
 	if (answer.status === 'denied' || !answer.sealedKey) return 'denied';
 
