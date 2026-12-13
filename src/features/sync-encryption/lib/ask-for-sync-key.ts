@@ -1,7 +1,7 @@
-import * as Device from 'expo-device';
 import { useSyncEncryptionStore } from '../sync-encryption-store';
 import { createKeyRequestSecret, openSealedKey } from './key-transfer';
 import { getPairingCode } from './pairing-code';
+import { getPhoneModelName } from './phone-model-name';
 import { createKeyRequest, fetchAccountKeyId, takeKeyRequestAnswer } from './sync-encryption-api';
 import { getKeyId } from './sync-key';
 import { saveSyncKey } from './sync-key-storage';
@@ -17,8 +17,7 @@ export type WaitingRequest = { pairingCode: string; expiresAt: number };
  */
 export async function askForSyncKey(sessionToken: string): Promise<WaitingRequest> {
 	const secret = createKeyRequestSecret();
-	const deviceName = Device.deviceName ?? Device.modelName ?? 'Phone';
-	const request = await createKeyRequest(sessionToken, deviceName, secret.publicKey);
+	const request = await createKeyRequest(sessionToken, getPhoneModelName(), secret.publicKey);
 	const pairingCode = getPairingCode(secret.publicKey);
 	useSyncEncryptionStore
 		.getState()
