@@ -4,7 +4,7 @@ import { createKeyRequestSecret } from '../lib/key-transfer';
 import { takeKeyRequestAnswer } from '../lib/sync-encryption-api';
 import { useSyncEncryptionStore } from '../sync-encryption-store';
 
-vi.mock('expo-device', () => ({ deviceName: 'Test phone' }));
+vi.mock('expo-device', () => ({ brand: 'vivo', modelName: 'Y03' }));
 vi.mock('../lib/sync-key-storage', () => ({ saveSyncKey: vi.fn() }));
 vi.mock('../lib/sync-encryption-api', () => ({
 	createKeyRequest: vi.fn(),
