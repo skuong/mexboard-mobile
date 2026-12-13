@@ -56,6 +56,16 @@ export default function RootLayout() {
 								}}
 							/>
 							<Stack.Screen name="send" options={{ presentation: 'modal' }} />
+							<Stack.Screen name="encryption" />
+							<Stack.Screen
+								name="approve-device"
+								options={{
+									presentation: 'formSheet',
+									sheetAllowedDetents: [0.7, 1],
+									sheetGrabberVisible: true,
+									sheetCornerRadius: 28,
+								}}
+							/>
 						</Stack.Protected>
 						<Stack.Protected guard={!isSignedIn}>
 							<Stack.Screen name="sign-in" />

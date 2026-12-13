@@ -1,4 +1,6 @@
+import { useToastStore } from '@/features/toast/toast-store';
 import { useSyncEncryptionStore } from '../sync-encryption-store';
+import { refreshKeyRequestPrompts } from './answer-key-requests';
 import { fetchAccountKeyId, turnOnEncryptionIfOff } from './sync-encryption-api';
 import { generateSyncKey, getKeyId } from './sync-key';
 import { deleteSyncKey, loadSyncKey, saveSyncKey } from './sync-key-storage';
@@ -23,10 +25,16 @@ export async function prepareSyncEncryption(sessionToken: string): Promise<void>
 		accountKeyId = await turnOnEncryptionIfOff(sessionToken, getKeyId(newKey));
 		if (accountKeyId === getKeyId(newKey)) {
 			setLocalKey(newKey);
+			useToastStore.getState().showToast({
+				title: 'Your clips are end-to-end encrypted',
+				message: 'Only your devices can read them. Add a computer by approving it here.',
+			});
 		} else {
 			await deleteSyncKey();
 		}
 	}
 
 	setAccount(accountKeyId ? { state: 'on', keyId: accountKeyId } : { state: 'off' });
+	// Requests made while this phone was away arrive only through this list.
+	if (accountKeyId) await refreshKeyRequestPrompts(sessionToken);
 }
