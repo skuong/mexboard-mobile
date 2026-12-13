@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { askForSyncKey, currentSyncKeyRequest } from '../lib/ask-for-sync-key';
+import { askForSyncKey, currentSyncKeyRequest, type WaitingRequest } from '../lib/ask-for-sync-key';
 import { useSessionToken } from './use-session-token';
 import { useSyncKeyRequestChecks } from './use-sync-key-request-checks';
-
-type WaitingRequest = { pairingCode: string; expiresAt: number };
 
 /**
  * Asks the user's other devices for the sync key, once. If this phone is
@@ -32,15 +30,15 @@ export function useSyncKeyRequest() {
 		else void ask();
 	}, [ask]);
 
-	useSyncKeyRequestChecks(
+	useSyncKeyRequestChecks({
 		sessionToken,
 		request,
-		(reason) => {
+		onEnded: (reason) => {
 			setRequest(null);
 			setProblem(reason);
 		},
-		setProblem,
-	);
+		onError: setProblem,
+	});
 
 	return { request, problem, askAgain: () => void ask() };
 }
