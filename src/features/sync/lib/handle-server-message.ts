@@ -6,7 +6,10 @@ import { tryAutoCopy } from '@/features/sync/lib/try-auto-copy';
 import { useKeyRequestPromptStore } from '@/features/sync-encryption/key-request-prompt-store';
 import { toKeyRequestPrompt } from '@/features/sync-encryption/lib/answer-key-requests';
 import { openIncomingClip } from '@/features/sync-encryption/lib/encrypt-synced-clips';
-import { useSyncEncryptionStore } from '@/features/sync-encryption/sync-encryption-store';
+import {
+	getUsableSyncKey,
+	useSyncEncryptionStore,
+} from '@/features/sync-encryption/sync-encryption-store';
 import { useToastStore } from '@/features/toast/toast-store';
 
 /** A clip sent while the app is open: save it and, if enabled, copy it right away. */
@@ -41,6 +44,8 @@ export function handleServerMessage(message: ServerMessage) {
 				.getState()
 				.showToast({ title: "That clip wasn't sent", message: message.reason });
 		case 'key-request':
+			// Only a phone that holds the key can approve, so others aren't asked.
+			if (!getUsableSyncKey()) return;
 			return useKeyRequestPromptStore.getState().addPrompt(toKeyRequestPrompt(message.request));
 		case 'key-request-closed':
 			return useKeyRequestPromptStore.getState().removePrompt(message.id);
