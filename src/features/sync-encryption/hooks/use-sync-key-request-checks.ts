@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { checkSyncKeyRequest } from '../lib/ask-for-sync-key';
+import { checkSyncKeyRequest, type WaitingRequest } from '../lib/ask-for-sync-key';
 
 const CHECK_EVERY_MS = 3000;
 
@@ -10,12 +10,20 @@ const CHECK_EVERY_MS = 3000;
  * passed to `onEnded`; a failed check is passed to `onError` and the checks
  * go on, since the network may come back.
  */
-export function useSyncKeyRequestChecks(
-	sessionToken: string | null,
-	request: object | null,
-	onEnded: (reason: string) => void,
-	onError: (message: string) => void,
-) {
+type SyncKeyRequestChecks = {
+	sessionToken: string | null;
+	/** The request being waited on; checks stop while this is null. */
+	request: WaitingRequest | null;
+	onEnded: (reason: string) => void;
+	onError: (message: string) => void;
+};
+
+export function useSyncKeyRequestChecks({
+	sessionToken,
+	request,
+	onEnded,
+	onError,
+}: SyncKeyRequestChecks) {
 	const handlers = useRef({ onEnded, onError });
 	handlers.current = { onEnded, onError };
 

@@ -8,13 +8,14 @@ import { saveSyncKey } from './sync-key-storage';
 
 export type KeyRequestOutcome = 'waiting' | 'approved' | 'denied' | 'ended';
 
+/** What this phone shows while it waits for another device to approve it. */
+export type WaitingRequest = { pairingCode: string; expiresAt: number };
+
 /**
  * Asks the user's other devices for the sync key, with a fresh one-time key
  * pair. Returns the 6-digit code to show while waiting.
  */
-export async function askForSyncKey(
-	sessionToken: string,
-): Promise<{ pairingCode: string; expiresAt: number }> {
+export async function askForSyncKey(sessionToken: string): Promise<WaitingRequest> {
 	const secret = createKeyRequestSecret();
 	const deviceName = Device.deviceName ?? Device.modelName ?? 'Phone';
 	const request = await createKeyRequest(sessionToken, deviceName, secret.publicKey);
@@ -29,7 +30,7 @@ export async function askForSyncKey(
  * The request this phone is still waiting on, if it hasn't expired, so
  * reopening the screen shows it again instead of asking a second time.
  */
-export function currentSyncKeyRequest(): { pairingCode: string; expiresAt: number } | null {
+export function currentSyncKeyRequest(): WaitingRequest | null {
 	const pending = useSyncEncryptionStore.getState().pendingRequest;
 	if (!pending || pending.expiresAt <= Date.now()) return null;
 	return { pairingCode: pending.pairingCode, expiresAt: pending.expiresAt };
