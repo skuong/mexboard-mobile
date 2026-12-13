@@ -7,6 +7,7 @@ import { handleServerMessage } from '@/features/sync/lib/handle-server-message';
 import { SyncConnection } from '@/features/sync/lib/sync-connection';
 import { getSyncServerUrl } from '@/features/sync/lib/sync-server-url';
 import { useSyncStore } from '@/features/sync/sync-store';
+import { prepareSyncEncryption } from '@/features/sync-encryption/lib/prepare-sync-encryption';
 import { useIsAppInForeground } from '@/hooks/use-is-app-in-foreground';
 
 /**
@@ -39,10 +40,19 @@ export function useSyncConnection() {
 			onStatusChange: setStatus,
 			onMessage: handleServerMessage,
 		});
-		setConnection(connection);
-		connection.start();
+		let isStopped = false;
+		// Load or make the sync key first. The socket starts even if this fails,
+		// because nothing is sent or shown until encryption's state is known.
+		prepareSyncEncryption(bearerToken)
+			.catch((error) => console.warn('Could not prepare sync encryption', error))
+			.finally(() => {
+				if (isStopped) return;
+				setConnection(connection);
+				connection.start();
+			});
 
 		return () => {
+			isStopped = true;
 			connection.stop();
 			setConnection(null);
 		};

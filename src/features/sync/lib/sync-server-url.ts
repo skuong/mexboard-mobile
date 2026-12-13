@@ -6,6 +6,7 @@ import { getServerUrl } from '@/lib/server-url';
  */
 export function getSyncServerUrl(deviceId: string): string {
 	const baseUrl = process.env.EXPO_PUBLIC_WEBSOCKET_URL ?? getServerUrl().replace(/^http/, 'ws');
-	const query = new URLSearchParams({ deviceId, protocol: 'json' });
+	// `supports=sealed-clips` tells the server this app can open encrypted clips.
+	const query = new URLSearchParams({ deviceId, protocol: 'json', supports: 'sealed-clips' });
 	return `${baseUrl.replace(/\/$/, '')}/ws?${query}`;
 }

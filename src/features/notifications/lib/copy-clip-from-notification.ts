@@ -2,6 +2,7 @@ import { useClipStore } from '@/features/clipboard/clip-store';
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
 import { getCachedDeviceName } from '@/features/devices/lib/device-name';
 import type { SyncedClip } from '@/features/sync/lib/sync-protocol';
+import { openIncomingClip } from '@/features/sync-encryption/lib/encrypt-synced-clips';
 import { useToastStore } from '@/features/toast/toast-store';
 import { apiFetch } from '@/lib/api-fetch';
 
@@ -17,10 +18,12 @@ export async function copyClipFromNotification(
 ): Promise<void> {
 	const { showToast } = useToastStore.getState();
 	const { clips } = await apiFetch<{ clips: SyncedClip[] }>(
-		`/api/clips?since=${createdAt - 1}`,
+		`/api/clips?since=${createdAt - 1}&supports=sealed-clips`,
 		sessionToken,
 	);
-	const syncedClip = clips.find((clip) => clip.id === clipId);
+	const listedClip = clips.find((clip) => clip.id === clipId);
+	const syncedClip =
+		listedClip && openIncomingClip({ ...listedClip, encrypted: listedClip.encrypted === true });
 
 	if (!syncedClip) {
 		showToast({ title: 'That clip has expired', message: 'Clips are kept for 24 hours.' });
