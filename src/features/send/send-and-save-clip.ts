@@ -1,13 +1,17 @@
 import { useClipStore } from '@/features/clipboard/clip-store';
 import { useSyncStore } from '@/features/sync/sync-store';
+import { prepareOutgoingClip } from '@/features/sync-encryption/lib/encrypt-synced-clips';
 import { useToastStore } from '@/features/toast/toast-store';
 
 /**
  * Sends text to the user's other devices, saves it in this phone's history and confirms
- * with a toast. Returns false when there's no live connection, so nothing was sent.
+ * with a toast. Returns false when nothing was sent: no live connection, or encryption
+ * isn't ready yet (the setting is unknown or this phone waits for approval).
  */
 export async function sendAndSaveClip(text: string): Promise<boolean> {
-	const wasSent = useSyncStore.getState().sendClip(text);
+	const outgoing = prepareOutgoingClip(text);
+	if (!outgoing) return false;
+	const wasSent = useSyncStore.getState().sendClip(outgoing.content, outgoing.encrypted);
 	if (!wasSent) return false;
 
 	await useClipStore.getState().addSentClip(text);

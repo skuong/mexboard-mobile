@@ -1,0 +1,32 @@
+import { useSyncEncryptionStore } from '../sync-encryption-store';
+import { fetchAccountKeyId, turnOnEncryptionIfOff } from './sync-encryption-api';
+import { generateSyncKey, getKeyId } from './sync-key';
+import { deleteSyncKey, loadSyncKey, saveSyncKey } from './sync-key-storage';
+
+/**
+ * Run after signing in, before connecting to sync. Encryption is on by
+ * default: on first use, with no key in secure storage, this phone makes a
+ * random key and turns encryption on. If another device already did, the new
+ * key is dropped and this phone needs approval instead.
+ */
+export async function prepareSyncEncryption(sessionToken: string): Promise<void> {
+	const { setLocalKey, setAccount } = useSyncEncryptionStore.getState();
+	const storedKey = await loadSyncKey();
+	// Set before asking the server, so syncing works even if that fails.
+	setLocalKey(storedKey);
+	let accountKeyId = await fetchAccountKeyId(sessionToken);
+
+	if (!storedKey && !accountKeyId) {
+		const newKey = generateSyncKey();
+		// Saved first, so a key the server accepted is never lost.
+		await saveSyncKey(newKey);
+		accountKeyId = await turnOnEncryptionIfOff(sessionToken, getKeyId(newKey));
+		if (accountKeyId === getKeyId(newKey)) {
+			setLocalKey(newKey);
+		} else {
+			await deleteSyncKey();
+		}
+	}
+
+	setAccount(accountKeyId ? { state: 'on', keyId: accountKeyId } : { state: 'off' });
+}

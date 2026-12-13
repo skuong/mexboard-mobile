@@ -3,6 +3,10 @@ import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to
 import { getCachedDeviceName } from '@/features/devices/lib/device-name';
 import type { ServerMessage, SyncedClip } from '@/features/sync/lib/sync-protocol';
 import { tryAutoCopy } from '@/features/sync/lib/try-auto-copy';
+import { useKeyRequestPromptStore } from '@/features/sync-encryption/key-request-prompt-store';
+import { toKeyRequestPrompt } from '@/features/sync-encryption/lib/answer-key-requests';
+import { openIncomingClip } from '@/features/sync-encryption/lib/encrypt-synced-clips';
+import { useSyncEncryptionStore } from '@/features/sync-encryption/sync-encryption-store';
 import { useToastStore } from '@/features/toast/toast-store';
 
 /** A clip sent while the app is open: save it and, if enabled, copy it right away. */
@@ -23,5 +27,22 @@ async function receiveLiveClip(syncedClip: SyncedClip) {
 }
 
 export function handleServerMessage(message: ServerMessage) {
-	return receiveLiveClip(message.clip);
+	switch (message.type) {
+		case 'clip': {
+			const clip = openIncomingClip(message.clip);
+			return clip ? receiveLiveClip(clip) : undefined;
+		}
+		case 'encryption':
+			return useSyncEncryptionStore
+				.getState()
+				.setAccount(message.keyId ? { state: 'on', keyId: message.keyId } : { state: 'off' });
+		case 'clip-rejected':
+			return useToastStore
+				.getState()
+				.showToast({ title: "That clip wasn't sent", message: message.reason });
+		case 'key-request':
+			return useKeyRequestPromptStore.getState().addPrompt(toKeyRequestPrompt(message.request));
+		case 'key-request-closed':
+			return useKeyRequestPromptStore.getState().removePrompt(message.id);
+	}
 }

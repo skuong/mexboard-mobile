@@ -36,8 +36,8 @@ export class SyncConnection {
 	}
 
 	/** Returns false when not connected, so the caller can tell the user. */
-	sendClip(content: string): boolean {
-		return this.send({ type: 'clip', content });
+	sendClip(content: string, encrypted: boolean): boolean {
+		return this.send({ type: 'clip', content, encrypted });
 	}
 
 	private send(message: ClientMessage): boolean {

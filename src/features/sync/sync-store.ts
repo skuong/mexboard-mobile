@@ -10,7 +10,7 @@ type SyncState = {
 	setStatus: (status: SyncStatus) => void;
 	setConnection: (connection: SyncConnection | null) => void;
 	/** Sends a clip to the user's other devices. Returns false when not connected. */
-	sendClip: (content: string) => boolean;
+	sendClip: (content: string, encrypted: boolean) => boolean;
 };
 
 export const useSyncStore = create<SyncState>()((set, get) => ({
@@ -18,5 +18,5 @@ export const useSyncStore = create<SyncState>()((set, get) => ({
 	connection: null,
 	setStatus: (status) => set({ status }),
 	setConnection: (connection) => set({ connection }),
-	sendClip: (content) => get().connection?.sendClip(content) ?? false,
+	sendClip: (content, encrypted) => get().connection?.sendClip(content, encrypted) ?? false,
 }));
