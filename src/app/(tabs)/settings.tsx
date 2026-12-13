@@ -11,6 +11,8 @@ import { SettingsSwitchRow } from '@/features/settings/components/settings-switc
 import { SignOutRow } from '@/features/settings/components/sign-out-row';
 import { ThemePickerRow } from '@/features/settings/components/theme-picker-row';
 import { useSettingsStore } from '@/features/settings/settings-store';
+import { EncryptionSettingsRow } from '@/features/sync-encryption/components/encryption-settings-row';
+import { KeyRequestBanner } from '@/features/sync-encryption/components/key-request-banner';
 
 export default function SettingsScreen() {
 	const insets = useSafeAreaInsets();
@@ -25,6 +27,8 @@ export default function SettingsScreen() {
 			<Text className="mb-4 mt-1 text-[34px] font-semibold tracking-tight text-foreground">
 				Settings
 			</Text>
+
+			<KeyRequestBanner />
 
 			<ProfileCard />
 
@@ -43,6 +47,10 @@ export default function SettingsScreen() {
 				/>
 				<NotificationsSwitchRow />
 				<ShowClipInNotificationsRow />
+			</SettingsGroup>
+
+			<SettingsGroup title="Privacy">
+				<EncryptionSettingsRow />
 			</SettingsGroup>
 
 			<SettingsGroup title="History & look">

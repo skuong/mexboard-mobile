@@ -1,4 +1,4 @@
-import { getServerUrl } from '@/lib/server-url';
+import { fail, request } from './sync-encryption-request';
 
 /**
  * Calls to the server's end-to-end encryption routes. The server only ever
@@ -9,21 +9,6 @@ export type KeyRequestAnswer = {
 	status: 'pending' | 'approved' | 'denied';
 	sealedKey: string | null;
 };
-
-async function request<Body>(sessionToken: string, method: string, path: string, body?: unknown) {
-	const response = await fetch(`${getServerUrl()}/api/sync-encryption${path}`, {
-		method,
-		headers: { Authorization: `Bearer ${sessionToken}`, 'Content-Type': 'application/json' },
-		body: body === undefined ? undefined : JSON.stringify(body),
-	});
-	const parsed =
-		response.status === 204 ? null : ((await response.json().catch(() => null)) as Body | null);
-	return { status: response.status, body: parsed };
-}
-
-function fail(action: string, status: number): never {
-	throw new Error(`Could not ${action} (${status})`);
-}
 
 export async function fetchAccountKeyId(sessionToken: string): Promise<string | null> {
 	const { status, body } = await request<{ keyId: string | null }>(sessionToken, 'GET', '');

@@ -4,6 +4,7 @@ import { useLoadClipHistory } from '@/features/clipboard/hooks/use-load-clip-his
 import { useDeviceRegistration } from '@/features/devices/hooks/use-device-registration';
 import { useClipNotificationResponses } from '@/features/notifications/hooks/use-clip-notification-responses';
 import { useSyncConnection } from '@/features/sync/hooks/use-sync-connection';
+import { useOpenNewKeyRequests } from '@/features/sync-encryption/hooks/use-open-new-key-requests';
 
 /** Background work that needs the session token: device registration and notification taps. */
 function SignedInServices({ sessionToken }: { sessionToken: string }) {
@@ -20,6 +21,7 @@ export default function SignedInTabsLayout() {
 	const { data: session } = authClient.useSession();
 	useLoadClipHistory();
 	useSyncConnection();
+	useOpenNewKeyRequests();
 
 	return (
 		<>

@@ -1,3 +1,4 @@
+import { useKeyRequestPromptStore } from '../key-request-prompt-store';
 import { getUsableSyncKey } from '../sync-encryption-store';
 import { sealKeyFor } from './key-transfer';
 import { getPairingCode } from './pairing-code';
@@ -16,8 +17,11 @@ export function toKeyRequestPrompt(request: KeyRequest): KeyRequestPrompt {
 	return { id, deviceName, expiresAt, pairingCode: getPairingCode(request.publicKey) };
 }
 
-export async function listKeyRequestPrompts(sessionToken: string): Promise<KeyRequestPrompt[]> {
-	return (await listKeyRequests(sessionToken)).map(toKeyRequestPrompt);
+/** Replaces the waiting prompts with the server's list, when this phone has the key to share. */
+export async function refreshKeyRequestPrompts(sessionToken: string): Promise<void> {
+	if (!getUsableSyncKey()) return;
+	const prompts = (await listKeyRequests(sessionToken)).map(toKeyRequestPrompt);
+	useKeyRequestPromptStore.getState().replacePrompts(prompts);
 }
 
 /**
