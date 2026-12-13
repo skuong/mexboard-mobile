@@ -1,0 +1,44 @@
+name: Build Android APK
+
+# Builds a test APK signed with the debug key and attaches it to the run.
+on:
+  push:
+    branches:
+      - main
+      - beta
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Build APK
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_BETTER_AUTH_URL: ${{ vars.EXPO_PUBLIC_BETTER_AUTH_URL || 'https://api.mexboard.com' }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate the Android project
+        run: pnpm exec expo prebuild --platform android --no-install
+
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: mexboard-android-apk
+          path: android/app/build/outputs/apk/release/*.apk
