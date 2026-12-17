@@ -34,9 +34,10 @@ export function handleServerMessage(message: ServerMessage) {
 			return clip ? receiveLiveClip(clip) : undefined;
 		}
 		case 'encryption':
-			return void recordAccountKeyId(message.keyId).catch((error: unknown) =>
+			recordAccountKeyId(message.keyId).catch((error: unknown) =>
 				console.error('Failed to record the encryption setting', error),
 			);
+			return;
 		case 'clip-rejected':
 			return useToastStore
 				.getState()
