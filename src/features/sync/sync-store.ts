@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { ConnectionStatus, SyncConnection } from '@/features/sync/lib/sync-connection';
+import type { OutgoingClip } from '@/features/sync/lib/sync-protocol';
 
 /** The connection's status, or 'needs-plan' when the user has no plan and sync stays off. */
 export type SyncStatus = ConnectionStatus | 'needs-plan';
@@ -10,7 +11,7 @@ type SyncState = {
 	setStatus: (status: SyncStatus) => void;
 	setConnection: (connection: SyncConnection | null) => void;
 	/** Sends a clip to the user's other devices. Returns false when not connected. */
-	sendClip: (content: string, encrypted: boolean) => boolean;
+	sendClip: (clip: OutgoingClip) => boolean;
 };
 
 export const useSyncStore = create<SyncState>()((set, get) => ({
@@ -18,5 +19,5 @@ export const useSyncStore = create<SyncState>()((set, get) => ({
 	connection: null,
 	setStatus: (status) => set({ status }),
 	setConnection: (connection) => set({ connection }),
-	sendClip: (content, encrypted) => get().connection?.sendClip(content, encrypted) ?? false,
+	sendClip: (clip) => get().connection?.sendClip(clip) ?? false,
 }));

@@ -1,5 +1,5 @@
 import { parseServerMessage } from '@/features/sync/lib/parse-server-message';
-import type { ClientMessage, ServerMessage } from '@/features/sync/lib/sync-protocol';
+import type { ClientMessage, OutgoingClip, ServerMessage } from '@/features/sync/lib/sync-protocol';
 
 export type ConnectionStatus = 'live' | 'connecting' | 'offline';
 
@@ -36,8 +36,8 @@ export class SyncConnection {
 	}
 
 	/** Returns false when not connected, so the caller can tell the user. */
-	sendClip(content: string, encrypted: boolean): boolean {
-		return this.send({ type: 'clip', content, encrypted });
+	sendClip(clip: OutgoingClip): boolean {
+		return this.send({ type: 'clip', ...clip });
 	}
 
 	private send(message: ClientMessage): boolean {
