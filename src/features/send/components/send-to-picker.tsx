@@ -7,13 +7,13 @@ import { DeviceChip } from './device-chip';
 
 type SendToPickerProps = {
 	devices: UserDevice[];
-	/** The chosen device ids; empty means all devices. */
-	chosenDeviceIds: string[];
-	onChange: (chosenDeviceIds: string[]) => void;
+	/** The chosen devices; none means all devices. */
+	chosenDevices: UserDevice[];
+	onChange: (chosenDevices: UserDevice[]) => void;
 };
 
 /** "Send to" chips: all devices, or any mix of the user's other devices. */
-export function SendToPicker({ devices, chosenDeviceIds, onChange }: SendToPickerProps) {
+export function SendToPicker({ devices, chosenDevices, onChange }: SendToPickerProps) {
 	if (devices.length === 0) return null;
 
 	return (
@@ -22,7 +22,7 @@ export function SendToPicker({ devices, chosenDeviceIds, onChange }: SendToPicke
 			<View className="flex-row flex-wrap gap-2">
 				<DeviceChip
 					label="All devices"
-					isChosen={chosenDeviceIds.length === 0}
+					isChosen={chosenDevices.length === 0}
 					onPress={() => onChange([])}
 				/>
 				{devices.map((device) => (
@@ -30,8 +30,8 @@ export function SendToPicker({ devices, chosenDeviceIds, onChange }: SendToPicke
 						key={device.id}
 						label={device.name}
 						icon={getPlatformIcon(device.platform)}
-						isChosen={chosenDeviceIds.includes(device.id)}
-						onPress={() => onChange(toggleChosenDevice(chosenDeviceIds, device.id))}
+						isChosen={chosenDevices.some((chosen) => chosen.id === device.id)}
+						onPress={() => onChange(toggleChosenDevice(chosenDevices, device))}
 					/>
 				))}
 			</View>

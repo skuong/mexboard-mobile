@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { IconButton } from '@/components/icon-button';
+import type { UserDevice } from '@/features/devices/devices-query';
 import { useOtherDevices } from '@/features/devices/hooks/use-other-devices';
 import { PasteFromPhoneClipboardButton } from '@/features/send/components/paste-from-phone-clipboard-button';
 import { SendToPicker } from '@/features/send/components/send-to-picker';
@@ -19,11 +20,10 @@ export default function SendScreen() {
 	const [text, setText] = useState('');
 	const [hasFailed, setHasFailed] = useState(false);
 	const otherDevices = useOtherDevices();
-	const [chosenDeviceIds, setChosenDeviceIds] = useState<string[]>([]);
+	const [chosenDevices, setChosenDevices] = useState<UserDevice[]>([]);
 	const isTooLong = text.length > MAX_CLIP_CONTENT_LENGTH;
 
 	const onSend = async () => {
-		const chosenDevices = otherDevices.filter((device) => chosenDeviceIds.includes(device.id));
 		const wasSent = await sendAndSaveClip(text, chosenDevices);
 		if (wasSent) router.back();
 		else setHasFailed(true);
@@ -64,8 +64,8 @@ export default function SendScreen() {
 
 				<SendToPicker
 					devices={otherDevices}
-					chosenDeviceIds={chosenDeviceIds}
-					onChange={setChosenDeviceIds}
+					chosenDevices={chosenDevices}
+					onChange={setChosenDevices}
 				/>
 
 				{isTooLong && (
