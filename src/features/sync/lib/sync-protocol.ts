@@ -21,7 +21,16 @@ export type SyncedClip = {
  * The server also understands `hello` and answers it with a `backlog` of missed clips.
  * The app doesn't send it: clips sent while the app is closed reach it as notifications.
  */
-export type ClientMessage = { type: 'clip'; content: string; encrypted: boolean };
+export type ClientMessage = {
+	type: 'clip';
+	content: string;
+	encrypted: boolean;
+	/** The devices to send it to. Left out, it goes to all of the user's devices. */
+	toDeviceIds?: string[];
+};
+
+/** What to send: the clip's text (or sealed clip) and, optionally, the chosen devices. */
+export type OutgoingClip = Omit<ClientMessage, 'type'>;
 
 /** A new device asking for the sync key (see sync-encryption/lib/answer-key-requests.ts). */
 export type KeyRequest = { id: string; deviceName: string; publicKey: string; expiresAt: number };
