@@ -2,13 +2,25 @@ import { queryOptions } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/query-keys';
 import { apiFetch } from '@/lib/api-fetch';
 
+export type DevicePlatform = 'ios' | 'android' | 'linux' | 'windows' | 'macos';
+
+/**
+ * Which sync key a device holds, compared with the account's:
+ * `current` can read new clips, `old` has a key from before a reset,
+ * `none` has no key, and `unknown` is an older app that doesn't say.
+ */
+export type DeviceSyncKey = 'current' | 'old' | 'none' | 'unknown';
+
 export type UserDevice = {
 	id: string;
 	name: string;
-	platform: 'ios' | 'android' | 'linux' | 'windows' | 'macos';
+	platform: DevicePlatform;
 	canReceivePush: boolean;
 	showClipInNotifications: boolean;
 	lastSeenAt: number;
+	/** Whether the device has a sync connection open right now. */
+	isConnected: boolean;
+	syncKey: DeviceSyncKey;
 };
 
 /** The signed-in user's registered devices (GET /api/devices). */

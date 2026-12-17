@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { TabList, TabSlot, Tabs, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
-import { Inbox, type LucideIcon, Settings } from 'lucide-react-native';
+import { Inbox, type LucideIcon, MonitorSmartphone, Settings } from 'lucide-react-native';
 import type { ComponentRef, Ref } from 'react';
 import { Pressable, Text } from 'react-native';
 import { useThemeColors } from '@/theme/use-theme-colors';
@@ -35,6 +35,9 @@ export function AppTabs() {
 			<TabList className="h-20 flex-row justify-around border-t border-border bg-background">
 				<TabTrigger name="index" href="/" asChild>
 					<TabButton icon={Inbox} label="Inbox" />
+				</TabTrigger>
+				<TabTrigger name="devices" href="/devices" asChild>
+					<TabButton icon={MonitorSmartphone} label="Devices" />
 				</TabTrigger>
 				<TabTrigger name="settings" href="/settings" asChild>
 					<TabButton icon={Settings} label="Settings" />

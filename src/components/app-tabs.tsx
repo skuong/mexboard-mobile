@@ -17,6 +17,11 @@ export function AppTabs() {
 				<NativeTabs.Trigger.Icon sf="doc.on.clipboard" md="content_paste" />
 			</NativeTabs.Trigger>
 
+			<NativeTabs.Trigger name="devices">
+				<NativeTabs.Trigger.Label>Devices</NativeTabs.Trigger.Label>
+				<NativeTabs.Trigger.Icon sf="laptopcomputer.and.iphone" md="devices" />
+			</NativeTabs.Trigger>
+
 			<NativeTabs.Trigger name="settings">
 				<NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
 				<NativeTabs.Trigger.Icon sf="gearshape" md="settings" />
