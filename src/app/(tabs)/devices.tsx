@@ -5,7 +5,7 @@ import { EncryptionSummaryCard } from '@/features/devices/components/encryption-
 import { KeyRequestSection } from '@/features/devices/components/key-request-section';
 import { OtherDevicesSection } from '@/features/devices/components/other-devices-section';
 import { useDeviceList } from '@/features/devices/hooks/use-device-list';
-import { useShowsSyncKeys } from '@/features/devices/hooks/use-shows-sync-keys';
+import { useIsEncryptionOn } from '@/features/devices/hooks/use-is-encryption-on';
 import { SettingsGroup } from '@/features/settings/components/settings-group';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
@@ -14,7 +14,7 @@ export default function DevicesScreen() {
 	const insets = useSafeAreaInsets();
 	const colors = useThemeColors();
 	const deviceList = useDeviceList();
-	const showsSyncKeys = useShowsSyncKeys();
+	const isEncryptionOn = useIsEncryptionOn();
 	const { thisPhone, otherDevices } = deviceList;
 
 	return (
@@ -44,7 +44,7 @@ export default function DevicesScreen() {
 
 			<OtherDevicesSection {...deviceList} />
 
-			{showsSyncKeys && otherDevices.length > 0 && (
+			{isEncryptionOn && otherDevices.length > 0 && (
 				<Text className="mx-0.5 mt-2.5 text-[13.5px] leading-5 text-muted">
 					To add a device, sign in to Mexboard on it, then approve it here.
 				</Text>

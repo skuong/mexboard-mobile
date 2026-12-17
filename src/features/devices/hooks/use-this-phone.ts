@@ -3,12 +3,12 @@ import { Platform } from 'react-native';
 import { useSyncStore } from '@/features/sync/sync-store';
 import { useSyncEncryptionStore } from '@/features/sync-encryption/sync-encryption-store';
 import type { UserDevice } from '../devices-query';
-import { describeHeldSyncKey } from '../lib/describe-held-sync-key';
+import { describeThisPhoneKeyState } from '../lib/describe-this-phone-key-state';
 import { useHeldSyncKeyId } from './use-held-sync-key-id';
 
 export type ThisPhone = Pick<
 	UserDevice,
-	'name' | 'platform' | 'isConnected' | 'syncKey' | 'lastSeenAt'
+	'name' | 'platform' | 'isConnected' | 'syncKeyState' | 'lastSeenAt'
 >;
 
 /**
@@ -24,7 +24,7 @@ export function useThisPhone(registered: UserDevice | undefined): ThisPhone {
 		name: registered?.name ?? Device.deviceName ?? Device.modelName ?? 'This phone',
 		platform: Platform.OS === 'ios' ? 'ios' : 'android',
 		isConnected: syncStatus === 'live',
-		syncKey: describeHeldSyncKey(heldKeyId, account),
+		syncKeyState: describeThisPhoneKeyState(heldKeyId, account),
 		lastSeenAt: registered?.lastSeenAt ?? Date.now(),
 	};
 }

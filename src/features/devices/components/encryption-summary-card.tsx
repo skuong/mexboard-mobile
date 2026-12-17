@@ -6,14 +6,18 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import type { UserDevice } from '../devices-query';
 import { DeviceTile } from './device-tile';
 
-function describeKeyHolders(devices: Pick<UserDevice, 'syncKey'>[]): string {
-	const holderCount = devices.filter((device) => device.syncKey === 'current').length;
+function describeKeyHolders(devices: Pick<UserDevice, 'syncKeyState'>[]): string {
+	const holderCount = devices.filter((device) => device.syncKeyState === 'current').length;
 	const verb = holderCount === 1 ? 'has' : 'have';
 	return `${holderCount} of ${devices.length} devices ${verb} the key`;
 }
 
 /** Whether encryption is on and how many devices can read clips. Opens the encryption screen. */
-export function EncryptionSummaryCard({ devices }: { devices: Pick<UserDevice, 'syncKey'>[] }) {
+export function EncryptionSummaryCard({
+	devices,
+}: {
+	devices: Pick<UserDevice, 'syncKeyState'>[];
+}) {
 	const router = useRouter();
 	const colors = useThemeColors();
 	const status = useSyncEncryptionStatus();

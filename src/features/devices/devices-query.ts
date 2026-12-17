@@ -9,7 +9,7 @@ export type DevicePlatform = 'ios' | 'android' | 'linux' | 'windows' | 'macos';
  * `current` can read new clips, `old` has a key from before a reset,
  * `none` has no key, and `unknown` is an older app that doesn't say.
  */
-export type DeviceSyncKey = 'current' | 'old' | 'none' | 'unknown';
+export type SyncKeyState = 'current' | 'old' | 'none' | 'unknown';
 
 export type UserDevice = {
 	id: string;
@@ -20,7 +20,7 @@ export type UserDevice = {
 	lastSeenAt: number;
 	/** Whether the device has a sync connection open right now. */
 	isConnected: boolean;
-	syncKey: DeviceSyncKey;
+	syncKeyState: SyncKeyState;
 };
 
 /** The signed-in user's registered devices (GET /api/devices). */

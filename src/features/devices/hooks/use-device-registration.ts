@@ -26,12 +26,11 @@ export function useDeviceRegistration(sessionToken: string) {
 		const register = async () => {
 			const pushTokenResult = notificationsEnabled ? await requestPushToken() : null;
 			const pushToken = pushTokenResult?.status === 'granted' ? pushTokenResult.pushToken : null;
-			await registerDevice(
-				sessionToken,
-				deviceId,
-				{ pushToken, showClipInNotifications },
+			await registerDevice(sessionToken, deviceId, {
+				pushToken,
+				showClipInNotifications,
 				syncKeyId,
-			);
+			});
 			await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.DEVICES] });
 		};
 
