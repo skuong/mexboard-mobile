@@ -22,16 +22,29 @@ function useEncryptionWithNewKey() {
 
 describe('synced clip encryption', () => {
 	beforeEach(() =>
-		useSyncEncryptionStore.setState({ localKey: null, account: { state: 'unknown' } }),
+		useSyncEncryptionStore.setState({
+			localKey: null,
+			unconfirmedKey: null,
+			turnedOffHere: false,
+			account: { state: 'unknown' },
+		}),
 	);
 
 	it('sends nothing while the setting is unknown', () => {
 		expect(prepareOutgoingClip('hello')).toBeNull();
 	});
 
-	it('sends plain text when encryption is off', () => {
-		useSyncEncryptionStore.setState({ account: { state: 'off' } });
+	it('sends plain text when encryption was turned off on this phone', () => {
+		useSyncEncryptionStore.setState({ account: { state: 'off' }, turnedOffHere: true });
 		expect(prepareOutgoingClip('hello')).toEqual({ content: 'hello', encrypted: false });
+		expect(openIncomingClip(plainClip)).toEqual(plainClip);
+	});
+
+	it('sends and accepts no plain text when only the server says encryption is off', () => {
+		useEncryptionWithNewKey();
+		useSyncEncryptionStore.setState({ account: { state: 'off' } });
+		expect(prepareOutgoingClip('hello')).toBeNull();
+		expect(openIncomingClip(plainClip)).toBeNull();
 	});
 
 	it('seals and opens a clip with the same key', () => {

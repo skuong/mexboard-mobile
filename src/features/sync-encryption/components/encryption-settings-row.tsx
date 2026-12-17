@@ -5,7 +5,14 @@ import { SettingsRow } from '@/features/settings/components/settings-row';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { useSyncEncryptionStatus } from '../hooks/use-sync-encryption-status';
 
-const STATUS_LABEL = { unknown: '', off: 'Off', on: 'On', 'needs-approval': 'Needs approval' };
+const STATUS_LABEL = {
+	unknown: '',
+	off: 'Off',
+	'turned-off-elsewhere': 'Paused',
+	on: 'On',
+	'needs-approval': 'Needs approval',
+	'check-security-code': 'Check code',
+};
 
 /** Opens the encryption screen from Settings, showing whether encryption is on. */
 export function EncryptionSettingsRow() {

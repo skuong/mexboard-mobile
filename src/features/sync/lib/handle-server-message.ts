@@ -6,10 +6,8 @@ import { tryAutoCopy } from '@/features/sync/lib/try-auto-copy';
 import { useKeyRequestPromptStore } from '@/features/sync-encryption/key-request-prompt-store';
 import { toKeyRequestPrompt } from '@/features/sync-encryption/lib/answer-key-requests';
 import { openIncomingClip } from '@/features/sync-encryption/lib/encrypt-synced-clips';
-import {
-	getUsableSyncKey,
-	useSyncEncryptionStore,
-} from '@/features/sync-encryption/sync-encryption-store';
+import { recordAccountKeyId } from '@/features/sync-encryption/lib/record-account-key-id';
+import { getUsableSyncKey } from '@/features/sync-encryption/sync-encryption-store';
 import { useToastStore } from '@/features/toast/toast-store';
 
 /** A clip sent while the app is open: save it and, if enabled, copy it right away. */
@@ -36,9 +34,9 @@ export function handleServerMessage(message: ServerMessage) {
 			return clip ? receiveLiveClip(clip) : undefined;
 		}
 		case 'encryption':
-			return useSyncEncryptionStore
-				.getState()
-				.setAccount(message.keyId ? { state: 'on', keyId: message.keyId } : { state: 'off' });
+			return void recordAccountKeyId(message.keyId).catch((error: unknown) =>
+				console.error('Failed to record the encryption setting', error),
+			);
 		case 'clip-rejected':
 			return useToastStore
 				.getState()
