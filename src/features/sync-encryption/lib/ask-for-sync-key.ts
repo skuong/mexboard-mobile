@@ -2,9 +2,9 @@ import { useSyncEncryptionStore } from '../sync-encryption-store';
 import { createKeyRequestSecret, openSealedKey } from './key-transfer';
 import { getPairingCode } from './pairing-code';
 import { getPhoneModelName } from './phone-model-name';
+import { recordAccountKeyId } from './record-account-key-id';
 import { createKeyRequest, fetchAccountKeyId, takeKeyRequestAnswer } from './sync-encryption-api';
 import { getKeyId } from './sync-key';
-import { saveSyncKey } from './sync-key-storage';
 
 export type KeyRequestOutcome = 'waiting' | 'approved' | 'denied' | 'ended';
 
@@ -42,8 +42,10 @@ function endPendingRequest(id: string) {
 }
 
 /**
- * Checks whether the request was answered. On approval the key is opened,
- * checked against the account's key id and saved in secure storage.
+ * Checks whether the request was answered. On approval the key is opened and
+ * checked against the account's key id, then held until the user confirms its
+ * security code matches another device's: the server passed the key on, so
+ * only that check shows it came from one of the user's devices.
  */
 export async function checkSyncKeyRequest(sessionToken: string): Promise<KeyRequestOutcome> {
 	const store = useSyncEncryptionStore.getState();
@@ -60,8 +62,7 @@ export async function checkSyncKeyRequest(sessionToken: string): Promise<KeyRequ
 	const accountKeyId = await fetchAccountKeyId(sessionToken);
 	if (accountKeyId !== getKeyId(key))
 		throw new Error("The key sent doesn't match this account's key");
-	await saveSyncKey(key);
-	store.setLocalKey(key);
-	store.setAccount({ state: 'on', keyId: accountKeyId });
+	await recordAccountKeyId(accountKeyId);
+	store.setUnconfirmedKey(key);
 	return 'approved';
 }

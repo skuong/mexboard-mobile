@@ -6,7 +6,8 @@ import { useToastStore } from '@/features/toast/toast-store';
 /**
  * Sends text to the user's other devices, saves it in this phone's history and confirms
  * with a toast. Returns false when nothing was sent: no live connection, or encryption
- * isn't ready yet (the setting is unknown or this phone waits for approval).
+ * isn't ready (the setting is unknown, this phone waits for approval, or encryption
+ * was turned off on another device and not yet here).
  */
 export async function sendAndSaveClip(text: string): Promise<boolean> {
 	const outgoing = prepareOutgoingClip(text);

@@ -1,7 +1,8 @@
 import { useSyncEncryptionStore } from '../sync-encryption-store';
+import { recordAccountKeyId } from './record-account-key-id';
 import { fail, request } from './sync-encryption-request';
 import { generateSyncKey, getKeyId } from './sync-key';
-import { saveSyncKey } from './sync-key-storage';
+import { saveSyncKey, saveTurnedOffHere } from './sync-key-storage';
 
 /**
  * Starts over with a new key, for when no device with the old one is left,
@@ -14,14 +15,23 @@ export async function resetSyncKey(sessionToken: string): Promise<void> {
 	await saveSyncKey(key);
 	const { status } = await request(sessionToken, 'PUT', '', { keyId: getKeyId(key) });
 	if (status !== 200) fail('reset the key', status);
+	await recordAccountKeyId(getKeyId(key));
 	const store = useSyncEncryptionStore.getState();
+	store.setUnconfirmedKey(null);
 	store.setLocalKey(key);
-	store.setAccount({ state: 'on', keyId: getKeyId(key) });
 }
 
-/** Turns encryption off. The key stays in secure storage, so the next start doesn't turn it back on. */
+/**
+ * Turns encryption off for the account, or, when another device already did,
+ * agrees to it on this phone. Only after this does this phone send plain text.
+ * The key stays in secure storage, and the choice is kept there too, so the
+ * next start doesn't turn encryption back on.
+ */
 export async function turnOffSyncEncryption(sessionToken: string): Promise<void> {
 	const { status } = await request(sessionToken, 'DELETE', '');
 	if (status !== 200 && status !== 204) fail('turn off encryption', status);
-	useSyncEncryptionStore.getState().setAccount({ state: 'off' });
+	await saveTurnedOffHere(true);
+	const store = useSyncEncryptionStore.getState();
+	store.setTurnedOffHere(true);
+	store.setAccount({ state: 'off' });
 }
