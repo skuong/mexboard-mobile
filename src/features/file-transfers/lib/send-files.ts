@@ -1,6 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import { getUsableSyncKey } from '@/features/sync-encryption/sync-encryption-store';
 import { useFileTransferStore } from '../file-transfer-store';
+import { describeSendError } from './describe-send-error';
 import { sealManifest } from './file-manifest';
 import type { FileToSend } from './file-to-send';
 import {
@@ -8,8 +9,8 @@ import {
 	completeTransfer,
 	createTransfer,
 	type FileTransferClient,
-	FileTransferError,
 } from './file-transfer-api';
+import { FileTransferError } from './file-transfer-error';
 import { countChunks, sealedSizeOf } from './file-transfer-limits';
 import { endRunningTransfer, startRunningTransfer } from './running-transfers';
 import { describeForManifest, sealAndUploadFile } from './seal-and-upload-file';
@@ -79,8 +80,12 @@ async function uploadAll(
 		await completeTransfer(client, id);
 		updateOutgoing(id, { status: 'sent' });
 	} catch (error) {
-		updateOutgoing(id, { status: signal.aborted ? 'cancelled' : 'failed' });
-		if (!signal.aborted) console.warn('Sending files failed', error);
+		if (signal.aborted) {
+			updateOutgoing(id, { status: 'cancelled' });
+		} else {
+			console.warn('Sending files failed', error);
+			updateOutgoing(id, { status: 'failed', failureMessage: describeSendError(error) });
+		}
 		cancelTransfer(client, id).catch(() => undefined);
 	} finally {
 		endRunningTransfer(id);
