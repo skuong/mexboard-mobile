@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { sealClip } from '@/features/sync-encryption/lib/sealed-clip';
 import { SyncEncryptionError } from '@/features/sync-encryption/lib/sync-encryption-error';
-import { generateSyncKey } from '@/features/sync-encryption/lib/sync-key';
+import { generateSyncKey, syncKeyFromBase64Url } from '@/features/sync-encryption/lib/sync-key';
 import { openManifest, sealManifest } from '../lib/file-manifest';
 import type { FileManifest } from '../lib/file-transfer-protocol';
+import vectors from './file-transfer-test-vectors.json';
 
 const manifest: FileManifest = {
 	v: 1,
@@ -21,6 +22,12 @@ function failureOf(action: () => unknown) {
 
 describe('sealed file manifests', () => {
 	const key = generateSyncKey();
+
+	it('opens a manifest sealed by libsodium, as the desktop app checks too', () => {
+		const vector = vectors.manifest;
+		const opened = openManifest(syncKeyFromBase64Url(vector.syncKey), vector.sealed);
+		expect(opened).toEqual(vector.manifest);
+	});
 
 	it('opens what it sealed', () => {
 		expect(openManifest(key, sealManifest(key, manifest))).toEqual(manifest);
