@@ -1,12 +1,13 @@
 import { CircleCheck } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import { useThemeColors } from '@/theme/use-theme-colors';
-import { useFileTransferStore } from '../file-transfer-store';
+import { type OutgoingTransfer, useFileTransferStore } from '../file-transfer-store';
 import { formatFileSize } from '../lib/format-file-size';
 import { ProgressBar } from './progress-bar';
 
-function describeStatus(status: string, deliveredCount: number, deviceCount: number): string {
-	switch (status) {
+function describeStatus(transfer: OutgoingTransfer, deliveredCount: number): string {
+	const deviceCount = transfer.toDeviceIds.length;
+	switch (transfer.status) {
 		case 'uploading':
 			return 'Keep Mexboard open until it finishes.';
 		case 'sent':
@@ -15,8 +16,8 @@ function describeStatus(status: string, deliveredCount: number, deviceCount: num
 				: `Sent. ${deliveredCount} of ${deviceCount} devices have downloaded them.`;
 		case 'cancelled':
 			return 'Cancelled. Devices that already downloaded the files keep them.';
-		default:
-			return "The files weren't sent. Check the connection and try again.";
+		case 'failed':
+			return transfer.failureMessage ?? "The files weren't sent. Try again.";
 	}
 }
 
@@ -44,7 +45,7 @@ export function OutgoingTransferProgress({ transferId }: { transferId: string })
 			<View className="mt-3 flex-row items-center gap-1.5">
 				{isDone && <CircleCheck size={15} strokeWidth={2} color={colors.muted} />}
 				<Text className="flex-1 text-[13px] leading-5 text-muted">
-					{describeStatus(transfer.status, deliveredCount, transfer.toDeviceIds.length)}
+					{describeStatus(transfer, deliveredCount)}
 				</Text>
 			</View>
 		</View>

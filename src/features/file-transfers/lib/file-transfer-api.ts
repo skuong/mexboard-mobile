@@ -1,5 +1,6 @@
 import { type FetchRequestInit, fetch } from 'expo/fetch';
 import { getServerUrl } from '@/lib/server-url';
+import { FileTransferError, SERVER_UNREACHABLE, UNNAMED_REASON } from './file-transfer-error';
 import type { FileOffer, FileOfferOutcome, SealedFileSize } from './file-transfer-protocol';
 
 // expo/fetch sends and reads binary bodies natively, without base64 through the bridge.
@@ -7,31 +8,28 @@ import type { FileOffer, FileOfferOutcome, SealedFileSize } from './file-transfe
 /** Who is asking: the signed-in session, and which of the user's devices this phone is. */
 export type FileTransferClient = { sessionToken: string; deviceId: string };
 
-/** Why the server turned a transfer down, as its `reason` names it. */
-export class FileTransferError extends Error {
-	constructor(
-		readonly reason: string,
-		readonly status: number,
-	) {
-		super(`File transfer failed with ${status}: ${reason}`);
-		this.name = 'FileTransferError';
-	}
-}
-
 const BASE = '/api/file-transfers';
 
+/** Sends a request and returns the answer. Throws a FileTransferError unless it was stopped. */
 async function send(client: FileTransferClient, path: string, init: FetchRequestInit = {}) {
-	const response = await fetch(`${getServerUrl()}${BASE}${path}`, {
-		...init,
-		headers: {
-			Authorization: `Bearer ${client.sessionToken}`,
-			'X-Mexboard-Device-Id': client.deviceId,
-			...init.headers,
-		},
-	});
+	const url = `${getServerUrl()}${BASE}${path}`;
+	let response: Awaited<ReturnType<typeof fetch>>;
+	try {
+		response = await fetch(url, {
+			...init,
+			headers: {
+				Authorization: `Bearer ${client.sessionToken}`,
+				'X-Mexboard-Device-Id': client.deviceId,
+				...init.headers,
+			},
+		});
+	} catch (error) {
+		if (init.signal?.aborted) throw error;
+		throw new FileTransferError(SERVER_UNREACHABLE, 0, { cause: error });
+	}
 	if (response.ok) return response;
 	const body = (await response.json().catch(() => null)) as { reason?: string } | null;
-	throw new FileTransferError(body?.reason ?? 'unknown', response.status);
+	throw new FileTransferError(body?.reason ?? UNNAMED_REASON, response.status);
 }
 
 function sendJson(client: FileTransferClient, path: string, method: string, body: unknown) {

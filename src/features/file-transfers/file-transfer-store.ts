@@ -9,6 +9,8 @@ export type OutgoingTransfer = {
 	sentBytes: number;
 	toDeviceIds: string[];
 	status: 'uploading' | 'sent' | 'failed' | 'cancelled';
+	/** What to tell the user about why it failed, once it has. */
+	failureMessage?: string;
 	/** How each device finished with the files, once it says. */
 	deliveries: Record<string, FileOfferOutcome>;
 };
