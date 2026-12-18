@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { X } from 'lucide-react-native';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Text, TextInput, View } from 'react-native';
@@ -17,7 +17,9 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 export default function SendScreen() {
 	const colors = useThemeColors();
 	const isLive = useSyncStore((state) => state.status === 'live');
-	const [text, setText] = useState('');
+	// Text shared to Mexboard from another app arrives as a param.
+	const { text: sharedText } = useLocalSearchParams<{ text?: string }>();
+	const [text, setText] = useState(sharedText ?? '');
 	const [hasFailed, setHasFailed] = useState(false);
 	const otherDevices = useOtherDevices();
 	const [chosenDevices, setChosenDevices] = useState<UserDevice[]>([]);

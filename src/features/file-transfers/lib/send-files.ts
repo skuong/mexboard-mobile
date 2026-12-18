@@ -1,0 +1,88 @@
+import { randomUUID } from 'expo-crypto';
+import { getUsableSyncKey } from '@/features/sync-encryption/sync-encryption-store';
+import { useFileTransferStore } from '../file-transfer-store';
+import { sealManifest } from './file-manifest';
+import type { FileToSend } from './file-to-send';
+import {
+	cancelTransfer,
+	completeTransfer,
+	createTransfer,
+	type FileTransferClient,
+	FileTransferError,
+} from './file-transfer-api';
+import { countChunks, sealedSizeOf } from './file-transfer-limits';
+import { endRunningTransfer, startRunningTransfer } from './running-transfers';
+import { describeForManifest, sealAndUploadFile } from './seal-and-upload-file';
+
+/**
+ * Seals the files on this phone and sends them to the chosen devices. Progress
+ * shows in the file transfer store; returns the transfer's id once it starts.
+ */
+export async function sendFiles(
+	client: FileTransferClient,
+	files: FileToSend[],
+	toDeviceIds: string[],
+): Promise<string> {
+	const syncKey = getUsableSyncKey();
+	if (!syncKey) throw new FileTransferError('encryption-required', 0);
+
+	const id = randomUUID();
+	const { manifestFiles, fileKeys } = describeForManifest(files);
+	await createTransfer(client, {
+		id,
+		sealedManifest: sealManifest(syncKey, { v: 1, files: manifestFiles }),
+		files: files.map((file) => ({
+			sealedSize: sealedSizeOf(file.size),
+			chunkCount: countChunks(file.size),
+		})),
+		toDeviceIds,
+	});
+
+	const store = useFileTransferStore.getState();
+	store.putOutgoing({
+		id,
+		fileNames: files.map((file) => file.name),
+		totalBytes: files.reduce((total, file) => total + file.size, 0),
+		sentBytes: 0,
+		toDeviceIds,
+		status: 'uploading',
+		deliveries: {},
+	});
+	uploadAll(client, id, files, fileKeys);
+	return id;
+}
+
+async function uploadAll(
+	client: FileTransferClient,
+	id: string,
+	files: FileToSend[],
+	fileKeys: Uint8Array[],
+) {
+	const signal = startRunningTransfer(id);
+	const { updateOutgoing } = useFileTransferStore.getState();
+	let sentBytes = 0;
+	try {
+		for (const [fileIndex, file] of files.entries()) {
+			await sealAndUploadFile({
+				client,
+				transferId: id,
+				fileIndex,
+				file,
+				fileKey: fileKeys[fileIndex],
+				signal,
+				onChunkSent: (bytes) => {
+					sentBytes += bytes;
+					updateOutgoing(id, { sentBytes });
+				},
+			});
+		}
+		await completeTransfer(client, id);
+		updateOutgoing(id, { status: 'sent' });
+	} catch (error) {
+		updateOutgoing(id, { status: signal.aborted ? 'cancelled' : 'failed' });
+		if (!signal.aborted) console.warn('Sending files failed', error);
+		cancelTransfer(client, id).catch(() => undefined);
+	} finally {
+		endRunningTransfer(id);
+	}
+}

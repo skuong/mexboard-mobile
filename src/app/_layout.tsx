@@ -3,6 +3,7 @@ import '@/global.css';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
+import { ShareIntentProvider } from 'expo-share-intent';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -38,43 +39,55 @@ export default function RootLayout() {
 	if (!hasCheckedSession) return null;
 
 	return (
-		<QueryClientProvider client={queryClient}>
-			<ThemeProvider
-				value={colorScheme === 'dark' ? navigationThemes.dark : navigationThemes.light}
-			>
-				<SafeAreaProvider>
-					<Stack screenOptions={{ headerShown: false }}>
-						<Stack.Protected guard={isSignedIn}>
-							<Stack.Screen name="(tabs)" />
-							<Stack.Screen
-								name="clip/[id]"
-								options={{
-									presentation: 'formSheet',
-									sheetAllowedDetents: [0.75, 1],
-									sheetGrabberVisible: true,
-									sheetCornerRadius: 28,
-								}}
-							/>
-							<Stack.Screen name="send" options={{ presentation: 'modal' }} />
-							<Stack.Screen name="encryption" />
-							<Stack.Screen
-								name="approve-device"
-								options={{
-									presentation: 'formSheet',
-									sheetAllowedDetents: [0.7, 1],
-									sheetGrabberVisible: true,
-									sheetCornerRadius: 28,
-								}}
-							/>
-						</Stack.Protected>
-						<Stack.Protected guard={!isSignedIn}>
-							<Stack.Screen name="sign-in" />
-						</Stack.Protected>
-					</Stack>
-					<ToastOverlay />
-					<StatusBar style="auto" />
-				</SafeAreaProvider>
-			</ThemeProvider>
-		</QueryClientProvider>
+		<ShareIntentProvider>
+			<QueryClientProvider client={queryClient}>
+				<ThemeProvider
+					value={colorScheme === 'dark' ? navigationThemes.dark : navigationThemes.light}
+				>
+					<SafeAreaProvider>
+						<Stack screenOptions={{ headerShown: false }}>
+							<Stack.Protected guard={isSignedIn}>
+								<Stack.Screen name="(tabs)" />
+								<Stack.Screen
+									name="clip/[id]"
+									options={{
+										presentation: 'formSheet',
+										sheetAllowedDetents: [0.75, 1],
+										sheetGrabberVisible: true,
+										sheetCornerRadius: 28,
+									}}
+								/>
+								<Stack.Screen name="send" options={{ presentation: 'modal' }} />
+								<Stack.Screen name="send-files" options={{ presentation: 'modal' }} />
+								<Stack.Screen
+									name="received-file"
+									options={{
+										presentation: 'formSheet',
+										sheetAllowedDetents: [0.6, 1],
+										sheetGrabberVisible: true,
+										sheetCornerRadius: 28,
+									}}
+								/>
+								<Stack.Screen name="encryption" />
+								<Stack.Screen
+									name="approve-device"
+									options={{
+										presentation: 'formSheet',
+										sheetAllowedDetents: [0.7, 1],
+										sheetGrabberVisible: true,
+										sheetCornerRadius: 28,
+									}}
+								/>
+							</Stack.Protected>
+							<Stack.Protected guard={!isSignedIn}>
+								<Stack.Screen name="sign-in" />
+							</Stack.Protected>
+						</Stack>
+						<ToastOverlay />
+						<StatusBar style="auto" />
+					</SafeAreaProvider>
+				</ThemeProvider>
+			</QueryClientProvider>
+		</ShareIntentProvider>
 	);
 }

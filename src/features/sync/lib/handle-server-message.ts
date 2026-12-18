@@ -1,6 +1,7 @@
 import { useClipStore } from '@/features/clipboard/clip-store';
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
 import { getCachedDeviceName } from '@/features/devices/lib/device-name';
+import { handleFileMessage } from '@/features/file-transfers/lib/handle-file-message';
 import type { ServerMessage, SyncedClip } from '@/features/sync/lib/sync-protocol';
 import { tryAutoCopy } from '@/features/sync/lib/try-auto-copy';
 import { useKeyRequestPromptStore } from '@/features/sync-encryption/key-request-prompt-store';
@@ -48,5 +49,9 @@ export function handleServerMessage(message: ServerMessage) {
 			return useKeyRequestPromptStore.getState().addPrompt(toKeyRequestPrompt(message.request));
 		case 'key-request-closed':
 			return useKeyRequestPromptStore.getState().removePrompt(message.id);
+		case 'file-offer':
+		case 'file-withdrawn':
+		case 'file-delivery':
+			return handleFileMessage(message);
 	}
 }

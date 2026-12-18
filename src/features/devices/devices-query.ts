@@ -21,6 +21,8 @@ export type UserDevice = {
 	/** Whether the device has a sync connection open right now. */
 	isConnected: boolean;
 	syncKeyState: SyncKeyState;
+	/** False for apps from before file sending, which can't open sent files. */
+	canReceiveFiles: boolean;
 };
 
 /** The signed-in user's registered devices (GET /api/devices). */
