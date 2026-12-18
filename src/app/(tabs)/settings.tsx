@@ -1,4 +1,4 @@
-import { Vibrate, Zap } from 'lucide-react-native';
+import { Download, Vibrate, Zap } from 'lucide-react-native';
 import { ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NotificationsSwitchRow } from '@/features/notifications/components/notifications-switch-row';
@@ -44,6 +44,12 @@ export default function SettingsScreen() {
 					label="Haptics"
 					value={settings.hapticsEnabled}
 					onValueChange={settings.setHapticsEnabled}
+				/>
+				<SettingsSwitchRow
+					icon={Download}
+					label="Download files under 25 MB"
+					value={settings.autoDownloadSmallFiles}
+					onValueChange={settings.setAutoDownloadSmallFiles}
 				/>
 				<NotificationsSwitchRow />
 				<ShowClipInNotificationsRow />

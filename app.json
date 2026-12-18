@@ -41,7 +41,24 @@
 			"expo-web-browser",
 			"expo-sqlite",
 			"expo-notifications",
-			"expo-font"
+			"expo-font",
+			[
+				"expo-share-intent",
+				{
+					"androidIntentFilters": ["text/*", "*/*"],
+					"androidMultiIntentFilters": ["*/*"],
+					"disableIOS": true
+				}
+			],
+			[
+				"expo-media-library",
+				{
+					"savePhotosPermission": "Mexboard saves files you received to Photos when you ask it to.",
+					"isAccessMediaLocationEnabled": false,
+					"granularPermissions": ["photo", "video"]
+				}
+			],
+			"expo-document-picker"
 		],
 		"experiments": {
 			"typedRoutes": true,

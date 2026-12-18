@@ -1,3 +1,8 @@
+import type {
+	FileOffer,
+	FileOfferOutcome,
+} from '@/features/file-transfers/lib/file-transfer-protocol';
+
 /**
  * Messages exchanged with the sync server over the WebSocket (`protocol=json`).
  * Mirrors apps/hono/features/realtime-sync/lib/sync-protocol.ts in skuong/mexboard.com.
@@ -36,6 +41,12 @@ export type OutgoingClip = Omit<ClientMessage, 'type'>;
 export type KeyRequest = { id: string; deviceName: string; publicKey: string; expiresAt: number };
 
 export type ServerMessage =
+	/** Files sent to this phone are ready to download (see file-transfers). */
+	| { v: 1; type: 'file-offer'; offer: FileOffer }
+	/** The sender took back files this phone hadn't downloaded yet. */
+	| { v: 1; type: 'file-withdrawn'; transferId: string }
+	/** One of the devices finished with files this phone sent. */
+	| { v: 1; type: 'file-delivery'; transferId: string; deviceId: string; outcome: FileOfferOutcome }
 	| { v: 1; type: 'clip'; clip: SyncedClip }
 	/** The account's sync key id, or null when encryption is off. */
 	| { v: 1; type: 'encryption'; keyId: string | null }

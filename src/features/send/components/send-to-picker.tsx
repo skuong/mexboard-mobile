@@ -10,10 +10,17 @@ type SendToPickerProps = {
 	/** The chosen devices; none means all devices. */
 	chosenDevices: UserDevice[];
 	onChange: (chosenDevices: UserDevice[]) => void;
+	/** Why a device can't be chosen, such as an app too old for files, or null when it can. */
+	getUnavailableReason?: (device: UserDevice) => string | null;
 };
 
 /** "Send to" chips: all devices, or any mix of the user's other devices. */
-export function SendToPicker({ devices, chosenDevices, onChange }: SendToPickerProps) {
+export function SendToPicker({
+	devices,
+	chosenDevices,
+	onChange,
+	getUnavailableReason,
+}: SendToPickerProps) {
 	if (devices.length === 0) return null;
 
 	return (
@@ -32,6 +39,7 @@ export function SendToPicker({ devices, chosenDevices, onChange }: SendToPickerP
 						icon={getPlatformIcon(device.platform)}
 						isChosen={chosenDevices.some((chosen) => chosen.id === device.id)}
 						onPress={() => onChange(toggleChosenDevice(chosenDevices, device))}
+						unavailableReason={getUnavailableReason?.(device)}
 					/>
 				))}
 			</View>

@@ -12,11 +12,14 @@ type SettingsState = {
 	/** Whether those notifications show the clip's text. Off by default for privacy. */
 	showClipInNotifications: boolean;
 	themePreference: ThemePreference;
+	/** Download files of AUTO_DOWNLOAD_MAX_SIZE or less as soon as they arrive. */
+	autoDownloadSmallFiles: boolean;
 	setAutoCopyIncomingClips: (enabled: boolean) => void;
 	setHapticsEnabled: (enabled: boolean) => void;
 	setNotificationsEnabled: (enabled: boolean) => void;
 	setShowClipInNotifications: (enabled: boolean) => void;
 	setThemePreference: (preference: ThemePreference) => void;
+	setAutoDownloadSmallFiles: (enabled: boolean) => void;
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -27,11 +30,13 @@ export const useSettingsStore = create<SettingsState>()(
 			notificationsEnabled: false,
 			showClipInNotifications: false,
 			themePreference: 'system',
+			autoDownloadSmallFiles: true,
 			setAutoCopyIncomingClips: (enabled) => set({ autoCopyIncomingClips: enabled }),
 			setHapticsEnabled: (enabled) => set({ hapticsEnabled: enabled }),
 			setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
 			setShowClipInNotifications: (enabled) => set({ showClipInNotifications: enabled }),
 			setThemePreference: (preference) => set({ themePreference: preference }),
+			setAutoDownloadSmallFiles: (enabled) => set({ autoDownloadSmallFiles: enabled }),
 		}),
 		{
 			name: 'mexboard-settings',

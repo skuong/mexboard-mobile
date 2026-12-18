@@ -1,4 +1,5 @@
 import type { KeyRequest, ServerMessage, SyncedClip } from '@/features/sync/lib/sync-protocol';
+import { parseFileMessage } from './parse-file-messages';
 
 function isSyncedClip(value: unknown): value is SyncedClip {
 	if (typeof value !== 'object' || value === null) return false;
@@ -54,5 +55,5 @@ export function parseServerMessage(frame: string): ServerMessage | null {
 	if (message.type === 'key-request-closed' && typeof message.id === 'string') {
 		return { v: 1, type: 'key-request-closed', id: message.id };
 	}
-	return null;
+	return parseFileMessage(message);
 }

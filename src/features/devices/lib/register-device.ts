@@ -27,6 +27,7 @@ export async function registerDevice(
 			name: Device.deviceName ?? Device.modelName ?? 'Phone',
 			platform: Platform.OS === 'ios' ? 'ios' : 'android',
 			...registration,
+			canReceiveFiles: true,
 		}),
 	});
 }

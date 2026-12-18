@@ -9,21 +9,31 @@ type DeviceChipProps = {
 	icon?: LucideIcon;
 	isChosen: boolean;
 	onPress: () => void;
+	/** Shown greyed out, after the label, when the device can't be chosen. */
+	unavailableReason?: string | null;
 };
 
 /** One choice in the Send to picker: all devices, or a single device. */
-export function DeviceChip({ label, icon: Icon, isChosen, onPress }: DeviceChipProps) {
+export function DeviceChip({
+	label,
+	icon: Icon,
+	isChosen,
+	onPress,
+	unavailableReason,
+}: DeviceChipProps) {
 	const colors = useThemeColors();
 	const LeadingIcon = isChosen ? Check : Icon;
 
 	return (
 		<Pressable
 			onPress={onPress}
+			disabled={!!unavailableReason}
 			accessibilityRole="checkbox"
-			accessibilityState={{ checked: isChosen }}
+			accessibilityState={{ checked: isChosen, disabled: !!unavailableReason }}
 			className={clsx(
 				'h-9 flex-row items-center gap-1.5 rounded-full border px-3.5 active:opacity-80',
 				isChosen ? 'border-primary bg-primary' : 'border-border-strong bg-transparent',
+				unavailableReason && 'opacity-45',
 			)}
 		>
 			{LeadingIcon && (
@@ -39,7 +49,7 @@ export function DeviceChip({ label, icon: Icon, isChosen, onPress }: DeviceChipP
 					isChosen ? 'font-semibold text-on-primary' : 'text-foreground',
 				)}
 			>
-				{label}
+				{unavailableReason ? `${label} · ${unavailableReason}` : label}
 			</Text>
 		</Pressable>
 	);
