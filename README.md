@@ -47,6 +47,15 @@ Push tokens come from Expo's push service, which needs an EAS project id:
 run `eas init` once, which writes `extra.eas.projectId` into `app.json`.
 Push notifications only work on real devices, not simulators.
 
+On Android, Expo delivers pushes through Firebase Cloud Messaging (FCM), so it also needs:
+
+1. A Firebase project with an Android app for the package `com.mexboard`.
+2. That app's `google-services.json` in the project root. It isn't committed:
+   `app.config.ts` adds it to the build when the file is there. For the APK workflow,
+   save the file's contents as the `GOOGLE_SERVICES_JSON` repository secret.
+3. An FCM V1 service account key from the Firebase project, uploaded to the Expo project
+   (expo.dev, under Credentials, or `eas credentials`), so Expo can send through FCM.
+
 ## Project layout
 
 ```
