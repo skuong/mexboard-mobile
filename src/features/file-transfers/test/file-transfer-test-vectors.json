@@ -1,5 +1,5 @@
 {
-	"_about": "XChaCha20-Poly1305 file chunks, made with libsodium (PyNaCl) so both apps are checked against an independent implementation. The desktop app checks the same vectors.",
+	"_about": "XChaCha20-Poly1305 file chunks and a sealed manifest, made with libsodium (PyNaCl) so both apps are checked against an independent implementation. The desktop app checks the same vectors.",
 	"chunks": [
 		{
 			"fileKey": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
@@ -25,5 +25,21 @@
 			"plaintext": "",
 			"sealed": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b78fba6850ea15db2683dfeaee83de4c32"
 		}
-	]
+	],
+	"manifest": {
+		"syncKey": "QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8",
+		"keyId": "i59hqs2G-sdOVGp3wHQ_pQ",
+		"manifest": {
+			"v": 1,
+			"files": [
+				{
+					"name": "Trip photo.jpg",
+					"size": 5,
+					"mimeType": "image/jpeg",
+					"key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+				}
+			]
+		},
+		"sealed": "v1.i59hqs2G-sdOVGp3wHQ_pQ.wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbXkbzhrVgjSVv8tnuBDKjQx9cuPxgPLv7s8HUOKc2sBBXC07zr7_vsSFZlDGfl80Kw1Fa2tW7NQsKRjPaiMgN1vJAWS0ZBoypnxvCHPMw9r3_tEyidi9qN65o6vHQ9lRlXYY3rkTM8aI3nHCxPhnth4re2cU9K-fQ4bKoPRPjZ27DNBpvOtfNPNQr4kc_Stur9"
+	}
 }
