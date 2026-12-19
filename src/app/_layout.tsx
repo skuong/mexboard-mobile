@@ -69,6 +69,7 @@ export default function RootLayout() {
 									}}
 								/>
 								<Stack.Screen name="encryption" />
+								<Stack.Screen name="remote" />
 								<Stack.Screen
 									name="approve-device"
 									options={{

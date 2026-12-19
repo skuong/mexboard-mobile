@@ -5,6 +5,7 @@ import { useDeviceRegistration } from '@/features/devices/hooks/use-device-regis
 import { useFileTransfers } from '@/features/file-transfers/hooks/use-file-transfers';
 import { useSharedContent } from '@/features/file-transfers/hooks/use-shared-content';
 import { useClipNotificationResponses } from '@/features/notifications/hooks/use-clip-notification-responses';
+import { usePresentationRemoteService } from '@/features/presentation-remote/hooks/use-presentation-remote-service';
 import { useSyncConnection } from '@/features/sync/hooks/use-sync-connection';
 import { useOpenNewKeyRequests } from '@/features/sync-encryption/hooks/use-open-new-key-requests';
 
@@ -26,6 +27,7 @@ export default function SignedInTabsLayout() {
 	useSyncConnection();
 	useOpenNewKeyRequests();
 	useSharedContent();
+	usePresentationRemoteService();
 
 	return (
 		<>
