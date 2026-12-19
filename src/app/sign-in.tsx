@@ -12,6 +12,12 @@ type SignInMethod = 'magic-link' | 'password';
 export default function SignInScreen() {
 	const insets = useSafeAreaInsets();
 	const [method, setMethod] = useState<SignInMethod>('magic-link');
+	// Kept here so switching between a link and a password keeps the answer.
+	const [hasAgreedToLegalPages, setHasAgreedToLegalPages] = useState(false);
+	const legalAgreement = {
+		hasAgreed: hasAgreedToLegalPages,
+		onHasAgreedChange: setHasAgreedToLegalPages,
+	};
 
 	return (
 		<KeyboardAvoidingView behavior="padding" className="flex-1 bg-background">
@@ -32,7 +38,11 @@ export default function SignInScreen() {
 
 				<View className="min-h-8 flex-1" />
 
-				{method === 'magic-link' ? <MagicLinkForm /> : <PasswordForm />}
+				{method === 'magic-link' ? (
+					<MagicLinkForm {...legalAgreement} />
+				) : (
+					<PasswordForm {...legalAgreement} />
+				)}
 
 				<View className="my-4 flex-row items-center gap-3">
 					<View className="h-px flex-1 bg-border" />
