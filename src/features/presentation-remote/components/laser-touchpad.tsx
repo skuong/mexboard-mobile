@@ -1,39 +1,46 @@
 import { Pointer } from 'lucide-react-native';
-import { useState } from 'react';
-import { type GestureResponderEvent, type LayoutRectangle, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { type GestureResponderEvent, type HostInstance, Text, View } from 'react-native';
 import { useThemeColors } from '@/theme/use-theme-colors';
+import { type PadFrame, pointOnPad } from '../lib/point-on-pad';
 import { sendLaserOff, sendLaserPoint } from '../lib/remote-commands';
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /**
  * A pad that stands for the slide: holding a finger on it shows the laser at
- * the same spot on the slide, and lifting it hides the laser.
+ * the same spot on the slide, and lifting it hides the laser. The pad keeps
+ * the gesture once it starts, so the screen doesn't scroll under the finger.
  */
 export function LaserTouchpad() {
 	const colors = useThemeColors();
-	const [size, setSize] = useState<LayoutRectangle | null>(null);
+	const pad = useRef<HostInstance>(null);
+	const frame = useRef<PadFrame | null>(null);
 	const [isPointing, setIsPointing] = useState(false);
 
-	const point = (event: GestureResponderEvent) => {
-		if (!size) return;
-		const { locationX, locationY } = event.nativeEvent;
-		sendLaserPoint({ x: clamp(locationX / size.width), y: clamp(locationY / size.height) });
+	const point = ({ nativeEvent }: GestureResponderEvent) => {
+		if (frame.current) sendLaserPoint(pointOnPad(nativeEvent, frame.current));
+	};
+	const start = (event: GestureResponderEvent) => {
+		setIsPointing(true);
+		const touch = { pageX: event.nativeEvent.pageX, pageY: event.nativeEvent.pageY };
+		// Measured on each touch, so it is right even after the screen scrolled.
+		pad.current?.measure((_x, _y, width, height, pageX, pageY) => {
+			frame.current = { x: pageX, y: pageY, width, height };
+			sendLaserPoint(pointOnPad(touch, frame.current));
+		});
 	};
 	const lift = () => {
+		frame.current = null;
 		setIsPointing(false);
 		sendLaserOff();
 	};
 
 	return (
 		<View
-			onLayout={(event) => setSize(event.nativeEvent.layout)}
+			ref={pad}
 			onStartShouldSetResponder={() => true}
 			onMoveShouldSetResponder={() => true}
-			onResponderGrant={(event) => {
-				setIsPointing(true);
-				point(event);
-			}}
+			onResponderTerminationRequest={() => false}
+			onResponderGrant={start}
 			onResponderMove={point}
 			onResponderRelease={lift}
 			onResponderTerminate={lift}
