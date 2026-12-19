@@ -4,10 +4,17 @@ import { Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
 import { FormErrorText } from '@/features/auth/components/form-error-text';
+import {
+	LegalAgreementSwitch,
+	type LegalAgreementSwitchProps,
+} from '@/features/auth/components/legal-agreement-switch';
 import { authClient } from '@/features/auth/lib/auth-client';
 
-/** Signs in with a one-time link sent by email. The link opens the app via mexboard://. */
-export function MagicLinkForm() {
+/**
+ * Signs in with a one-time link sent by email. The link opens the app via
+ * mexboard://. Sending waits until the person agrees to the legal pages.
+ */
+export function MagicLinkForm({ hasAgreed, onHasAgreedChange }: LegalAgreementSwitchProps) {
 	const [email, setEmail] = useState('');
 	const [sentToEmail, setSentToEmail] = useState<string | null>(null);
 	const [isSending, setIsSending] = useState(false);
@@ -55,11 +62,12 @@ export function MagicLinkForm() {
 				keyboardType="email-address"
 				textContentType="emailAddress"
 			/>
+			<LegalAgreementSwitch hasAgreed={hasAgreed} onHasAgreedChange={onHasAgreedChange} />
 			<Button
 				label="Email me a sign-in link"
 				onPress={sendLink}
 				isLoading={isSending}
-				disabled={!email.includes('@')}
+				disabled={!hasAgreed || !email.includes('@')}
 			/>
 			<FormErrorText message={errorMessage} />
 		</View>

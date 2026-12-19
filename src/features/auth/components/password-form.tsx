@@ -4,12 +4,19 @@ import { Pressable, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { TextField } from '@/components/text-field';
 import { FormErrorText } from '@/features/auth/components/form-error-text';
+import {
+	LegalAgreementSwitch,
+	type LegalAgreementSwitchProps,
+} from '@/features/auth/components/legal-agreement-switch';
 import { authClient } from '@/features/auth/lib/auth-client';
 
 type Mode = 'sign-in' | 'sign-up';
 
-/** Email and password, for signing in or creating an account. */
-export function PasswordForm() {
+/**
+ * Email and password, for signing in or creating an account, once the person
+ * agrees to the legal pages.
+ */
+export function PasswordForm({ hasAgreed, onHasAgreedChange }: LegalAgreementSwitchProps) {
 	const [mode, setMode] = useState<Mode>('sign-in');
 	const [name, setName] = useState('');
 	const [email, setEmail] = useState('');
@@ -50,11 +57,12 @@ export function PasswordForm() {
 				secureTextEntry
 				textContentType={isSignUp ? 'newPassword' : 'password'}
 			/>
+			<LegalAgreementSwitch hasAgreed={hasAgreed} onHasAgreedChange={onHasAgreedChange} />
 			<Button
 				label={isSignUp ? 'Create account' : 'Sign in'}
 				onPress={submit}
 				isLoading={isSubmitting}
-				disabled={!email || !password || (isSignUp && !name)}
+				disabled={!hasAgreed || !email || !password || (isSignUp && !name)}
 			/>
 			<FormErrorText message={errorMessage} />
 			<Pressable onPress={() => setMode(isSignUp ? 'sign-in' : 'sign-up')} className="py-2">
