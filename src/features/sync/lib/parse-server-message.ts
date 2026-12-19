@@ -52,6 +52,13 @@ export function parseServerMessage(frame: string): ServerMessage | null {
 	if (message.type === 'key-request' && isKeyRequest(message.request)) {
 		return { v: 1, type: 'key-request', request: message.request };
 	}
+	if (
+		message.type === 'relay' &&
+		typeof message.fromDeviceId === 'string' &&
+		typeof message.payload === 'string'
+	) {
+		return { v: 1, type: 'relay', fromDeviceId: message.fromDeviceId, payload: message.payload };
+	}
 	if (message.type === 'key-request-closed' && typeof message.id === 'string') {
 		return { v: 1, type: 'key-request-closed', id: message.id };
 	}

@@ -5,6 +5,7 @@ import { SectionLabel } from '@/components/section-label';
 import type { Clip } from '@/features/clipboard/clip';
 import { LatestClipCard } from '@/features/clipboard/components/latest-clip-card';
 import { IncomingFilesSection } from '@/features/file-transfers/components/incoming-files-section';
+import { PresentingCard } from '@/features/presentation-remote/components/presenting-card';
 import { SyncStatusPill } from '@/features/sync/components/sync-status-pill';
 
 type InboxHeaderProps = {
@@ -35,6 +36,7 @@ export function InboxHeader({
 			/>
 
 			<View className="h-4" />
+			{searchQuery.trim() === '' && <PresentingCard />}
 			{searchQuery.trim() === '' && <IncomingFilesSection />}
 			{latestClip && <LatestClipCard clip={latestClip} />}
 			{latestClip && hasEarlierClips && <SectionLabel>Earlier</SectionLabel>}
