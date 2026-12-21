@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { UserDevice } from '@/features/devices/devices-query';
 import { useFileTransferStore } from '../file-transfer-store';
 import { useFilesToSendStore } from '../files-to-send-store';
+import { canUseCompression } from '../lib/chunk-compression';
 import { describeSendError } from '../lib/describe-send-error';
 import { sendFiles } from '../lib/send-files';
 
@@ -24,7 +25,9 @@ export function useSendFiles(devicesThatCanReceive: UserDevice[]) {
 		setError(null);
 		try {
 			const toDeviceIds = recipients.map((device) => device.id);
-			setTransferId(await sendFiles(client, files, toDeviceIds));
+			const canCompress =
+				canUseCompression() && recipients.every((device) => device.canReceiveCompressedFiles);
+			setTransferId(await sendFiles(client, files, toDeviceIds, canCompress));
 		} catch (sendError) {
 			setError(describeSendError(sendError));
 		} finally {

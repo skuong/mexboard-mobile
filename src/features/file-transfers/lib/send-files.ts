@@ -11,29 +11,32 @@ import {
 	type FileTransferClient,
 } from './file-transfer-api';
 import { FileTransferError } from './file-transfer-error';
-import { countChunks, sealedSizeOf } from './file-transfer-limits';
+import { countChunks, largestSealedSizeOf } from './file-transfer-limits';
+import type { ManifestFile } from './file-transfer-protocol';
 import { endRunningTransfer, startRunningTransfer } from './running-transfers';
 import { describeForManifest, sealAndUploadFile } from './seal-and-upload-file';
 
 /**
  * Seals the files on this phone and sends them to the chosen devices. Progress
  * shows in the file transfer store; returns the transfer's id once it starts.
+ * `canCompress` says whether every one of those devices can open compressed files.
  */
 export async function sendFiles(
 	client: FileTransferClient,
 	files: FileToSend[],
 	toDeviceIds: string[],
+	canCompress: boolean,
 ): Promise<string> {
 	const syncKey = getUsableSyncKey();
 	if (!syncKey) throw new FileTransferError('encryption-required', 0);
 
 	const id = randomUUID();
-	const { manifestFiles, fileKeys } = describeForManifest(files);
+	const { manifestFiles, fileKeys } = describeForManifest(files, canCompress);
 	await createTransfer(client, {
 		id,
 		sealedManifest: sealManifest(syncKey, { v: 1, files: manifestFiles }),
-		files: files.map((file) => ({
-			sealedSize: sealedSizeOf(file.size),
+		files: manifestFiles.map((file) => ({
+			sealedSize: largestSealedSizeOf(file.size, file.encoding),
 			chunkCount: countChunks(file.size),
 		})),
 		toDeviceIds,
@@ -49,7 +52,7 @@ export async function sendFiles(
 		status: 'uploading',
 		deliveries: {},
 	});
-	uploadAll(client, id, files, fileKeys);
+	uploadAll(client, id, files, manifestFiles, fileKeys);
 	return id;
 }
 
@@ -57,6 +60,7 @@ async function uploadAll(
 	client: FileTransferClient,
 	id: string,
 	files: FileToSend[],
+	manifestFiles: ManifestFile[],
 	fileKeys: Uint8Array[],
 ) {
 	const signal = startRunningTransfer(id);
@@ -70,6 +74,7 @@ async function uploadAll(
 				fileIndex,
 				file,
 				fileKey: fileKeys[fileIndex],
+				encoding: manifestFiles[fileIndex].encoding,
 				signal,
 				onChunkSent: (bytes) => {
 					sentBytes += bytes;

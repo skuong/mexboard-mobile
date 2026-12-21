@@ -1,3 +1,5 @@
+import type { FileEncoding } from './chunk-compression';
+
 /**
  * Types for sending files between the user's devices. Mirrors
  * apps/hono/features/file-transfers/lib/file-transfer-protocol.ts in skuong/mexboard.com,
@@ -6,7 +8,11 @@
 
 /** What the server knows about one file of a transfer. */
 export type SealedFileSize = {
-	/** The total size of the file's sealed chunks, in bytes. */
+	/**
+	 * The total size of the file's sealed chunks, in bytes. For a compressed
+	 * file it is known only once the upload is done; until then the sender
+	 * gives the most it can be.
+	 */
 	sealedSize: number;
 	chunkCount: number;
 };
@@ -34,6 +40,11 @@ export type ManifestFile = {
 	mimeType: string;
 	/** The file's own 32-byte key, in base64url. */
 	key: string;
+	/**
+	 * Left out for a file sent as it is. Apps that can't open compressed files
+	 * are never sent one, so they never see this.
+	 */
+	encoding?: FileEncoding;
 };
 
 export type FileManifest = { v: 1; files: ManifestFile[] };
