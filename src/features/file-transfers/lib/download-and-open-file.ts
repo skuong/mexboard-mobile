@@ -1,9 +1,10 @@
 import type { File } from 'expo-file-system';
 import { decodeBase64Url } from '@/features/sync-encryption/lib/base64url';
 import { SyncEncryptionError } from '@/features/sync-encryption/lib/sync-encryption-error';
+import { decodeChunk } from './chunk-compression';
 import { FILE_KEY_LENGTH, openChunk } from './file-chunk-cipher';
 import { downloadChunk, type FileTransferClient } from './file-transfer-api';
-import { countChunks } from './file-transfer-limits';
+import { countChunks, FILE_CHUNK_SIZE } from './file-transfer-limits';
 import type { ManifestFile } from './file-transfer-protocol';
 
 type DownloadFile = {
@@ -32,11 +33,9 @@ export async function downloadAndOpenFile(download: DownloadFile) {
 			signal.throwIfAborted();
 			const sealed = await downloadChunk(client, transferId, { fileIndex, chunkIndex }, signal);
 			const isLastChunk = chunkIndex === chunkCount - 1;
-			const plaintext = openChunk(
-				fileKey,
-				{ transferId, fileIndex, chunkIndex, isLastChunk },
-				sealed,
-			);
+			const opened = openChunk(fileKey, { transferId, fileIndex, chunkIndex, isLastChunk }, sealed);
+			const expectedLength = Math.min(FILE_CHUNK_SIZE, file.size - chunkIndex * FILE_CHUNK_SIZE);
+			const plaintext = file.encoding ? await decodeChunk(opened, expectedLength) : opened;
 			await handle.writeBytes(plaintext);
 			writtenBytes += plaintext.length;
 			onChunkReceived(plaintext.length);

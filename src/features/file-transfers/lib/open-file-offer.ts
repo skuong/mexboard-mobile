@@ -1,18 +1,27 @@
 import { getUsableSyncKey } from '@/features/sync-encryption/sync-encryption-store';
 import type { IncomingTransfer } from '../file-transfer-store';
 import { openManifest } from './file-manifest';
-import { countChunks, sealedSizeOf } from './file-transfer-limits';
-import type { FileManifest, FileOffer } from './file-transfer-protocol';
+import { countChunks, largestSealedSizeOf, sealedSizeOf } from './file-transfer-limits';
+import type {
+	FileManifest,
+	FileOffer,
+	ManifestFile,
+	SealedFileSize,
+} from './file-transfer-protocol';
 
-/** The server's chunk counts must match the sealed manifest, or the chunks can't be trusted. */
+/** A file sent as it is has an exact sealed size; a compressed one is smaller. */
+function fitsSealedSize(file: ManifestFile, sealed: SealedFileSize): boolean {
+	const hasSize = file.encoding
+		? sealed.sealedSize <= largestSealedSizeOf(file.size, file.encoding)
+		: sealed.sealedSize === sealedSizeOf(file.size);
+	return countChunks(file.size) === sealed.chunkCount && hasSize;
+}
+
+/** The server's chunk counts and sizes must fit the sealed manifest, or the chunks can't be trusted. */
 function matchesOffer(manifest: FileManifest, offer: FileOffer): boolean {
 	return (
 		manifest.files.length === offer.files.length &&
-		manifest.files.every(
-			(file, index) =>
-				countChunks(file.size) === offer.files[index].chunkCount &&
-				sealedSizeOf(file.size) === offer.files[index].sealedSize,
-		)
+		manifest.files.every((file, index) => fitsSealedSize(file, offer.files[index]))
 	);
 }
 

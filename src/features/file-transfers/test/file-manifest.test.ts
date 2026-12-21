@@ -8,7 +8,10 @@ import vectors from './file-transfer-test-vectors.json';
 
 const manifest: FileManifest = {
 	v: 1,
-	files: [{ name: 'Lease draft.pdf', size: 840_000, mimeType: 'application/pdf', key: 'abc' }],
+	files: [
+		{ name: 'Lease draft.pdf', size: 840_000, mimeType: 'application/pdf', key: 'abc' },
+		{ name: 'Notes.txt', size: 90_000, mimeType: 'text/plain', key: 'def', encoding: 'zstd' },
+	],
 };
 
 function failureOf(action: () => unknown) {
@@ -47,5 +50,11 @@ describe('sealed file manifests', () => {
 	it('refuses a manifest whose files are malformed', () => {
 		const broken = sealManifest(key, { v: 1, files: [{ name: 'x', size: -1 }] } as never);
 		expect(failureOf(() => openManifest(key, broken))).toBe('malformed');
+	});
+
+	it('refuses an encoding it does not know', () => {
+		const file = { ...manifest.files[0], encoding: 'lzma' };
+		const unknown = sealManifest(key, { v: 1, files: [file] } as never);
+		expect(failureOf(() => openManifest(key, unknown))).toBe('malformed');
 	});
 });

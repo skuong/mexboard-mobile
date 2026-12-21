@@ -1,3 +1,5 @@
+import type { FileEncoding } from './chunk-compression';
+
 /**
  * Limits on sending files. They mirror the server's
  * apps/hono/features/file-transfers/lib/file-transfer-limits.ts in skuong/mexboard.com.
@@ -22,7 +24,19 @@ export function countChunks(size: number): number {
 	return Math.max(1, Math.ceil(size / FILE_CHUNK_SIZE));
 }
 
-/** The total size of a file's sealed chunks. */
+/** The total size of a file's sealed chunks when it is sent as it is. */
 export function sealedSizeOf(size: number): number {
 	return size + countChunks(size) * SEALED_CHUNK_OVERHEAD;
+}
+
+/** A compressed file's chunks each start with a byte saying how the chunk is encoded. */
+export const CHUNK_ENCODING_LENGTH = 1;
+
+/**
+ * The most a file's sealed chunks can add up to. A compressed file's chunk
+ * that doesn't shrink is sent as it is, plus its encoding byte.
+ */
+export function largestSealedSizeOf(size: number, encoding: FileEncoding | undefined): number {
+	const encodingBytes = encoding ? countChunks(size) * CHUNK_ENCODING_LENGTH : 0;
+	return sealedSizeOf(size) + encodingBytes;
 }

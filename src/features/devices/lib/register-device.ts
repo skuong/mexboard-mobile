@@ -1,5 +1,6 @@
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
+import { canUseCompression } from '@/features/file-transfers/lib/chunk-compression';
 import { apiFetch } from '@/lib/api-fetch';
 
 /** What this phone tells the server about itself, beyond its name and platform. */
@@ -28,6 +29,7 @@ export async function registerDevice(
 			platform: Platform.OS === 'ios' ? 'ios' : 'android',
 			...registration,
 			canReceiveFiles: true,
+			canReceiveCompressedFiles: canUseCompression(),
 		}),
 	});
 }

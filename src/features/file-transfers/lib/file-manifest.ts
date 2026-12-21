@@ -31,7 +31,8 @@ function isManifestFile(value: unknown): value is ManifestFile {
 		Number.isSafeInteger(file.size) &&
 		(file.size as number) >= 0 &&
 		typeof file.mimeType === 'string' &&
-		typeof file.key === 'string'
+		typeof file.key === 'string' &&
+		(file.encoding === undefined || file.encoding === 'zstd')
 	);
 }
 

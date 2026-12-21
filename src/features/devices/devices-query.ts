@@ -23,6 +23,8 @@ export type UserDevice = {
 	syncKeyState: SyncKeyState;
 	/** False for apps from before file sending, which can't open sent files. */
 	canReceiveFiles: boolean;
+	/** False for apps from before compression, and left out by older servers. */
+	canReceiveCompressedFiles?: boolean;
 };
 
 /** The signed-in user's registered devices (GET /api/devices). */

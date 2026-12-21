@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { countChunks, FILE_CHUNK_SIZE, sealedSizeOf } from '../lib/file-transfer-limits';
+import {
+	countChunks,
+	FILE_CHUNK_SIZE,
+	largestSealedSizeOf,
+	sealedSizeOf,
+} from '../lib/file-transfer-limits';
 import { formatFileSize } from '../lib/format-file-size';
 
 describe('file sizes', () => {
@@ -12,6 +17,15 @@ describe('file sizes', () => {
 	it('adds 40 bytes a chunk once sealed', () => {
 		expect(sealedSizeOf(0)).toBe(40);
 		expect(sealedSizeOf(FILE_CHUNK_SIZE + 1)).toBe(FILE_CHUNK_SIZE + 1 + 80);
+	});
+
+	it('lets a compressed file take a byte more a chunk at most', () => {
+		expect(largestSealedSizeOf(FILE_CHUNK_SIZE + 1, undefined)).toBe(
+			sealedSizeOf(FILE_CHUNK_SIZE + 1),
+		);
+		expect(largestSealedSizeOf(FILE_CHUNK_SIZE + 1, 'zstd')).toBe(
+			sealedSizeOf(FILE_CHUNK_SIZE + 1) + 2,
+		);
 	});
 
 	it('formats sizes the way phones show them', () => {
