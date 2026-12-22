@@ -1,0 +1,8 @@
+<resources>
+  <!-- A see-through window with no dimming or animation, so nothing appears to open. -->
+  <style name="QuickSendInvisible" parent="@android:style/Theme.Translucent.NoTitleBar">
+    <item name="android:windowIsFloating">true</item>
+    <item name="android:backgroundDimEnabled">false</item>
+    <item name="android:windowAnimationStyle">@null</item>
+  </style>
+</resources>
