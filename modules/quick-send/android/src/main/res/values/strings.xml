@@ -1,0 +1,5 @@
+<resources>
+  <string name="quick_send_tile_label">Send clipboard</string>
+  <string name="quick_send_tile_subtitle">Mexboard</string>
+  <string name="quick_send_clipboard_empty">Your clipboard is empty</string>
+</resources>
