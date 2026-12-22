@@ -3,6 +3,7 @@ import { ScrollView, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NotificationsSwitchRow } from '@/features/notifications/components/notifications-switch-row';
 import { ShowClipInNotificationsRow } from '@/features/notifications/components/show-clip-in-notifications-row';
+import { QuickSendSettingsGroup } from '@/features/quick-send/components/quick-send-settings-group';
 import { ClearHistoryRow } from '@/features/settings/components/clear-history-row';
 import { ManageSubscriptionRow } from '@/features/settings/components/manage-subscription-row';
 import { ProfileCard } from '@/features/settings/components/profile-card';
@@ -54,6 +55,8 @@ export default function SettingsScreen() {
 				<NotificationsSwitchRow />
 				<ShowClipInNotificationsRow />
 			</SettingsGroup>
+
+			<QuickSendSettingsGroup />
 
 			<SettingsGroup title="Privacy">
 				<EncryptionSettingsRow />
