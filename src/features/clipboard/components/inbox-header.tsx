@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 import { Logo } from '@/components/logo';
 import { SearchField } from '@/components/search-field';
-import { SectionLabel } from '@/components/section-label';
 import type { Clip } from '@/features/clipboard/clip';
 import { LatestClipCard } from '@/features/clipboard/components/latest-clip-card';
 import { IncomingFilesSection } from '@/features/file-transfers/components/incoming-files-section';
@@ -13,15 +12,9 @@ type InboxHeaderProps = {
 	onSearchQueryChange: (query: string) => void;
 	/** Shown as the large card. Null while searching or when there are no clips. */
 	latestClip: Clip | null;
-	hasEarlierClips: boolean;
 };
 
-export function InboxHeader({
-	searchQuery,
-	onSearchQueryChange,
-	latestClip,
-	hasEarlierClips,
-}: InboxHeaderProps) {
+export function InboxHeader({ searchQuery, onSearchQueryChange, latestClip }: InboxHeaderProps) {
 	return (
 		<View>
 			<View className="flex-row items-center justify-between pb-4.5 pt-2.5">
@@ -39,7 +32,6 @@ export function InboxHeader({
 			{searchQuery.trim() === '' && <PresentingCard />}
 			{searchQuery.trim() === '' && <IncomingFilesSection />}
 			{latestClip && <LatestClipCard clip={latestClip} />}
-			{latestClip && hasEarlierClips && <SectionLabel>Earlier</SectionLabel>}
 		</View>
 	);
 }
