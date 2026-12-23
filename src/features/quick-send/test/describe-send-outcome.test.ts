@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { SendOutcome } from '@/features/send/lib/send-outcome';
 import { describeSendOutcome } from '../lib/describe-send-outcome';
-import type { SendOutcome } from '../lib/send-clip-over-http';
 
 const outcomes: SendOutcome[] = [
 	'sent',

@@ -1,5 +1,5 @@
+import type { SendOutcome } from '@/features/send/lib/send-outcome';
 import { MAX_CLIP_CONTENT_LENGTH } from '@/features/sync/lib/sync-protocol';
-import type { SendOutcome } from './send-clip-over-http';
 
 /**
  * The toast the Send clipboard tile shows. It never repeats the clip, since
