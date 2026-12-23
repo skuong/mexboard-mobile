@@ -25,16 +25,17 @@ export function PasteFromPhoneClipboardButton({ onPaste }: PasteFromPhoneClipboa
 				onPress={(data) => {
 					if (data.type === 'text') onPaste(data.text);
 				}}
-				style={{ width: 104, height: 40 }}
+				style={{ width: 104, height: 36 }}
 			/>
 		);
 	}
 
 	return (
 		<Button
-			label="Paste"
+			label="Paste from phone"
 			icon={ClipboardPaste}
 			variant="secondary"
+			size="sm"
 			onPress={async () => onPaste(await Clipboard.getStringAsync())}
 		/>
 	);

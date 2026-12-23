@@ -24,7 +24,15 @@ export const useSendSheetStore = create<SendSheetState>()((set) => ({
 	text: '',
 	chosenDevices: [],
 	fileTransferId: null,
-	setKind: (kind) => set({ kind }),
+	// Files can't go to a device whose app is too old for them, so the Files tab drops it.
+	setKind: (kind) =>
+		set((state) => ({
+			kind,
+			chosenDevices:
+				kind === 'files'
+					? state.chosenDevices.filter((device) => device.canReceiveFiles)
+					: state.chosenDevices,
+		})),
 	setText: (text) => set({ text }),
 	setChosenDevices: (chosenDevices) => set({ chosenDevices }),
 	setFileTransferId: (fileTransferId) => set({ fileTransferId }),

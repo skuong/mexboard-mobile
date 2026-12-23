@@ -59,8 +59,15 @@ export default function RootLayout() {
 											sheetCornerRadius: 28,
 										}}
 									/>
-									<Stack.Screen name="send" options={{ presentation: 'modal' }} />
-									<Stack.Screen name="send-files" options={{ presentation: 'modal' }} />
+									<Stack.Screen
+										name="send"
+										options={{
+											presentation: 'formSheet',
+											sheetAllowedDetents: [0.9],
+											sheetGrabberVisible: true,
+											sheetCornerRadius: 28,
+										}}
+									/>
 									<Stack.Screen
 										name="received-file"
 										options={{
