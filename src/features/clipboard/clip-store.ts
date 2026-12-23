@@ -5,8 +5,10 @@ import {
 	deleteClip,
 	loadClipHistory,
 	saveClip,
+	setClipPinned,
 } from '@/features/clipboard/lib/clip-database';
 import { detectClipKind } from '@/features/clipboard/lib/detect-clip-kind';
+import { addClipToTop, insertClipByTime } from '@/features/clipboard/lib/place-clip-in-history';
 import type { SyncedClip } from '@/features/sync/lib/sync-protocol';
 import { createRandomId } from '@/lib/create-random-id';
 
@@ -22,19 +24,20 @@ type ClipState = {
 	addReceivedClip: (syncedClip: SyncedClip) => Promise<Clip>;
 	/** Saves a clip this phone sent, with a local id and time. */
 	addSentClip: (content: string) => Promise<Clip>;
+	setPinned: (id: string, isPinned: boolean) => Promise<void>;
 	removeClip: (id: string) => Promise<void>;
+	/** Saves a deleted clip again, in its old place. */
+	restoreClip: (clip: Clip) => Promise<void>;
 	clearHistory: () => Promise<void>;
 	markCopied: (id: string) => void;
 };
 
 export const useClipStore = create<ClipState>()((set, get) => {
-	/** Puts the clip at the top, replacing any older clip with the same content. */
-	const addClip = async (clip: Clip) => {
-		set((state) => ({
-			clips: [clip, ...state.clips.filter((existing) => existing.content !== clip.content)],
-		}));
-		await saveClip(clip);
-		return clip;
+	const addClip = async (newClip: Clip) => {
+		const { clips, addedClip } = addClipToTop(get().clips, newClip);
+		set({ clips });
+		await saveClip(addedClip);
+		return addedClip;
 	};
 
 	return {
@@ -57,6 +60,7 @@ export const useClipStore = create<ClipState>()((set, get) => {
 				direction: 'received',
 				fromDeviceId: syncedClip.fromDeviceId,
 				createdAt: syncedClip.createdAt,
+				isPinned: false,
 			});
 		},
 
@@ -68,11 +72,24 @@ export const useClipStore = create<ClipState>()((set, get) => {
 				direction: 'sent',
 				fromDeviceId: null,
 				createdAt: Date.now(),
+				isPinned: false,
 			}),
+
+		setPinned: async (id, isPinned) => {
+			set((state) => ({
+				clips: state.clips.map((clip) => (clip.id === id ? { ...clip, isPinned } : clip)),
+			}));
+			await setClipPinned(id, isPinned);
+		},
 
 		removeClip: async (id) => {
 			set((state) => ({ clips: state.clips.filter((clip) => clip.id !== id) }));
 			await deleteClip(id);
+		},
+
+		restoreClip: async (clip) => {
+			set((state) => ({ clips: insertClipByTime(state.clips, clip) }));
+			await saveClip(clip);
 		},
 
 		clearHistory: async () => {

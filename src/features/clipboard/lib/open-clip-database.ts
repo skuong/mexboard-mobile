@@ -14,6 +14,7 @@ const MIGRATIONS = [
 	);
 	CREATE INDEX IF NOT EXISTS clips_created_at ON clips (created_at DESC);`,
 	'ALTER TABLE clips ADD COLUMN from_device_id TEXT;',
+	'ALTER TABLE clips ADD COLUMN is_pinned INTEGER NOT NULL DEFAULT 0;',
 ];
 
 async function runPendingMigrations(database: SQLiteDatabase) {
