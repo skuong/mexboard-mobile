@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { UserDevice } from '@/features/devices/devices-query';
+import { useSendSheetStore } from '@/features/send/send-sheet-store';
 import { useFileTransferStore } from '../file-transfer-store';
 import { useFilesToSendStore } from '../files-to-send-store';
 import { canUseCompression } from '../lib/chunk-compression';
@@ -7,18 +8,17 @@ import { describeSendError } from '../lib/describe-send-error';
 import { sendFiles } from '../lib/send-files';
 
 /**
- * Sends the files on the Send files screen. No chosen devices means every
- * other device that can receive files.
+ * Sends the files on the Send sheet's Files tab to the recipients, and keeps
+ * the transfer's id in the sheet so it can show the upload's progress.
  */
-export function useSendFiles(devicesThatCanReceive: UserDevice[]) {
+export function useSendFiles(recipients: UserDevice[]) {
 	const files = useFilesToSendStore((state) => state.files);
-	const [transferId, setTransferId] = useState<string | null>(null);
+	const transferId = useSendSheetStore((state) => state.fileTransferId);
 	const [isStarting, setIsStarting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	const send = async (chosenDevices: UserDevice[]) => {
+	const send = async () => {
 		const client = useFileTransferStore.getState().client;
-		const recipients = chosenDevices.length > 0 ? chosenDevices : devicesThatCanReceive;
 		if (!client || recipients.length === 0 || files.length === 0) return;
 
 		setIsStarting(true);
@@ -27,7 +27,8 @@ export function useSendFiles(devicesThatCanReceive: UserDevice[]) {
 			const toDeviceIds = recipients.map((device) => device.id);
 			const canCompress =
 				canUseCompression() && recipients.every((device) => device.canReceiveCompressedFiles);
-			setTransferId(await sendFiles(client, files, toDeviceIds, canCompress));
+			const id = await sendFiles(client, files, toDeviceIds, canCompress);
+			useSendSheetStore.getState().setFileTransferId(id);
 		} catch (sendError) {
 			setError(describeSendError(sendError));
 		} finally {

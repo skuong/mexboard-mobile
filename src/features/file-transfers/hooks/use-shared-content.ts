@@ -6,8 +6,8 @@ import { useFilesToSendStore } from '../files-to-send-store';
 import { copyToSendCache } from '../lib/copy-to-send-cache';
 
 /**
- * Opens what was shared to Mexboard from another app: files go to the Send
- * files screen, text and links to the Send clip screen.
+ * Opens what was shared to Mexboard from another app in the Send sheet:
+ * files on its Files tab, text and links on its Text tab.
  */
 export function useSharedContent() {
 	const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntentContext();
@@ -25,12 +25,12 @@ export function useSharedContent() {
 					}),
 				);
 				useFilesToSendStore.getState().addFiles(files);
-				router.push('/send-files');
+				router.push({ pathname: '/send', params: { kind: 'files' } });
 			} catch (error) {
 				console.warn('Reading shared files failed', error);
 				useToastStore.getState().showToast({
 					title: "Couldn't read the shared files",
-					message: 'Try adding them from Send files.',
+					message: 'Try adding them on the Files tab of Send.',
 				});
 			}
 		} else {
