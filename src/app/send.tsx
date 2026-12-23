@@ -9,26 +9,29 @@ import type { UserDevice } from '@/features/devices/devices-query';
 import { useOtherDevices } from '@/features/devices/hooks/use-other-devices';
 import { PasteFromPhoneClipboardButton } from '@/features/send/components/paste-from-phone-clipboard-button';
 import { SendToPicker } from '@/features/send/components/send-to-picker';
+import { describeSendProblem } from '@/features/send/lib/describe-send-problem';
+import type { SendOutcome } from '@/features/send/lib/send-outcome';
 import { sendAndSaveClip } from '@/features/send/send-and-save-clip';
 import { MAX_CLIP_CONTENT_LENGTH } from '@/features/sync/lib/sync-protocol';
-import { useSyncStore } from '@/features/sync/sync-store';
+import { useSessionToken } from '@/features/sync-encryption/hooks/use-session-token';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
 export default function SendScreen() {
 	const colors = useThemeColors();
-	const isLive = useSyncStore((state) => state.status === 'live');
+	const sessionToken = useSessionToken();
 	// Text shared to Mexboard from another app arrives as a param.
 	const { text: sharedText } = useLocalSearchParams<{ text?: string }>();
 	const [text, setText] = useState(sharedText ?? '');
-	const [hasFailed, setHasFailed] = useState(false);
+	const [problem, setProblem] = useState<Exclude<SendOutcome, 'sent'> | null>(null);
 	const otherDevices = useOtherDevices();
 	const [chosenDevices, setChosenDevices] = useState<UserDevice[]>([]);
 	const isTooLong = text.length > MAX_CLIP_CONTENT_LENGTH;
 
 	const onSend = async () => {
-		const wasSent = await sendAndSaveClip(text, chosenDevices);
-		if (wasSent) router.back();
-		else setHasFailed(true);
+		if (!sessionToken) return;
+		const outcome = await sendAndSaveClip(text, chosenDevices, sessionToken);
+		if (outcome === 'sent') router.back();
+		else setProblem(outcome);
 	};
 
 	return (
@@ -43,7 +46,7 @@ export default function SendScreen() {
 						label="Send"
 						onPress={onSend}
 						size="sm"
-						disabled={!isLive || isTooLong || text.trim() === ''}
+						disabled={!sessionToken || isTooLong || text.trim() === ''}
 					/>
 				</View>
 
@@ -76,9 +79,9 @@ export default function SendScreen() {
 						characters.
 					</Text>
 				)}
-				{(!isLive || hasFailed) && (
+				{problem && (
 					<Text className="mt-3 text-[13px] leading-5 text-muted">
-						Sending needs a live connection to the sync server. Check the status on the Inbox.
+						{describeSendProblem(problem)}
 					</Text>
 				)}
 			</KeyboardAvoidingView>

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { describeSendTarget } from '../lib/describe-send-target';
 
 describe('describeSendTarget', () => {
-	it('says "your devices" when none were chosen', () => {
-		expect(describeSendTarget([])).toBe('your devices');
+	it('says "all your devices" when none were chosen', () => {
+		expect(describeSendTarget([])).toBe('all your devices');
 	});
 
 	it('names the one chosen device', () => {
