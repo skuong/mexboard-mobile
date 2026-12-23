@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import ReanimatedSwipeable, {
 	type SwipeableMethods,
 } from 'react-native-gesture-handler/ReanimatedSwipeable';
@@ -10,6 +10,14 @@ import { forgetClosedRow, rememberOpenedRow } from '@/features/clipboard/lib/kee
 /** A clip row that slides left to show Pin and Delete. */
 export function SwipeableClipRow({ clip }: { clip: Clip }) {
 	const swipeableRef = useRef<SwipeableMethods>(null);
+
+	// A row deleted while open unmounts without a close event.
+	useEffect(() => {
+		const swipeable = swipeableRef.current;
+		return () => {
+			if (swipeable) forgetClosedRow(swipeable);
+		};
+	}, []);
 
 	return (
 		<ReanimatedSwipeable
