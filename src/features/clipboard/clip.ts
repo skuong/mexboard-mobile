@@ -15,4 +15,6 @@ export type Clip = {
 	fromDeviceId: string | null;
 	/** Milliseconds since the epoch. */
 	createdAt: number;
+	/** Pinned clips are listed above the others and kept when old clips are deleted. */
+	isPinned: boolean;
 };
