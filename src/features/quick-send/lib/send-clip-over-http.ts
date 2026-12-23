@@ -1,20 +1,10 @@
 import { loadSessionToken } from '@/features/auth/lib/load-session-token';
-import { getDeviceId } from '@/features/devices/lib/device-id';
-import { MAX_CLIP_CONTENT_LENGTH, type OutgoingClip } from '@/features/sync/lib/sync-protocol';
+import type { SendOutcome } from '@/features/send/lib/send-outcome';
+import { postClip } from '@/features/sync/lib/post-clip';
+import { MAX_CLIP_CONTENT_LENGTH } from '@/features/sync/lib/sync-protocol';
 import { prepareOutgoingClip } from '@/features/sync-encryption/lib/encrypt-synced-clips';
 import { restoreSyncEncryption } from '@/features/sync-encryption/lib/restore-sync-encryption';
 import { SyncEncryptionError } from '@/features/sync-encryption/lib/sync-encryption-error';
-import { getServerUrl } from '@/lib/server-url';
-
-export type SendOutcome =
-	| 'sent'
-	| 'signed-out'
-	/** This phone has no usable key yet, such as while it waits for approval. */
-	| 'encryption-not-ready'
-	| 'too-long'
-	/** The server refused the clip, such as one sealed with an old key. */
-	| 'refused'
-	| 'offline';
 
 /**
  * Sends text to all of the user's other devices with one HTTP request, for
@@ -30,9 +20,7 @@ export async function sendClipOverHttp(text: string): Promise<SendOutcome> {
 		const outgoing = prepareOutgoingClip(text);
 		if (!outgoing) return 'encryption-not-ready';
 
-		const response = await postClip(sessionToken, outgoing);
-		if (response.status === 401) return 'signed-out';
-		return response.ok ? 'sent' : 'refused';
+		return await postClip(sessionToken, outgoing);
 	} catch (error) {
 		if (error instanceof SyncEncryptionError && error.failure === 'clip-too-long') {
 			return 'too-long';
@@ -40,16 +28,4 @@ export async function sendClipOverHttp(text: string): Promise<SendOutcome> {
 		console.warn('Sending the clipboard failed', error);
 		return 'offline';
 	}
-}
-
-async function postClip(sessionToken: string, clip: OutgoingClip): Promise<Response> {
-	return fetch(`${getServerUrl()}/api/clips`, {
-		method: 'POST',
-		headers: {
-			Authorization: `Bearer ${sessionToken}`,
-			'Content-Type': 'application/json',
-			'X-Mexboard-Device-Id': await getDeviceId(),
-		},
-		body: JSON.stringify(clip),
-	});
 }
