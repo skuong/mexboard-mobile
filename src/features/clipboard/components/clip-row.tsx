@@ -4,16 +4,21 @@ import { Pressable, Text, View } from 'react-native';
 import type { Clip } from '@/features/clipboard/clip';
 import { ClipContentText } from '@/features/clipboard/components/clip-content-text';
 import { ClipKindIcon } from '@/features/clipboard/components/clip-kind-icon';
+import { useClipRowActions } from '@/features/clipboard/hooks/use-clip-row-actions';
 import { useClipSourceLabel } from '@/features/clipboard/hooks/use-clip-source-label';
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
 import { getClipSizeLabel } from '@/features/clipboard/lib/describe-clip';
 import { formatRelativeTime } from '@/features/clipboard/lib/format-relative-time';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-/** Tap copies the clip; long-press opens it in full. */
+/**
+ * Tap copies the clip; long-press opens it in full. Screen readers get Pin and Delete as
+ * actions, since they can't swipe the row.
+ */
 export function ClipRow({ clip }: { clip: Clip }) {
 	const colors = useThemeColors();
 	const sourceLabel = useClipSourceLabel(clip);
+	const { togglePin, deleteWithUndo } = useClipRowActions(clip);
 
 	return (
 		<Pressable
@@ -21,7 +26,15 @@ export function ClipRow({ clip }: { clip: Clip }) {
 			onLongPress={() => router.push(`/clip/${clip.id}`)}
 			accessibilityRole="button"
 			accessibilityHint="Copies the clip. Long-press to open it."
-			className="mb-2 flex-row items-start gap-3 rounded-2xl border border-border bg-surface p-3.5 active:bg-surface-strong"
+			accessibilityActions={[
+				{ name: 'togglePin', label: clip.isPinned ? 'Unpin' : 'Pin' },
+				{ name: 'delete', label: 'Delete' },
+			]}
+			onAccessibilityAction={({ nativeEvent }) => {
+				if (nativeEvent.actionName === 'togglePin') togglePin();
+				if (nativeEvent.actionName === 'delete') deleteWithUndo();
+			}}
+			className="flex-row items-start gap-3 rounded-2xl border border-border bg-surface p-3.5 active:bg-surface-strong"
 		>
 			<ClipKindIcon clip={clip} />
 			<View className="min-w-0 flex-1">

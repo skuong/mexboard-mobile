@@ -19,6 +19,9 @@
 	--color-subtle: var(--mexboard-subtle);
 	--color-primary: var(--mexboard-foreground);
 	--color-on-primary: var(--mexboard-background);
+	/* The Pin and Delete buttons behind a swiped clip row. */
+	--color-pin: var(--mexboard-pin);
+	--color-danger: var(--mexboard-danger);
 }
 
 :root {
@@ -32,6 +35,8 @@
 	--mexboard-foreground: #000000;
 	--mexboard-muted: #6b6b6b;
 	--mexboard-subtle: #a3a3a3;
+	--mexboard-pin: #6d5ae6;
+	--mexboard-danger: #dc2626;
 
 	@media (prefers-color-scheme: dark) {
 		--mexboard-background: #000000;
@@ -42,5 +47,7 @@
 		--mexboard-foreground: #ffffff;
 		--mexboard-muted: #a3a3a3;
 		--mexboard-subtle: #5c5c5c;
+		--mexboard-pin: #9d8ff5;
+		--mexboard-danger: #dc2626;
 	}
 }
