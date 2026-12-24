@@ -11,8 +11,8 @@ function isUploading(transferId: string | null): boolean {
 
 /**
  * Starts the Send sheet on its tab and with any shared text, and lets go of
- * the files it holds when it closes, unless they are still uploading. Files
- * that were sent remove their own copies once the upload ends.
+ * the files it holds when it closes. Files still uploading then remove their
+ * own copies once the upload ends.
  */
 export function useSendSheetLifecycle(kind: SendKind, sharedText: string | undefined) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the sheet starts once, with what opened it.
@@ -22,10 +22,9 @@ export function useSendSheetLifecycle(kind: SendKind, sharedText: string | undef
 
 	useEffect(
 		() => () => {
-			if (isUploading(useSendSheetStore.getState().fileTransferId)) return;
 			const { files, clearFiles } = useFilesToSendStore.getState();
-			removeSendCopies(files);
 			clearFiles();
+			if (!isUploading(useSendSheetStore.getState().fileTransferId)) removeSendCopies(files);
 		},
 		[],
 	);

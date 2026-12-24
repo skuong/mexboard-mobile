@@ -3,6 +3,7 @@ import { X } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import { IconButton } from '@/components/icon-button';
 import { SegmentedControl } from '@/components/segmented-control';
+import { useSheetTransfer } from '../hooks/use-sheet-transfer';
 import { type SendKind, useSendSheetStore } from '../send-sheet-store';
 
 const KIND_OPTIONS: { value: SendKind; label: string }[] = [
@@ -10,10 +11,10 @@ const KIND_OPTIONS: { value: SendKind; label: string }[] = [
 	{ value: 'files', label: 'Files' },
 ];
 
-/** "Send", the close button, and the Text and Files tabs, which lock once files start sending. */
+/** "Send", the close button, and the Text and Files tabs, which lock while files are sent. */
 export function SendSheetHeader() {
 	const kind = useSendSheetStore((state) => state.kind);
-	const isSendingFiles = useSendSheetStore((state) => !!state.fileTransferId);
+	const isSendingFiles = !!useSheetTransfer().activeTransferId;
 	const { setKind } = useSendSheetStore.getState();
 
 	return (
