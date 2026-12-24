@@ -9,7 +9,7 @@ import android.widget.Toast
 /**
  * Android 10 and later lets an app read the clipboard only while one of its
  * windows has focus. This see-through activity takes focus for a moment,
- * reads the clipboard, hands the text to [SendClipboardTaskService] and closes.
+ * reads the clipboard, hands the text to [SendClipboardService] and closes.
  */
 class SendClipboardActivity : Activity() {
   private var hasRead = false
@@ -29,7 +29,7 @@ class SendClipboardActivity : Activity() {
     if (text.isNullOrBlank()) {
       Toast.makeText(this, R.string.quick_send_clipboard_empty, Toast.LENGTH_SHORT).show()
     } else {
-      SendClipboardTaskService.start(this, text)
+      SendClipboardService.start(this, text)
     }
     finish()
     @Suppress("DEPRECATION")

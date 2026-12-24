@@ -21,9 +21,9 @@
       android:taskAffinity=""
       android:theme="@style/QuickSendInvisible" />
 
-    <!-- Seals and sends the text in JavaScript, without opening the app. -->
+    <!-- Seals and sends the text without starting the app's JavaScript. -->
     <service
-      android:name=".SendClipboardTaskService"
+      android:name=".SendClipboardService"
       android:exported="false" />
   </application>
 </manifest>
