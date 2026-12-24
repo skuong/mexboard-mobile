@@ -1,6 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import { getUsableSyncKey } from '@/features/sync-encryption/sync-encryption-store';
 import { useFileTransferStore } from '../file-transfer-store';
+import { useFilesToSendStore } from '../files-to-send-store';
 import { removeSendCopies } from './copy-to-send-cache';
 import { describeSendError } from './describe-send-error';
 import { sealManifest } from './file-manifest';
@@ -57,6 +58,15 @@ export async function sendFiles(
 	return id;
 }
 
+/**
+ * The Send sheet keeps its files' copies for another try, and removes them
+ * when it closes. If it closed while they uploaded, the upload removes them.
+ */
+function removeCopiesTheSheetLetGo(files: FileToSend[]) {
+	const listed = useFilesToSendStore.getState().files;
+	removeSendCopies(files.filter((file) => !listed.some(({ uri }) => uri === file.uri)));
+}
+
 async function uploadAll(
 	client: FileTransferClient,
 	id: string,
@@ -85,7 +95,6 @@ async function uploadAll(
 		}
 		await completeTransfer(client, id);
 		updateOutgoing(id, { status: 'sent' });
-		removeSendCopies(files);
 	} catch (error) {
 		if (signal.aborted) {
 			updateOutgoing(id, { status: 'cancelled' });
@@ -96,5 +105,6 @@ async function uploadAll(
 		cancelTransfer(client, id).catch(() => undefined);
 	} finally {
 		endRunningTransfer(id);
+		removeCopiesTheSheetLetGo(files);
 	}
 }

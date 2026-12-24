@@ -10,10 +10,10 @@ import { sendFiles } from '../lib/send-files';
 /**
  * Sends the files on the Send sheet's Files tab to the recipients, and keeps
  * the transfer's id in the sheet so it can show the upload's progress.
+ * Sending again after a failure starts a new transfer with the same files.
  */
 export function useSendFiles(recipients: UserDevice[]) {
 	const files = useFilesToSendStore((state) => state.files);
-	const transferId = useSendSheetStore((state) => state.fileTransferId);
 	const [isStarting, setIsStarting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
@@ -36,5 +36,5 @@ export function useSendFiles(recipients: UserDevice[]) {
 		}
 	};
 
-	return { files, send, transferId, isStarting, error };
+	return { files, send, isStarting, error };
 }
