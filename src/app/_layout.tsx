@@ -12,6 +12,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { authClient } from '@/features/auth/lib/auth-client';
 import { configureNotifications } from '@/features/notifications/lib/configure-notifications';
+import { useTileSendConfig } from '@/features/quick-send/hooks/use-tile-send-config';
 import { useApplyThemePreference } from '@/features/settings/hooks/use-apply-theme-preference';
 import { ToastOverlay } from '@/features/toast/toast-overlay';
 import { queryClient } from '@/lib/query-client';
@@ -30,6 +31,7 @@ export default function RootLayout() {
 	// and unmounting the navigator then would drop the screen that started it.
 	const [hasCheckedSession, setHasCheckedSession] = useState(false);
 	useApplyThemePreference();
+	useTileSendConfig();
 
 	useEffect(() => {
 		if (isPending || hasCheckedSession) return;
