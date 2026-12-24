@@ -12,7 +12,7 @@ export async function saveToFolder(uri: string): Promise<boolean> {
 	} catch {
 		return false;
 	}
-	new File(uri).copy(folder);
+	await new File(uri).copy(folder);
 	return true;
 }
 

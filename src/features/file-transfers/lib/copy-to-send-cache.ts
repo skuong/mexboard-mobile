@@ -10,16 +10,18 @@ function outgoingFolder(): Directory {
 /**
  * Copies a shared file into the app's cache, so it can be read in chunks
  * however the sharing app handed it over (a file path or a content uri).
+ * The size is read once the copy has finished, since the sealed sizes the
+ * server is told come from it.
  */
-export function copyToSendCache(source: {
+export async function copyToSendCache(source: {
 	uri: string;
 	name: string;
 	mimeType: string;
-}): FileToSend {
+}): Promise<FileToSend> {
 	const folder = new Directory(outgoingFolder(), randomUUID());
 	folder.create({ intermediates: true });
 	const copy = new File(folder, safeFileName(source.name));
-	new File(source.uri).copy(copy);
+	await new File(source.uri).copy(copy);
 	return { uri: copy.uri, name: source.name, size: copy.size, mimeType: source.mimeType };
 }
 
