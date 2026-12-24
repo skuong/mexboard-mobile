@@ -25,8 +25,15 @@ export async function copyToSendCache(source: {
 	return { uri: copy.uri, name: source.name, size: copy.size, mimeType: source.mimeType };
 }
 
-/** Removes the copies once they are sent or the screen is closed. */
-export function clearSendCache() {
-	const folder = outgoingFolder();
-	if (folder.exists) folder.delete();
+/**
+ * Removes the cache copies of these files, once they are sent or the Send
+ * sheet closes without sending them. Picked files outside the cache stay.
+ */
+export function removeSendCopies(files: FileToSend[]) {
+	const cacheUri = outgoingFolder().uri;
+	for (const file of files) {
+		if (!file.uri.startsWith(cacheUri)) continue;
+		const copyFolder = new File(file.uri).parentDirectory;
+		if (copyFolder.exists) copyFolder.delete();
+	}
 }

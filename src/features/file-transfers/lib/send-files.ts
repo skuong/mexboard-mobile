@@ -1,6 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 import { getUsableSyncKey } from '@/features/sync-encryption/sync-encryption-store';
 import { useFileTransferStore } from '../file-transfer-store';
+import { removeSendCopies } from './copy-to-send-cache';
 import { describeSendError } from './describe-send-error';
 import { sealManifest } from './file-manifest';
 import type { FileToSend } from './file-to-send';
@@ -84,6 +85,7 @@ async function uploadAll(
 		}
 		await completeTransfer(client, id);
 		updateOutgoing(id, { status: 'sent' });
+		removeSendCopies(files);
 	} catch (error) {
 		if (signal.aborted) {
 			updateOutgoing(id, { status: 'cancelled' });
