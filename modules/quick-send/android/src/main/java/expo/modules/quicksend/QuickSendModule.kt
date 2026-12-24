@@ -9,7 +9,10 @@ import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-/** Lets the app offer to add the "Send clipboard" tile to Quick Settings. */
+/**
+ * Lets the app offer to add the "Send clipboard" tile to Quick Settings, and
+ * hand the tile what it needs to send without the app running.
+ */
 class QuickSendModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("QuickSend")
@@ -34,6 +37,19 @@ class QuickSendModule : Module() {
         context.mainExecutor
       ) { result -> promise.resolve(describeAddTileResult(result)) }
     }
+
+    AsyncFunction("saveTileSendConfig") { config: TileSendConfigRecord ->
+      configStore().save(config.toConfig())
+    }
+
+    AsyncFunction("clearTileSendConfig") {
+      configStore().clear()
+    }
+  }
+
+  private fun configStore(): TileSendConfigStore {
+    val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+    return TileSendConfigStore(context)
   }
 
   private fun describeAddTileResult(result: Int): String = when (result) {

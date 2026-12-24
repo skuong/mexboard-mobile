@@ -2,4 +2,10 @@
   <string name="quick_send_tile_label">Send clipboard</string>
   <string name="quick_send_tile_subtitle">Mexboard</string>
   <string name="quick_send_clipboard_empty">Your clipboard is empty</string>
+  <string name="quick_send_sent">Sent your clipboard to your devices</string>
+  <string name="quick_send_signed_out">Open Mexboard and sign in to send your clipboard</string>
+  <string name="quick_send_encryption_not_ready">Open Mexboard to finish setting up encryption first</string>
+  <string name="quick_send_too_long">Too long to send. Clips can be up to 262,144 characters.</string>
+  <string name="quick_send_refused">Mexboard couldn\'t send it. Open the app and try again.</string>
+  <string name="quick_send_offline">Couldn\'t reach Mexboard. Check your connection.</string>
 </resources>

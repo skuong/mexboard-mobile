@@ -15,7 +15,8 @@ class SendClipboardTileService : TileService() {
   override fun onStartListening() {
     super.onStartListening()
     val tile = qsTile ?: return
-    tile.state = Tile.STATE_INACTIVE
+    // Sealing clips needs the platform's ChaCha20-Poly1305, so the tile is grayed out before Android 9.
+    tile.state = if (XChaCha20Poly1305.isSupported) Tile.STATE_INACTIVE else Tile.STATE_UNAVAILABLE
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
       tile.subtitle = getString(R.string.quick_send_tile_subtitle)
     }
