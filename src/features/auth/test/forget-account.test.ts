@@ -15,6 +15,13 @@ import {
 } from '@/features/sync-encryption/sync-encryption-store';
 import { queryClient } from '@/lib/query-client';
 
+const { cancelBackgroundUpload } = vi.hoisted(() => ({ cancelBackgroundUpload: vi.fn() }));
+vi.mock('@/features/file-transfers/lib/file-upload-module', () => ({
+	fileUploadModule: {
+		getUploads: () => [{ transferId: 'background-upload' }],
+		cancel: cancelBackgroundUpload,
+	},
+}));
 vi.mock('expo-network', () => ({ addNetworkStateListener: () => ({ remove: () => undefined }) }));
 
 const laptop = { id: 'laptop', name: 'Laptop' } as UserDevice;
@@ -38,6 +45,7 @@ describe('forgetting an account after it signs out', () => {
 		expect(useFileTransferStore.getState().client).toBeNull();
 		expect(queryClient.getQueryData([QUERY_KEYS.DEVICES])).toBeUndefined();
 		expect(upload.aborted).toBe(true);
+		expect(cancelBackgroundUpload).toHaveBeenCalledWith('background-upload');
 		expect(useSendSheetStore.getState()).toMatchObject({ text: 'unsent text', chosenDevices: [] });
 		endRunningTransfer('upload');
 	});

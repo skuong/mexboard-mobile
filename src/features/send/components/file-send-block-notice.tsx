@@ -34,14 +34,18 @@ function CheckDevicesButton() {
 	return <Button label="Check again" onPress={() => refetch()} isLoading={isFetching} />;
 }
 
-/** The button that leads to the fix. Being offline has none: the notice goes once the phone is back online. */
+/**
+ * The button that leads to the fix. The sheet stays open under the encryption screen, with any
+ * files it already holds. Being offline has none: the notice goes once the phone is
+ * back online.
+ */
 function FixButton({ block }: { block: FileSendBlock }) {
 	if (block === 'offline') return null;
 	if (block === 'no-other-device') return <CheckDevicesButton />;
 	return (
 		<Button
 			label={block === 'encryption-off' ? 'Turn on encryption' : 'Show the code'}
-			onPress={() => router.replace('/encryption')}
+			onPress={() => router.push('/encryption')}
 		/>
 	);
 }

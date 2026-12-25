@@ -45,9 +45,14 @@ export function removeSendCopies(files: FileToSend[]) {
 	}
 }
 
-/** Removes the copies left behind when the app was closed before it could tidy up. */
-export function removeLeftoverSendCopies() {
+/**
+ * Removes the copies left behind when the app was closed before it could tidy up, except those of
+ * the files that are still to be sent.
+ */
+export function removeLeftoverSendCopies(filesToKeep: FileToSend[]) {
 	for (const folder of [outgoingFolder(), ...pickerFolders()]) {
-		if (folder.exists) folder.delete();
+		for (const leftover of folder.exists ? folder.list() : []) {
+			if (!filesToKeep.some(({ uri }) => uri.startsWith(leftover.uri))) leftover.delete();
+		}
 	}
 }

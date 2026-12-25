@@ -1,5 +1,5 @@
 import { useFileTransferStore } from '@/features/file-transfers/file-transfer-store';
-import { stopAllRunningTransfers } from '@/features/file-transfers/lib/running-transfers';
+import { stopAllTransfers } from '@/features/file-transfers/lib/stop-all-transfers';
 import { useRemoteStore } from '@/features/presentation-remote/remote-store';
 import { useSendSheetStore } from '@/features/send/send-sheet-store';
 import { useSyncStore } from '@/features/sync/sync-store';
@@ -12,7 +12,7 @@ import { queryClient } from '@/lib/query-client';
  * open without one. Its clips and files stay stored on the phone, hidden, and so does its key.
  */
 export function forgetAccount() {
-	stopAllRunningTransfers();
+	stopAllTransfers();
 	useFileTransferStore.setState(useFileTransferStore.getInitialState());
 	useSyncStore.setState(useSyncStore.getInitialState());
 	useSyncEncryptionStore.setState(useSyncEncryptionStore.getInitialState());

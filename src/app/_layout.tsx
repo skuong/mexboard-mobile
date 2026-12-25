@@ -16,6 +16,7 @@ import { isUploadingInBackground } from '@/features/file-transfers/lib/file-uplo
 import { removeLeftoverSendCopies } from '@/features/file-transfers/lib/send-copies';
 import { configureNotifications } from '@/features/notifications/lib/configure-notifications';
 import { useTileSendConfig } from '@/features/quick-send/hooks/use-tile-send-config';
+import { listUnfinishedFiles } from '@/features/send/lib/unfinished-send';
 import { useApplyThemePreference } from '@/features/settings/hooks/use-apply-theme-preference';
 import { ToastOverlay } from '@/features/toast/toast-overlay';
 import { queryClient } from '@/lib/query-client';
@@ -30,7 +31,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 SplashScreen.preventAutoHideAsync();
 if (Platform.OS !== 'web') {
 	configureNotifications().catch((error) => console.warn('Setting up notifications failed', error));
-	if (!isUploadingInBackground()) removeLeftoverSendCopies();
+	if (!isUploadingInBackground()) removeLeftoverSendCopies(listUnfinishedFiles());
 }
 
 export default function RootLayout() {

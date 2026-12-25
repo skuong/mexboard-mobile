@@ -5,6 +5,7 @@ export type SendKind = 'text' | 'files';
 
 /** What the Send sheet holds while it is open. Files live in the files-to-send store. */
 type SendSheetState = {
+	isOpen: boolean;
 	kind: SendKind;
 	text: string;
 	/** The chosen devices; none means all devices. */
@@ -17,9 +18,11 @@ type SendSheetState = {
 	setFileTransferId: (transferId: string | null) => void;
 	/** Starts the sheet over, on a tab and with text shared from another app. */
 	open: (kind: SendKind, text?: string) => void;
+	close: () => void;
 };
 
 export const useSendSheetStore = create<SendSheetState>()((set) => ({
+	isOpen: false,
 	kind: 'text',
 	text: '',
 	chosenDevices: [],
@@ -36,5 +39,7 @@ export const useSendSheetStore = create<SendSheetState>()((set) => ({
 	setText: (text) => set({ text }),
 	setChosenDevices: (chosenDevices) => set({ chosenDevices }),
 	setFileTransferId: (fileTransferId) => set({ fileTransferId }),
-	open: (kind, text = '') => set({ kind, text, chosenDevices: [], fileTransferId: null }),
+	open: (kind, text = '') =>
+		set({ isOpen: true, kind, text, chosenDevices: [], fileTransferId: null }),
+	close: () => set({ isOpen: false }),
 }));
