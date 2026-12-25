@@ -17,5 +17,8 @@ android {
 
 dependencies {
   implementation 'com.facebook.react:react-android'
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+  // The version modules/mexboard-zstd uses.
+  implementation 'com.github.luben:zstd-jni:1.5.7-29@aar'
   testImplementation 'junit:junit:4.13.2'
 }
