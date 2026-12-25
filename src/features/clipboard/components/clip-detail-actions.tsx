@@ -1,5 +1,11 @@
 import { router } from 'expo-router';
-import { ExternalLink, type LucideIcon, Share as ShareIcon, Trash2 } from 'lucide-react-native';
+import {
+	ArrowUp,
+	ExternalLink,
+	type LucideIcon,
+	Share as ShareIcon,
+	Trash2,
+} from 'lucide-react-native';
 import { Alert, Linking, Pressable, Share, Text, View } from 'react-native';
 import type { Clip } from '@/features/clipboard/clip';
 import { useClipStore } from '@/features/clipboard/clip-store';
@@ -36,9 +42,17 @@ function confirmDelete(clip: Clip) {
 	]);
 }
 
+/** Send is for clips that are only on this phone; the others were already sent or received. */
 export function ClipDetailActions({ clip }: { clip: Clip }) {
 	return (
 		<View className="mt-2.5 flex-row gap-2">
+			{clip.direction === 'saved' && (
+				<ActionTile
+					icon={ArrowUp}
+					label="Send"
+					onPress={() => router.replace({ pathname: '/send', params: { text: clip.content } })}
+				/>
+			)}
 			<ActionTile
 				icon={ShareIcon}
 				label="Share"
