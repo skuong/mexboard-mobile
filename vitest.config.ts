@@ -14,5 +14,5 @@ export default defineConfig({
 			'mexboard-zstd': fileURLToPath(new URL('./test/mexboard-zstd-for-tests.ts', import.meta.url)),
 		},
 	},
-	test: { include: ['src/**/*.test.ts'] },
+	test: { include: ['{src,config,scripts}/**/*.test.ts'] },
 });
