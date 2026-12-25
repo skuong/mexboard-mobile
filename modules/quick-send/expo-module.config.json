@@ -1,6 +1,9 @@
 {
 	"platforms": ["android"],
 	"android": {
-		"modules": ["expo.modules.quicksend.QuickSendModule"]
+		"modules": [
+			"expo.modules.quicksend.QuickSendModule",
+			"expo.modules.quicksend.uploads.FileUploadModule"
+		]
 	}
 }

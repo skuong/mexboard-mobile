@@ -3,6 +3,23 @@
   <string name="quick_send_tile_subtitle">Mexboard</string>
   <string name="quick_send_tile_signed_out">Sign in first</string>
   <string name="send_files_tile_label">Send files</string>
+  <string name="file_upload_channel">File uploads</string>
+  <plurals name="file_upload_title">
+    <item quantity="one">Sending %1$d file to %2$s</item>
+    <item quantity="other">Sending %1$d files to %2$s</item>
+  </plurals>
+  <string name="file_upload_progress">%1$s of %2$s</string>
+  <string name="file_upload_waiting">Waiting for a connection. It carries on by itself.</string>
+  <string name="file_upload_cancel">Cancel</string>
+  <plurals name="file_upload_sent">
+    <item quantity="one">%1$d file sent to %2$s</item>
+    <item quantity="other">%1$d files sent to %2$s</item>
+  </plurals>
+  <plurals name="file_upload_failed">
+    <item quantity="one">%1$d file wasn\'t sent to %2$s</item>
+    <item quantity="other">%1$d files weren\'t sent to %2$s</item>
+  </plurals>
+  <string name="file_upload_failed_hint">Tap to see why and try again.</string>
   <string name="quick_send_clipboard_empty">Your clipboard is empty</string>
   <string name="quick_send_clipboard_unreadable">Couldn\'t read your clipboard. Tap the tile again.</string>
   <string name="quick_send_sent">Sent your clipboard to your devices</string>
