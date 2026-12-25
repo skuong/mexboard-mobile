@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
-import { useClipStore } from '@/features/clipboard/clip-store';
+import { useIsHistoryLoaded } from '@/features/clipboard/hooks/use-is-history-loaded';
 import {
 	type ClipNotificationData,
 	copyClipFromNotification,
@@ -21,7 +21,7 @@ function readClipNotificationData(
  */
 export function useClipNotificationResponses(sessionToken: string) {
 	const lastResponse = Notifications.useLastNotificationResponse();
-	const isHistoryLoaded = useClipStore((state) => state.isHistoryLoaded);
+	const isHistoryLoaded = useIsHistoryLoaded();
 
 	useEffect(() => {
 		if (!lastResponse || !isHistoryLoaded) return;

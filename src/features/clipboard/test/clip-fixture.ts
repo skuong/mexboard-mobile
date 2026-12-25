@@ -9,6 +9,7 @@ export function makeClip(fields: Partial<Clip> & Pick<Clip, 'id'>): Clip {
 		fromDeviceId: 'laptop',
 		createdAt: 0,
 		isPinned: false,
+		accountId: null,
 		...fields,
 	};
 }
