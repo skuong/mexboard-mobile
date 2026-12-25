@@ -27,7 +27,7 @@ export function SignInToSend() {
 	return (
 		<View className="gap-2.5 pt-3">
 			<Text className="text-center text-[13px] leading-5 text-muted">
-				Sending goes to the devices on your account, so it needs one.
+				Sign in so it can reach your other devices.
 			</Text>
 			<Button label="Sign in to send" icon={LogIn} onPress={signIn} />
 			{textToSave && (

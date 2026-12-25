@@ -24,6 +24,22 @@ The app uses native modules (SQLite, haptics, the iOS paste button), so it needs
 | `pnpm typecheck` | TypeScript |
 | `pnpm test` | Unit tests |
 
+## Using it without an account
+
+The app opens without signing in. Someone signed out can save what they copied, and search, copy,
+pin and delete those clips, all on the phone. Sending and receiving need an account.
+
+- Sign-in comes up when someone sends. The sign-in screen opens over the Send sheet and leaves by
+  itself (`components/app-stack.tsx`), so the text and files are still there. They are also kept on
+  the phone for a day, in case it closes the app while the person looks for the emailed link.
+- Each clip and received file remembers the account that was signed in when it was added
+  (`account_id`, null for signed out). Only that account sees it again.
+- Clips saved signed out stay on the phone after signing in. Nothing sends them but their own
+  **Send** button.
+- Signing out asks whether to hide the account's clips and files or delete them, and takes the phone
+  off the account's devices.
+- `SignedInServices` runs everything that needs a session, once for each account.
+
 ## How syncing works
 
 The server side lives in [skuong/mexboard.com](https://github.com/skuong/mexboard.com) (`apps/hono`);
