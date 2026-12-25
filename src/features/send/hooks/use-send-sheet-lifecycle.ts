@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFileTransferStore } from '@/features/file-transfers/file-transfer-store';
-import { letGoOfFiles, showUploadUnderWay } from '../lib/send-sheet-files';
+import { letGoOfFiles, showEarlierTransfer } from '../lib/send-sheet-files';
 import { useSendLinkStore } from '../send-link-store';
 import { type SendKind, useSendSheetStore } from '../send-sheet-store';
 
@@ -28,7 +28,7 @@ export function useSendSheetLifecycle({ kind = 'text', text, tap }: SendSheetPar
 	useLayoutEffect(() => {
 		useSendLinkStore.getState().clear();
 		useSendSheetStore.getState().open(kind, text);
-		if (kind === 'files') showUploadUnderWay();
+		if (kind === 'files') showEarlierTransfer();
 		return letGoOfFiles;
 	}, []);
 
