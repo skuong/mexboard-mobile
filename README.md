@@ -22,6 +22,7 @@ The app uses native modules (SQLite, haptics, the iOS paste button), so it needs
 | --- | --- |
 | `pnpm lint` / `pnpm lint:fix` | Biome lint and format check |
 | `pnpm typecheck` | TypeScript |
+| `pnpm test` | Unit tests |
 
 ## How syncing works
 
@@ -56,9 +57,36 @@ On Android, Expo delivers pushes through Firebase Cloud Messaging (FCM), so it a
 3. An FCM V1 service account key from the Firebase project, uploaded to the Expo project
    (expo.dev, under Credentials, or `eas credentials`), so Expo can send through FCM.
 
+## Versions and releases
+
+`package.json` holds the version. `app.config.ts` passes it to the app, with an Android version code
+taken from the commit's time, so the build of a newer commit installs over an older one.
+Settings shows the version, which also names the APK:
+
+| Build | Version | Where to get it |
+| --- | --- | --- |
+| A release | `1.1.0` | [Releases](https://github.com/skuong/mexboard-mobile/releases) |
+| A commit after it | `1.1.0+f30746a` | The commit's **Build Android APK** run, under Artifacts |
+
+Releases work as in the desktop app, from [Conventional Commits](https://www.conventionalcommits.org/)
+on `main`: `feat:` raises 1.1.0 to 1.2.0, `fix:` and `perf:` to 1.1.1, and a `BREAKING CHANGE:` to 2.0.0.
+Other types, such as `docs:` and `refactor:`, don't need a release.
+
+1. A push to `main` opens or updates a pull request named `chore(release): …` with the next version
+   and its changelog.
+2. Merging it runs the tests, builds the APK and publishes the GitHub release with the APK attached.
+
+This needs **Allow GitHub Actions to create and approve pull requests** to be on in the repository's
+Actions settings.
+
+APKs are signed with the debug key from Expo's Android template. The APK workflow fails if that key
+changes, because Android would then refuse the APK as an update.
+
 ## Project layout
 
 ```
+config/                The version name and code that app.config.ts gives a build
+scripts/release/       What the Release workflow runs to plan and prepare a release
 src/
   app/                 Routes (Expo Router)
     (tabs)/            Inbox and Settings
