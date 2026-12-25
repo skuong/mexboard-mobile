@@ -13,11 +13,28 @@ import android.widget.Toast
  */
 class SendClipboardActivity : Activity() {
   private var hasRead = false
+  private lateinit var content: View
+  private val giveUpWaitingForFocus = Runnable {
+    if (!hasRead) closeWithMessage(R.string.quick_send_clipboard_unreadable)
+  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     // A window needs some content to be given focus.
-    setContentView(View(this))
+    content = View(this)
+    setContentView(content)
+  }
+
+  override fun onResume() {
+    super.onResume()
+    // Without focus the clipboard can't be read, and an invisible activity left waiting would
+    // keep later taps from opening a fresh one.
+    content.postDelayed(giveUpWaitingForFocus, FOCUS_WAIT_MILLIS)
+  }
+
+  override fun onPause() {
+    content.removeCallbacks(giveUpWaitingForFocus)
+    super.onPause()
   }
 
   override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -27,13 +44,11 @@ class SendClipboardActivity : Activity() {
 
     val text = readClipboardText()
     if (text.isNullOrBlank()) {
-      Toast.makeText(this, R.string.quick_send_clipboard_empty, Toast.LENGTH_SHORT).show()
+      closeWithMessage(R.string.quick_send_clipboard_empty)
     } else {
       SendClipboardService.start(this, text)
+      close()
     }
-    finish()
-    @Suppress("DEPRECATION")
-    overridePendingTransition(0, 0)
   }
 
   private fun readClipboardText(): String? {
@@ -41,5 +56,20 @@ class SendClipboardActivity : Activity() {
     val clip = clipboard.primaryClip ?: return null
     if (clip.itemCount == 0) return null
     return clip.getItemAt(0).coerceToText(this)?.toString()
+  }
+
+  private fun closeWithMessage(message: Int) {
+    Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    close()
+  }
+
+  private fun close() {
+    finish()
+    @Suppress("DEPRECATION")
+    overridePendingTransition(0, 0)
+  }
+
+  private companion object {
+    const val FOCUS_WAIT_MILLIS = 3_000L
   }
 }
