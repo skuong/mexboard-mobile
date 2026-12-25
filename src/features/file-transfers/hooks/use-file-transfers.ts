@@ -13,15 +13,15 @@ import { useBackgroundUploads } from './use-background-uploads';
  * files received earlier, picks up offers that came while the app was closed
  * and follows uploads that run in the background.
  */
-export function useFileTransfers(sessionToken: string) {
+export function useFileTransfers(sessionToken: string, accountId: string) {
 	const deviceId = useDeviceId();
 	const syncKeyId = useHeldSyncKeyId();
 	useBackgroundUploads();
 
 	useEffect(() => {
 		const { putIncoming } = useFileTransferStore.getState();
-		for (const transfer of loadReceivedTransfers()) putIncoming(transfer);
-	}, []);
+		for (const transfer of loadReceivedTransfers(accountId)) putIncoming(transfer);
+	}, [accountId]);
 
 	useEffect(() => {
 		if (!deviceId) return;
