@@ -28,6 +28,8 @@ type QuickSendModule = {
 	/** Kept in the Android Keystore-sealed storage of TileSendConfigStore.kt. */
 	saveTileSendConfig(config: TileSendConfig): Promise<void>;
 	clearTileSendConfig(): Promise<void>;
+	/** The text of a tile tap while signed out, or null. The next call no longer gets it. */
+	takeTextFromTile(): string | null;
 };
 
 /** modules/quick-send. Null where it isn't built in: iOS, web and Expo Go. */

@@ -10,6 +10,8 @@ import android.widget.Toast
  * Android 10 and later lets an app read the clipboard only while one of its
  * windows has focus. This see-through activity takes focus for a moment,
  * reads the clipboard, hands the text to [SendClipboardService] and closes.
+ * While signed out it opens the app's Send sheet with the text instead, which
+ * asks to sign in.
  */
 class SendClipboardActivity : Activity() {
   private var hasRead = false
@@ -45,10 +47,11 @@ class SendClipboardActivity : Activity() {
     val text = readClipboardText()
     if (text.isNullOrBlank()) {
       closeWithMessage(R.string.quick_send_clipboard_empty)
-    } else {
-      SendClipboardService.start(this, text)
-      close()
+      return
     }
+    val isSignedIn = TileSendConfigStore(this).isSaved()
+    if (isSignedIn) SendClipboardService.start(this, text) else SendSheetText.openSheetWith(this, text)
+    close()
   }
 
   private fun readClipboardText(): String? {

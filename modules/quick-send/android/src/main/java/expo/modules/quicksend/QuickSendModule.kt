@@ -46,6 +46,11 @@ class QuickSendModule : Module() {
     AsyncFunction("clearTileSendConfig") {
       configStore().clear()
     }
+
+    /** The text of a tile tap while signed out, once, or null. */
+    Function("takeTextFromTile") {
+      SendSheetText.take()
+    }
   }
 
   private fun configStore(): TileSendConfigStore {
