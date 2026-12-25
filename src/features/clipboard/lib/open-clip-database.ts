@@ -1,5 +1,8 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
+/** Marks clips from before the app recorded accounts, until the next account to sign in gets them. */
+export const UNKNOWN_ACCOUNT_ID = 'unknown-account';
+
 /**
  * Schema changes, applied in order. The database remembers how many have run in
  * `PRAGMA user_version`. Only ever append: an installed app may be on any step.
@@ -15,6 +18,8 @@ const MIGRATIONS = [
 	CREATE INDEX IF NOT EXISTS clips_created_at ON clips (created_at DESC);`,
 	'ALTER TABLE clips ADD COLUMN from_device_id TEXT;',
 	'ALTER TABLE clips ADD COLUMN is_pinned INTEGER NOT NULL DEFAULT 0;',
+	`ALTER TABLE clips ADD COLUMN account_id TEXT;
+	UPDATE clips SET account_id = '${UNKNOWN_ACCOUNT_ID}';`,
 ];
 
 async function runPendingMigrations(database: SQLiteDatabase) {

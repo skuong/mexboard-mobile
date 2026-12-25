@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { authClient } from '@/features/auth/lib/auth-client';
-import { useClipStore } from '@/features/clipboard/clip-store';
+import { useIsHistoryLoaded } from '@/features/clipboard/hooks/use-is-history-loaded';
 import { useDeviceId } from '@/features/devices/hooks/use-device-id';
 import { useActiveSubscription } from '@/features/subscription/hooks/use-active-subscription';
 import { handleServerMessage } from '@/features/sync/lib/handle-server-message';
@@ -19,7 +19,7 @@ export function useSyncConnection() {
 	const { hasActiveSubscription, isPending: isSubscriptionPending } = useActiveSubscription();
 	const isInForeground = useIsAppInForeground();
 	const deviceId = useDeviceId();
-	const isHistoryLoaded = useClipStore((state) => state.isHistoryLoaded);
+	const isHistoryLoaded = useIsHistoryLoaded();
 	const setStatus = useSyncStore((state) => state.setStatus);
 	const setConnection = useSyncStore((state) => state.setConnection);
 

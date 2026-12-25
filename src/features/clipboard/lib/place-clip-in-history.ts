@@ -2,11 +2,18 @@ import type { Clip } from '@/features/clipboard/clip';
 
 /**
  * Puts a new clip at the top, replacing any older clip with the same content.
- * A replaced pinned clip passes its pin on, so copying a pinned clip again keeps it pinned.
+ * A replaced clip passes on its pin, so copying a pinned clip again keeps it pinned. One added
+ * signed out stays outside any account, so signing out doesn't hide it after it was sent.
  */
 export function addClipToTop(clips: Clip[], newClip: Clip): { clips: Clip[]; addedClip: Clip } {
 	const sameContentClip = clips.find((existing) => existing.content === newClip.content);
-	const addedClip = sameContentClip?.isPinned ? { ...newClip, isPinned: true } : newClip;
+	const addedClip = sameContentClip
+		? {
+				...newClip,
+				isPinned: newClip.isPinned || sameContentClip.isPinned,
+				accountId: sameContentClip.accountId === null ? null : newClip.accountId,
+			}
+		: newClip;
 	const otherClips = clips.filter((existing) => existing !== sameContentClip);
 	return { clips: [addedClip, ...otherClips], addedClip };
 }
