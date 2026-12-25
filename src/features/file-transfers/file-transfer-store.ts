@@ -3,13 +3,18 @@ import type { FileToSend } from './lib/file-to-send';
 import type { FileTransferClient } from './lib/file-transfer-api';
 import type { FileOfferOutcome, ManifestFile } from './lib/file-transfer-protocol';
 
+/** `waiting` is an upload without a connection, which carries on by itself. */
+export type OutgoingStatus = 'uploading' | 'waiting' | 'sent' | 'failed' | 'cancelled';
+
 export type OutgoingTransfer = {
 	id: string;
 	files: FileToSend[];
 	totalBytes: number;
 	sentBytes: number;
 	toDeviceIds: string[];
-	status: 'uploading' | 'sent' | 'failed' | 'cancelled';
+	/** Who gets the files, as in "all your devices". */
+	target: string;
+	status: OutgoingStatus;
 	/** What to tell the user about why it failed, once it has. */
 	failureMessage?: string;
 	/** How each device finished with the files, once it says. */
@@ -40,6 +45,7 @@ type FileTransferState = {
 	setClient: (client: FileTransferClient | null) => void;
 	putOutgoing: (transfer: OutgoingTransfer) => void;
 	updateOutgoing: (id: string, change: Partial<OutgoingTransfer>) => void;
+	removeOutgoing: (id: string) => void;
 	putIncoming: (transfer: IncomingTransfer) => void;
 	updateIncoming: (id: string, change: Partial<IncomingTransfer>) => void;
 	removeIncoming: (id: string) => void;
@@ -57,6 +63,11 @@ export const useFileTransferStore = create<FileTransferState>()((set) => ({
 			const transfer = state.outgoing[id];
 			return transfer ? { outgoing: { ...state.outgoing, [id]: { ...transfer, ...change } } } : {};
 		}),
+	removeOutgoing: (id) =>
+		set((state) => {
+			const { [id]: _removed, ...rest } = state.outgoing;
+			return { outgoing: rest };
+		}),
 	putIncoming: (transfer) =>
 		set((state) => ({ incoming: { ...state.incoming, [transfer.id]: transfer } })),
 	updateIncoming: (id, change) =>
@@ -70,12 +81,3 @@ export const useFileTransferStore = create<FileTransferState>()((set) => ({
 			return { incoming: rest };
 		}),
 }));
-
-export function isUploading(state: FileTransferState, transferId: string | null): boolean {
-	return !!transferId && state.outgoing[transferId]?.status === 'uploading';
-}
-
-/** The upload that started last, when several run at once. */
-export function findUploadingTransfer(state: FileTransferState): OutgoingTransfer | undefined {
-	return Object.values(state.outgoing).findLast(({ status }) => status === 'uploading');
-}

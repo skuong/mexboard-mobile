@@ -13,19 +13,19 @@ export function SendFilesFooter() {
 	const { otherDevices } = useOtherDevices();
 	const chosenDevices = useSendSheetStore((state) => state.chosenDevices);
 	const recipients = chooseFileRecipients(chosenDevices, otherDevices);
-	const { files, send, isStarting, error } = useSendFiles(recipients);
+	const target = describeSendTarget(chosenDevices.map((device) => device.name));
+	const { files, send } = useSendFiles(recipients, target);
 	const { failureMessage } = useSheetTransfer();
 	const problem = checkFilesToSend(files);
-	const failure = error ?? failureMessage;
 
 	if (problem) return <FilesProblemFooter problem={problem} />;
 	return (
 		<SendButton
-			target={describeSendTarget(chosenDevices.map((device) => device.name))}
+			target={target}
 			onPress={send}
-			isSending={isStarting}
+			isSending={false}
 			disabled={files.length === 0 || recipients.length === 0}
-			failure={failure ? { isOffline: false, message: failure } : null}
+			failure={failureMessage ? { isOffline: false, message: failureMessage } : null}
 		/>
 	);
 }

@@ -37,7 +37,10 @@ its README documents the API.
 3. A clip that arrives is saved to local history (SQLite) and, if **Auto-copy** is on,
    written to the system clipboard with a haptic tap and a toast naming the sender.
 4. **Send** passes a clip to your other devices over the same socket.
-5. While the app is closed, the server sends a push notification instead
+5. **Send files** encrypts photos and files on the phone and uploads them for your other devices.
+   On Android 9 and later the upload carries on after you leave the app, with a notification.
+   Android's Quick Settings can have a tile each for sending the clipboard and sending files.
+6. While the app is closed, the server sends a push notification instead
    (turn on **Notify when the app is closed** in Settings). Tapping it, or its **Copy** button,
    opens the app, fetches the clip from `GET /api/clips` and copies it.
    Notifications only show the clip's text if **Show clip in notifications** is on.
@@ -87,6 +90,9 @@ changes, because Android would then refuse the APK as an update.
 ```
 config/                The version name and code that app.config.ts gives a build
 scripts/release/       What the Release workflow runs to plan and prepare a release
+modules/
+  quick-send/          Android code for the Quick Settings tiles and background uploads
+  mexboard-zstd/       zstd compression for sent files, on Android
 src/
   app/                 Routes (Expo Router)
     (tabs)/            Inbox and Settings
@@ -98,8 +104,10 @@ src/
     auth/              better-auth client and sign-in forms
     clipboard/         Clip model, SQLite history, store, Inbox components
     devices/           Device id and registration with the server
+    file-transfers/    Sending and receiving encrypted files
     notifications/     Push notifications and the Copy action
-    send/              Sending clips
+    quick-send/        Settings for the Quick Settings tiles
+    send/              The Send sheet, for text and files
     settings/          Settings store and rows
     subscription/      Polar plan check
     sync/              WebSocket connection and status

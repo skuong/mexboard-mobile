@@ -5,14 +5,18 @@ import { useFileTransferStore } from '../file-transfer-store';
 import { listOffers } from '../lib/file-transfer-api';
 import { receiveFileOffer } from '../lib/handle-file-message';
 import { loadReceivedTransfers } from '../lib/received-files-folder';
+import { reportInterruptedUploads } from '../lib/report-interrupted-uploads';
+import { useBackgroundUploads } from './use-background-uploads';
 
 /**
  * While signed in: lets the server's file messages start downloads, shows the
- * files received earlier and picks up offers that came while the app was closed.
+ * files received earlier, picks up offers that came while the app was closed
+ * and follows uploads that run in the background.
  */
 export function useFileTransfers(sessionToken: string) {
 	const deviceId = useDeviceId();
 	const syncKeyId = useHeldSyncKeyId();
+	useBackgroundUploads();
 
 	useEffect(() => {
 		const { putIncoming } = useFileTransferStore.getState();
@@ -23,6 +27,7 @@ export function useFileTransfers(sessionToken: string) {
 		if (!deviceId) return;
 		const client = { sessionToken, deviceId };
 		useFileTransferStore.getState().setClient(client);
+		reportInterruptedUploads(client);
 		// Offers sealed with the sync key can only be opened once this phone holds it.
 		if (syncKeyId) {
 			listOffers(client)

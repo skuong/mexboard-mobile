@@ -1,4 +1,5 @@
 import { useFileTransferStore } from '@/features/file-transfers/file-transfer-store';
+import { isUnderWay } from '@/features/file-transfers/lib/outgoing-transfers';
 import { useSendSheetStore } from '../send-sheet-store';
 
 /**
@@ -11,7 +12,7 @@ export function useSheetTransfer() {
 	const transfer = useFileTransferStore((state) =>
 		transferId ? state.outgoing[transferId] : undefined,
 	);
-	const isUnderWay = transfer?.status === 'uploading' || transfer?.status === 'sent';
+	const isActive = isUnderWay(transfer?.status) || transfer?.status === 'sent';
 	const failureMessage = transfer?.status === 'failed' ? (transfer.failureMessage ?? null) : null;
-	return { activeTransferId: isUnderWay ? transferId : null, failureMessage };
+	return { activeTransferId: isActive ? transferId : null, failureMessage };
 }

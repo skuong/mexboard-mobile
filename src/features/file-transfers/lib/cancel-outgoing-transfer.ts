@@ -1,5 +1,6 @@
 import { useFileTransferStore } from '../file-transfer-store';
 import { cancelTransfer, type FileTransferClient } from './file-transfer-api';
+import { fileUploadModule } from './file-upload-module';
 import { stopRunningTransfer } from './running-transfers';
 
 /**
@@ -8,7 +9,7 @@ import { stopRunningTransfer } from './running-transfers';
  */
 export async function cancelOutgoingTransfer(client: FileTransferClient, transferId: string) {
 	// A running upload cancels itself on the server once it stops.
-	if (stopRunningTransfer(transferId)) return;
+	if (fileUploadModule?.cancel(transferId) || stopRunningTransfer(transferId)) return;
 	await cancelTransfer(client, transferId);
 	useFileTransferStore.getState().updateOutgoing(transferId, { status: 'cancelled' });
 }
