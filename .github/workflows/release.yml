@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One release at a time: a push during a release waits, then plans from the newest commit.
+concurrency: release
+
+jobs:
+  plan-release:
+    name: Plan Release
+    runs-on: ubuntu-latest
+    outputs:
+      step: ${{ steps.plan.outputs.step }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Plan the next release
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/release/plan-release.ts
+
+  release-pr:
+    name: Release PR
+    needs: plan-release
+    if: needs.plan-release.outputs.step == 'open-pull-request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Write the version and changelog
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/release/write-release-files.ts
+
+      - name: Open or update the release PR
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: release/next
+          delete-branch: true
+          commit-message: "chore(release): ${{ needs.plan-release.outputs.version }}"
+          title: "chore(release): ${{ needs.plan-release.outputs.version }}"
+          body: |
+            Merging this PR builds the APK for `${{ needs.plan-release.outputs.version }}` and publishes it as a GitHub release.
+
+            Until then, each push to main updates this PR with the next version and its changelog.
+
+  run-tests:
+    needs: plan-release
+    if: needs.plan-release.outputs.step == 'publish'
+    uses: ./.github/workflows/test.yml
+
+  build-apk:
+    name: Release Build (Android)
+    needs: run-tests
+    uses: ./.github/workflows/build-android-apk.yml
+    with:
+      is-release-build: true
+    secrets: inherit
+
+  publish-release:
+    name: Publish Release
+    needs: build-apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Download the APK
+        uses: actions/download-artifact@v8
+        with:
+          pattern: mexboard-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm exec semantic-release
