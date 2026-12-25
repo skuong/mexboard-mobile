@@ -2,7 +2,6 @@ import { randomUUID } from 'expo-crypto';
 import { getUsableSyncKey } from '@/features/sync-encryption/sync-encryption-store';
 import { useFileTransferStore } from '../file-transfer-store';
 import { useFilesToSendStore } from '../files-to-send-store';
-import { removeSendCopies } from './copy-to-send-cache';
 import { describeSendError } from './describe-send-error';
 import { sealManifest } from './file-manifest';
 import type { FileToSend } from './file-to-send';
@@ -17,6 +16,7 @@ import { countChunks, largestSealedSizeOf } from './file-transfer-limits';
 import type { ManifestFile } from './file-transfer-protocol';
 import { endRunningTransfer, startRunningTransfer } from './running-transfers';
 import { describeForManifest, sealAndUploadFile } from './seal-and-upload-file';
+import { removeSendCopies } from './send-copies';
 
 /**
  * Seals the files on this phone and sends them to the chosen devices. Progress
@@ -47,7 +47,7 @@ export async function sendFiles(
 	const store = useFileTransferStore.getState();
 	store.putOutgoing({
 		id,
-		fileNames: files.map((file) => file.name),
+		files,
 		totalBytes: files.reduce((total, file) => total + file.size, 0),
 		sentBytes: 0,
 		toDeviceIds,

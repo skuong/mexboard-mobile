@@ -7,6 +7,11 @@ function outgoingFolder(): Directory {
 	return new Directory(Paths.cache, 'outgoing-files');
 }
 
+/** Where expo-document-picker and expo-image-picker copy what is picked. */
+function pickerFolders(): Directory[] {
+	return ['DocumentPicker', 'ImagePicker'].map((name) => new Directory(Paths.cache, name));
+}
+
 /**
  * Copies a shared file into the app's cache, so it can be read in chunks
  * however the sharing app handed it over (a file path or a content uri).
@@ -27,13 +32,22 @@ export async function copyToSendCache(source: {
 
 /**
  * Removes the cache copies of these files, once they are sent or the Send
- * sheet closes without sending them. Picked files outside the cache stay.
+ * sheet closes without sending them. Files outside those folders stay.
  */
 export function removeSendCopies(files: FileToSend[]) {
-	const cacheUri = outgoingFolder().uri;
-	for (const file of files) {
-		if (!file.uri.startsWith(cacheUri)) continue;
-		const copyFolder = new File(file.uri).parentDirectory;
-		if (copyFolder.exists) copyFolder.delete();
+	for (const { uri } of files) {
+		const copy = new File(uri);
+		if (uri.startsWith(outgoingFolder().uri)) {
+			if (copy.parentDirectory.exists) copy.parentDirectory.delete();
+		} else if (pickerFolders().some((folder) => uri.startsWith(folder.uri)) && copy.exists) {
+			copy.delete();
+		}
+	}
+}
+
+/** Removes the copies left behind when the app was closed before it could tidy up. */
+export function removeLeftoverSendCopies() {
+	for (const folder of [outgoingFolder(), ...pickerFolders()]) {
+		if (folder.exists) folder.delete();
 	}
 }

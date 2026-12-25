@@ -1,10 +1,11 @@
 import { create } from 'zustand';
+import type { FileToSend } from './lib/file-to-send';
 import type { FileTransferClient } from './lib/file-transfer-api';
 import type { FileOfferOutcome, ManifestFile } from './lib/file-transfer-protocol';
 
 export type OutgoingTransfer = {
 	id: string;
-	fileNames: string[];
+	files: FileToSend[];
 	totalBytes: number;
 	sentBytes: number;
 	toDeviceIds: string[];
@@ -69,3 +70,12 @@ export const useFileTransferStore = create<FileTransferState>()((set) => ({
 			return { incoming: rest };
 		}),
 }));
+
+export function isUploading(state: FileTransferState, transferId: string | null): boolean {
+	return !!transferId && state.outgoing[transferId]?.status === 'uploading';
+}
+
+/** The upload that started last, when several run at once. */
+export function findUploadingTransfer(state: FileTransferState): OutgoingTransfer | undefined {
+	return Object.values(state.outgoing).findLast(({ status }) => status === 'uploading');
+}

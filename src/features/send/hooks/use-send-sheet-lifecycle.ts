@@ -1,31 +1,19 @@
-import { useEffect, useLayoutEffect } from 'react';
-import { useFileTransferStore } from '@/features/file-transfers/file-transfer-store';
-import { useFilesToSendStore } from '@/features/file-transfers/files-to-send-store';
-import { removeSendCopies } from '@/features/file-transfers/lib/copy-to-send-cache';
+import { useLayoutEffect } from 'react';
+import { letGoOfFiles, showUploadUnderWay } from '../lib/send-sheet-files';
 import { type SendKind, useSendSheetStore } from '../send-sheet-store';
 
-function isUploading(transferId: string | null): boolean {
-	if (!transferId) return false;
-	return useFileTransferStore.getState().outgoing[transferId]?.status === 'uploading';
-}
+export type SendSheetParams = {
+	kind?: SendKind;
+	/** Text shared from another app. */
+	text?: string;
+};
 
-/**
- * Starts the Send sheet on its tab and with any shared text, and lets go of
- * the files it holds when it closes. Files still uploading then remove their
- * own copies once the upload ends.
- */
-export function useSendSheetLifecycle(kind: SendKind, sharedText: string | undefined) {
+/** Starts the Send sheet with what opened it, and lets go of its files when it closes. */
+export function useSendSheetLifecycle({ kind = 'text', text }: SendSheetParams) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the sheet starts once, with what opened it.
 	useLayoutEffect(() => {
-		useSendSheetStore.getState().open(kind, sharedText);
+		useSendSheetStore.getState().open(kind, text);
+		if (kind === 'files') showUploadUnderWay();
+		return letGoOfFiles;
 	}, []);
-
-	useEffect(
-		() => () => {
-			const { files, clearFiles } = useFilesToSendStore.getState();
-			clearFiles();
-			if (!isUploading(useSendSheetStore.getState().fileTransferId)) removeSendCopies(files);
-		},
-		[],
-	);
 }

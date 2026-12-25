@@ -57,7 +57,15 @@
 					"granularPermissions": ["photo", "video"]
 				}
 			],
-			"expo-document-picker"
+			"expo-document-picker",
+			[
+				"expo-image-picker",
+				{
+					"photosPermission": "Mexboard sends the photos and videos you pick to your devices.",
+					"cameraPermission": false,
+					"microphonePermission": false
+				}
+			]
 		],
 		"experiments": {
 			"typedRoutes": true,

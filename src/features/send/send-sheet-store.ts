@@ -14,7 +14,7 @@ type SendSheetState = {
 	setKind: (kind: SendKind) => void;
 	setText: (text: string) => void;
 	setChosenDevices: (chosenDevices: UserDevice[]) => void;
-	setFileTransferId: (transferId: string) => void;
+	setFileTransferId: (transferId: string | null) => void;
 	/** Starts the sheet over, on a tab and with text shared from another app. */
 	open: (kind: SendKind, text?: string) => void;
 };
