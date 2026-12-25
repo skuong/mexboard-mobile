@@ -31,14 +31,16 @@ class SendClipboardTileService : TileService() {
 
   @SuppressLint("StartActivityAndCollapseDeprecated")
   private fun openSendActivity() {
-    val intent = Intent(this, SendClipboardActivity::class.java)
-      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    // CLEAR_TASK makes every tap start a fresh activity, even if an earlier one hasn't closed yet.
+    val intent = Intent(this, SendClipboardActivity::class.java).addFlags(
+      Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION
+    )
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
       val pendingIntent = PendingIntent.getActivity(
         this,
         0,
         intent,
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_UPDATE_CURRENT
       )
       startActivityAndCollapse(pendingIntent)
     } else {
