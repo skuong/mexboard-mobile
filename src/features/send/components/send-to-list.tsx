@@ -6,6 +6,7 @@ import { getPlatformIcon } from '@/features/devices/components/device-tile';
 import type { UserDevice } from '@/features/devices/devices-query';
 import { toggleChosenDevice } from '../lib/toggle-chosen-device';
 import { useSendSheetStore } from '../send-sheet-store';
+import { NoOtherDevicesNote } from './no-other-devices-note';
 import { SendToRow } from './send-to-row';
 
 type SendToListProps = {
@@ -20,7 +21,7 @@ type SendToListProps = {
 export function SendToList({ devices, getUnavailableReason, allDevicesDetails }: SendToListProps) {
 	const chosenDevices = useSendSheetStore((state) => state.chosenDevices);
 	const { setChosenDevices } = useSendSheetStore.getState();
-	if (devices.length === 0) return null;
+	if (devices.length === 0) return <NoOtherDevicesNote />;
 
 	return (
 		<View>

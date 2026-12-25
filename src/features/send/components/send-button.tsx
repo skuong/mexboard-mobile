@@ -1,6 +1,13 @@
 import { ArrowUp, RotateCw } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import { Button } from '@/components/button';
+import { useIsSignedIn } from '@/features/auth/hooks/use-is-signed-in';
+import {
+	type SyncEncryptionStatus,
+	useSyncEncryptionStatus,
+} from '@/features/sync-encryption/hooks/use-sync-encryption-status';
+import { SetUpEncryptionToSend } from './set-up-encryption-to-send';
+import { SignInToSend } from './sign-in-to-send';
 
 export type SendFailure = {
 	/** True when Mexboard couldn't be reached at all. */
@@ -23,8 +30,23 @@ function describeLabel(target: string, failure: SendFailure | null): string {
 	return failure.isOffline ? 'Offline · Retry' : "Couldn't send · Retry";
 }
 
-/** The wide button at the foot of the Send sheet, with why the last try failed above it. */
+/** The encryption states that only the person can end, on the encryption screen. */
+const NEEDS_SETTING_UP: SyncEncryptionStatus['state'][] = [
+	'needs-approval',
+	'check-security-code',
+	'turned-off-elsewhere',
+];
+
+/**
+ * The wide button at the foot of the Send sheet, with why the last try failed above it. While
+ * nothing can be sent yet, the step that is missing takes its place.
+ */
 export function SendButton({ target, onPress, isSending, disabled, failure }: SendButtonProps) {
+	const isSignedIn = useIsSignedIn();
+	const encryption = useSyncEncryptionStatus();
+	if (!isSignedIn) return <SignInToSend />;
+	if (NEEDS_SETTING_UP.includes(encryption.state)) return <SetUpEncryptionToSend />;
+
 	return (
 		<View className="gap-2.5 pt-3">
 			{failure && (

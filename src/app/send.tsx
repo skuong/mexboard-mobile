@@ -4,10 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SendFilesTab } from '@/features/send/components/send-files-tab';
 import { SendSheetHeader } from '@/features/send/components/send-sheet-header';
 import { SendTextTab } from '@/features/send/components/send-text-tab';
-import {
-	type SendSheetParams,
-	useSendSheetLifecycle,
-} from '@/features/send/hooks/use-send-sheet-lifecycle';
+import { useSendSheetLifecycle } from '@/features/send/hooks/use-send-sheet-lifecycle';
+import type { SendSheetParams } from '@/features/send/lib/open-and-close-send-sheet';
 import { useSendSheetStore } from '@/features/send/send-sheet-store';
 import { useThemeColors } from '@/theme/use-theme-colors';
 

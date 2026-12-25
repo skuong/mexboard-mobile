@@ -11,7 +11,7 @@ export function endRunningTransfer(id: string) {
 	controllers.delete(id);
 }
 
-/** Stops every upload and download, such as when the account they belong to signs out. */
+/** Stops the transfers that run in the app itself. See stop-all-transfers.ts for the others. */
 export function stopAllRunningTransfers() {
 	for (const controller of controllers.values()) controller.abort();
 }

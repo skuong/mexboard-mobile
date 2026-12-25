@@ -4,6 +4,7 @@ import { useDeviceRegistration } from '@/features/devices/hooks/use-device-regis
 import { useFileTransfers } from '@/features/file-transfers/hooks/use-file-transfers';
 import { useClipNotificationResponses } from '@/features/notifications/hooks/use-clip-notification-responses';
 import { usePresentationRemoteService } from '@/features/presentation-remote/hooks/use-presentation-remote-service';
+import { useReturnToUnfinishedSend } from '@/features/send/hooks/use-return-to-unfinished-send';
 import { useSyncConnection } from '@/features/sync/hooks/use-sync-connection';
 import { useOpenNewKeyRequests } from '@/features/sync-encryption/hooks/use-open-new-key-requests';
 
@@ -11,8 +12,8 @@ type SignedInServicesProps = { sessionToken: string; accountId: string };
 
 /**
  * Background work for the signed-in account: sync, device registration, notification taps,
- * file transfers and the presentation remote. Give it the account's id as its key, so each
- * account starts fresh.
+ * file transfers, the presentation remote and going back to a send that sign-in interrupted.
+ * Give it the account's id as its key, so each account starts fresh.
  */
 export function SignedInServices({ sessionToken, accountId }: SignedInServicesProps) {
 	useSyncConnection();
@@ -21,6 +22,7 @@ export function SignedInServices({ sessionToken, accountId }: SignedInServicesPr
 	useFileTransfers(sessionToken, accountId);
 	useOpenNewKeyRequests();
 	usePresentationRemoteService();
+	useReturnToUnfinishedSend();
 	useEffect(() => forgetAccount, []);
 
 	return null;
