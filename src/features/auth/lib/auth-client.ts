@@ -16,3 +16,6 @@ export const authClient = createAuthClient({
 		magicLinkClient(),
 	],
 });
+
+/** The signed-in session and its user. */
+export type Session = typeof authClient.$Infer.Session;
