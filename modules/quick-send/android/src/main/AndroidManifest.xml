@@ -12,6 +12,31 @@
       </intent-filter>
     </service>
 
+    <!-- The "Send files" tile in Quick Settings. -->
+    <service
+      android:name=".SendFilesTileService"
+      android:exported="true"
+      android:icon="@drawable/send_files_tile_icon"
+      android:label="@string/send_files_tile_label"
+      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+    </service>
+
+    <!-- Touching and holding either tile opens the Send sheet. -->
+    <activity
+      android:name=".TilePreferencesActivity"
+      android:excludeFromRecents="true"
+      android:exported="true"
+      android:taskAffinity=""
+      android:theme="@style/QuickSendNoDisplay">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+
     <!-- Invisible: it only takes focus long enough to read the clipboard. -->
     <activity
       android:name=".SendClipboardActivity"

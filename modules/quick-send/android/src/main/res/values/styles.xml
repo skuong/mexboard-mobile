@@ -5,4 +5,7 @@
     <item name="android:backgroundDimEnabled">false</item>
     <item name="android:windowAnimationStyle">@null</item>
   </style>
+
+  <!-- For an activity that opens another screen and closes before it would show. -->
+  <style name="QuickSendNoDisplay" parent="@android:style/Theme.NoDisplay" />
 </resources>

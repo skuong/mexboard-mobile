@@ -25,6 +25,9 @@ class TileSendConfigStore(context: Context) {
     preferences.edit().putString(CONFIG_KEY, Base64Url.encode(sealed)).apply()
   }
 
+  /** Whether someone is signed in, without opening what is saved. */
+  fun isSaved(): Boolean = preferences.contains(CONFIG_KEY)
+
   /** Null when the app hasn't saved one, or the saved one can't be read. */
   fun load(): TileSendConfig? {
     val saved = preferences.getString(CONFIG_KEY, null) ?: return null

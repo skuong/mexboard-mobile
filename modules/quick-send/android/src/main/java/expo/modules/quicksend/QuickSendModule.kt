@@ -10,8 +10,8 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
- * Lets the app offer to add the "Send clipboard" tile to Quick Settings, and
- * hand the tile what it needs to send without the app running.
+ * Lets the app offer to add its tiles to Quick Settings, and hand the
+ * "Send clipboard" tile what it needs to send without the app running.
  */
 class QuickSendModule : Module() {
   override fun definition() = ModuleDefinition {
@@ -23,17 +23,18 @@ class QuickSendModule : Module() {
     }
 
     /** Resolves with "added", "already-added", "not-added" or "failed". */
-    AsyncFunction("askToAddTile") { promise: Promise ->
+    AsyncFunction("askToAddTile") { tileName: String, promise: Promise ->
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         promise.resolve("failed")
         return@AsyncFunction
       }
+      val tile = AppTile.named(tileName)
       val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
       val statusBar = context.getSystemService(StatusBarManager::class.java)
       statusBar.requestAddTileService(
-        ComponentName(context, SendClipboardTileService::class.java),
-        context.getString(R.string.quick_send_tile_label),
-        Icon.createWithResource(context, R.drawable.quick_send_tile_icon),
+        ComponentName(context, tile.service),
+        context.getString(tile.label),
+        Icon.createWithResource(context, tile.icon),
         context.mainExecutor
       ) { result -> promise.resolve(describeAddTileResult(result)) }
     }
