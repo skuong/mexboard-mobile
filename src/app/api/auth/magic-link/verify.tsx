@@ -1,4 +1,4 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Button } from '@/components/button';
@@ -8,11 +8,10 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 /**
  * Opened by the email sign-in link. The server's desktop (Tauri) plugin turns the link into
  * mexboard:///api/auth/magic-link/verify?token=… without using the token, so the app verifies
- * it here and the auth client stores the session.
+ * it here and the auth client stores the session. That closes this screen (see AppStack).
  */
 export default function MagicLinkVerifyScreen() {
 	const { token } = useLocalSearchParams<{ token?: string }>();
-	const { data: session } = authClient.useSession();
 	const colors = useThemeColors();
 	const [errorMessage, setErrorMessage] = useState<string | null>(
 		token ? null : 'This sign-in link is missing its token.',
@@ -30,8 +29,6 @@ export default function MagicLinkVerifyScreen() {
 		});
 	}, [token]);
 
-	if (session) return <Redirect href="/" />;
-
 	return (
 		<View className="flex-1 items-center justify-center gap-4 bg-background px-6">
 			{errorMessage ? (
@@ -40,7 +37,7 @@ export default function MagicLinkVerifyScreen() {
 						Couldn't sign you in
 					</Text>
 					<Text className="text-center text-[14px] leading-5 text-muted">{errorMessage}</Text>
-					<Button label="Back to sign in" onPress={() => router.replace('/sign-in')} />
+					<Button label="Back to sign in" onPress={() => router.dismissTo('/sign-in')} />
 				</>
 			) : (
 				<>
