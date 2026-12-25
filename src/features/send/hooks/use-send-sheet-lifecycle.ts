@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFileTransferStore } from '@/features/file-transfers/file-transfer-store';
 import { letGoOfFiles, showEarlierTransfer } from '../lib/send-sheet-files';
-import { useSendLinkStore } from '../send-link-store';
 import { type SendKind, useSendSheetStore } from '../send-sheet-store';
 
 export type SendSheetParams = {
@@ -26,7 +25,6 @@ export function useSendSheetLifecycle({ kind = 'text', text, tap }: SendSheetPar
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the sheet starts once, with what opened it.
 	useLayoutEffect(() => {
-		useSendLinkStore.getState().clear();
 		useSendSheetStore.getState().open(kind, text);
 		if (kind === 'files') showEarlierTransfer();
 		return letGoOfFiles;
@@ -35,7 +33,6 @@ export function useSendSheetLifecycle({ kind = 'text', text, tap }: SendSheetPar
 	useEffect(() => {
 		if (tap === lastTap.current) return;
 		lastTap.current = tap;
-		useSendLinkStore.getState().clear();
 		showTab(kind);
 	}, [tap, kind]);
 }
