@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NotificationsSwitchRow } from '@/features/notifications/components/notifications-switch-row';
 import { ShowClipInNotificationsRow } from '@/features/notifications/components/show-clip-in-notifications-row';
 import { QuickSendSettingsGroup } from '@/features/quick-send/components/quick-send-settings-group';
+import { AppVersionRow } from '@/features/settings/components/app-version-row';
 import { ClearHistoryRow } from '@/features/settings/components/clear-history-row';
 import { ManageSubscriptionRow } from '@/features/settings/components/manage-subscription-row';
 import { ProfileCard } from '@/features/settings/components/profile-card';
@@ -70,6 +71,10 @@ export default function SettingsScreen() {
 			<SettingsGroup title="Account">
 				<ManageSubscriptionRow />
 				<SignOutRow />
+			</SettingsGroup>
+
+			<SettingsGroup title="About">
+				<AppVersionRow />
 			</SettingsGroup>
 		</ScrollView>
 	);
