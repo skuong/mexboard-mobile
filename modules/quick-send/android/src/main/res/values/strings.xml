@@ -1,6 +1,8 @@
 <resources>
   <string name="quick_send_tile_label">Send clipboard</string>
   <string name="quick_send_tile_subtitle">Mexboard</string>
+  <string name="quick_send_tile_signed_out">Sign in first</string>
+  <string name="send_files_tile_label">Send files</string>
   <string name="quick_send_clipboard_empty">Your clipboard is empty</string>
   <string name="quick_send_clipboard_unreadable">Couldn\'t read your clipboard. Tap the tile again.</string>
   <string name="quick_send_sent">Sent your clipboard to your devices</string>

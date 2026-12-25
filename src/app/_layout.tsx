@@ -14,10 +14,14 @@ import { authClient } from '@/features/auth/lib/auth-client';
 import { removeLeftoverSendCopies } from '@/features/file-transfers/lib/send-copies';
 import { configureNotifications } from '@/features/notifications/lib/configure-notifications';
 import { useTileSendConfig } from '@/features/quick-send/hooks/use-tile-send-config';
+import { useOpenSendAfterSignIn } from '@/features/send/hooks/use-open-send-after-sign-in';
 import { useApplyThemePreference } from '@/features/settings/hooks/use-apply-theme-preference';
 import { ToastOverlay } from '@/features/toast/toast-overlay';
 import { queryClient } from '@/lib/query-client';
 import { navigationThemes } from '@/theme/navigation-theme';
+
+/** Puts the tabs under a sheet that a link opens first, since they keep the sync connection. */
+export const unstable_settings = { anchor: '(tabs)' };
 
 SplashScreen.preventAutoHideAsync();
 if (Platform.OS !== 'web') {
@@ -34,6 +38,7 @@ export default function RootLayout() {
 	const [hasCheckedSession, setHasCheckedSession] = useState(false);
 	useApplyThemePreference();
 	useTileSendConfig();
+	useOpenSendAfterSignIn(hasCheckedSession ? isSignedIn : null);
 
 	useEffect(() => {
 		if (isPending || hasCheckedSession) return;
