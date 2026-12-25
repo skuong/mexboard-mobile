@@ -5,6 +5,7 @@ import { SectionLabel } from '@/components/section-label';
 import { useClipStore } from '@/features/clipboard/clip-store';
 import { InboxEmptyState } from '@/features/clipboard/components/inbox-empty-state';
 import { InboxHeader } from '@/features/clipboard/components/inbox-header';
+import { SaveClipboardButton } from '@/features/clipboard/components/save-clipboard-button';
 import { SwipeableClipRow } from '@/features/clipboard/components/swipeable-clip-row';
 import { groupInboxClips } from '@/features/clipboard/lib/group-inbox-clips';
 import { SendClipButton } from '@/features/send/components/send-clip-button';
@@ -40,7 +41,10 @@ export default function InboxScreen() {
 				contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 120 }}
 				contentContainerClassName="px-5"
 			/>
-			<SendClipButton />
+			<View className="absolute bottom-6 right-5 flex-row gap-2.5">
+				<SaveClipboardButton />
+				<SendClipButton />
+			</View>
 		</View>
 	);
 }

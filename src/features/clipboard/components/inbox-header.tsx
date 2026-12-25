@@ -2,10 +2,10 @@ import { View } from 'react-native';
 import { Logo } from '@/components/logo';
 import { SearchField } from '@/components/search-field';
 import type { Clip } from '@/features/clipboard/clip';
+import { AccountStatus } from '@/features/clipboard/components/account-status';
 import { LatestClipCard } from '@/features/clipboard/components/latest-clip-card';
 import { IncomingFilesSection } from '@/features/file-transfers/components/incoming-files-section';
 import { PresentingCard } from '@/features/presentation-remote/components/presenting-card';
-import { SyncStatusPill } from '@/features/sync/components/sync-status-pill';
 
 type InboxHeaderProps = {
 	searchQuery: string;
@@ -19,7 +19,7 @@ export function InboxHeader({ searchQuery, onSearchQueryChange, latestClip }: In
 		<View>
 			<View className="flex-row items-center justify-between pb-4.5 pt-2.5">
 				<Logo />
-				<SyncStatusPill />
+				<AccountStatus />
 			</View>
 
 			<SearchField
