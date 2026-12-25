@@ -3,6 +3,8 @@
   <string name="quick_send_tile_subtitle">Mexboard</string>
   <string name="quick_send_tile_signed_out">Sign in first</string>
   <string name="send_files_tile_label">Send files</string>
+  <string name="send_files_tile_sending">Sending %1$d%%</string>
+  <string name="send_files_tile_waiting">Waiting</string>
   <string name="file_upload_channel">File uploads</string>
   <plurals name="file_upload_title">
     <item quantity="one">Sending %1$d file to %2$s</item>
