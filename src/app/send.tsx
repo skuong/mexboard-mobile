@@ -4,17 +4,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SendFilesTab } from '@/features/send/components/send-files-tab';
 import { SendSheetHeader } from '@/features/send/components/send-sheet-header';
 import { SendTextTab } from '@/features/send/components/send-text-tab';
-import { useSendSheetLifecycle } from '@/features/send/hooks/use-send-sheet-lifecycle';
-import type { SendKind } from '@/features/send/send-sheet-store';
+import {
+	type SendSheetParams,
+	useSendSheetLifecycle,
+} from '@/features/send/hooks/use-send-sheet-lifecycle';
 import { useSendSheetStore } from '@/features/send/send-sheet-store';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
 /** One sheet for sending text or files to all of the user's other devices, or some of them. */
 export default function SendScreen() {
 	const colors = useThemeColors();
-	// Text and files shared to Mexboard from another app arrive as params.
-	const params = useLocalSearchParams<{ kind?: SendKind; text?: string }>();
-	useSendSheetLifecycle(params.kind ?? 'text', params.text);
+	useSendSheetLifecycle(useLocalSearchParams<SendSheetParams>());
 	const kind = useSendSheetStore((state) => state.kind);
 
 	return (

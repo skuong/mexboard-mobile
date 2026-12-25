@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { X } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import { IconButton } from '@/components/icon-button';
+import { isTooLargeToSend } from '../lib/check-files-to-send';
 import type { FileToSend } from '../lib/file-to-send';
 import { formatFileSize } from '../lib/format-file-size';
 import { FileKindIcon } from './file-kind-icon';
@@ -14,6 +15,8 @@ type FileToSendRowProps = {
 };
 
 export function FileToSendRow({ file, onRemove, isLast }: FileToSendRowProps) {
+	const isTooLarge = isTooLargeToSend(file);
+
 	return (
 		<View
 			className={clsx(
@@ -26,7 +29,10 @@ export function FileToSendRow({ file, onRemove, isLast }: FileToSendRowProps) {
 				<Text numberOfLines={1} className="text-[15px] text-foreground">
 					{file.name}
 				</Text>
-				<Text className="mt-0.5 text-[12.5px] text-muted">{formatFileSize(file.size)}</Text>
+				<Text className={clsx('mt-0.5 text-[12.5px]', isTooLarge ? 'text-danger' : 'text-muted')}>
+					{formatFileSize(file.size)}
+					{isTooLarge && ', over the 250 MB limit'}
+				</Text>
 			</View>
 			{onRemove && (
 				<IconButton

@@ -7,6 +7,3 @@ export type FileToSend = {
 	size: number;
 	mimeType: string;
 };
-
-/** Why a set of files can't be sent as it is, or null when it can. */
-export type FilesProblem = 'too-many' | 'too-large' | null;

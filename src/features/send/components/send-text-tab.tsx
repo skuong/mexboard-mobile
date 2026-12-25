@@ -10,7 +10,7 @@ import { SendToList } from './send-to-list';
 
 /** The Send sheet's Text tab: the text, who gets it, and the Send button. */
 export function SendTextTab() {
-	const otherDevices = useOtherDevices();
+	const { otherDevices } = useOtherDevices();
 	const text = useSendSheetStore((state) => state.text);
 	const chosenDevices = useSendSheetStore((state) => state.chosenDevices);
 	const { send, isSending, failure, canSend } = useSendText();

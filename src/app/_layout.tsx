@@ -11,6 +11,7 @@ import { Platform, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { authClient } from '@/features/auth/lib/auth-client';
+import { removeLeftoverSendCopies } from '@/features/file-transfers/lib/send-copies';
 import { configureNotifications } from '@/features/notifications/lib/configure-notifications';
 import { useTileSendConfig } from '@/features/quick-send/hooks/use-tile-send-config';
 import { useApplyThemePreference } from '@/features/settings/hooks/use-apply-theme-preference';
@@ -21,6 +22,7 @@ import { navigationThemes } from '@/theme/navigation-theme';
 SplashScreen.preventAutoHideAsync();
 if (Platform.OS !== 'web') {
 	configureNotifications().catch((error) => console.warn('Setting up notifications failed', error));
+	removeLeftoverSendCopies();
 }
 
 export default function RootLayout() {
