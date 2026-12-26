@@ -62,5 +62,6 @@ export function parseServerMessage(frame: string): ServerMessage | null {
 	if (message.type === 'key-request-closed' && typeof message.id === 'string') {
 		return { v: 1, type: 'key-request-closed', id: message.id };
 	}
+	if (message.type === 'device-removed') return { v: 1, type: 'device-removed' };
 	return parseFileMessage(message);
 }

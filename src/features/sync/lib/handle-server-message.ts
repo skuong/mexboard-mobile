@@ -1,3 +1,4 @@
+import { leaveRemovedAccount } from '@/features/auth/lib/leave-removed-account';
 import { useClipStore } from '@/features/clipboard/clip-store';
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
 import { getCachedDeviceName } from '@/features/devices/lib/device-name';
@@ -50,6 +51,8 @@ export function handleServerMessage(message: ServerMessage) {
 			return useKeyRequestPromptStore.getState().addPrompt(toKeyRequestPrompt(message.request));
 		case 'key-request-closed':
 			return useKeyRequestPromptStore.getState().removePrompt(message.id);
+		case 'device-removed':
+			return leaveRemovedAccount();
 		case 'relay':
 			return receiveRelay(message.fromDeviceId, message.payload);
 		case 'file-offer':

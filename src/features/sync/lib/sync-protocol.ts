@@ -60,4 +60,6 @@ export type ServerMessage =
 	| { v: 1; type: 'encryption'; keyId: string | null }
 	| { v: 1; type: 'clip-rejected'; reason: string }
 	| { v: 1; type: 'key-request'; request: KeyRequest }
-	| { v: 1; type: 'key-request-closed'; id: string };
+	| { v: 1; type: 'key-request-closed'; id: string }
+	/** Another device took this phone off the account. The connection closes next. */
+	| { v: 1; type: 'device-removed' };

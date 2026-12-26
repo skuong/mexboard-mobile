@@ -38,6 +38,9 @@ pin and delete those clips, all on the phone. Sending and receiving need an acco
   **Send** button.
 - Signing out asks whether to hide the account's clips and files or delete them, and takes the phone
   off the account's devices.
+- The trash button beside another device in **Devices** removes it. The server signs it out, and the
+  phone can make a new encryption key right after. What is already on that device stays there.
+- A phone that another device removed signs out and says so.
 - `SignedInServices` runs everything that needs a session, once for each account.
 
 ## How syncing works
