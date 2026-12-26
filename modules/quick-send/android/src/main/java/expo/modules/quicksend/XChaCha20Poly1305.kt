@@ -20,14 +20,21 @@ object XChaCha20Poly1305 {
   val isSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
 
   /** Returns the ciphertext followed by the 16-byte tag. */
-  fun encrypt(key: ByteArray, nonce: ByteArray, plaintext: ByteArray, associatedData: ByteArray): ByteArray {
+  fun encrypt(key: ByteArray, nonce: ByteArray, plaintext: ByteArray, associatedData: ByteArray): ByteArray =
+    startCipher(Cipher.ENCRYPT_MODE, key, nonce, associatedData).doFinal(plaintext)
+
+  /** Takes the ciphertext followed by the 16-byte tag. Throws an AEADBadTagException when either was changed. */
+  fun decrypt(key: ByteArray, nonce: ByteArray, ciphertext: ByteArray, associatedData: ByteArray): ByteArray =
+    startCipher(Cipher.DECRYPT_MODE, key, nonce, associatedData).doFinal(ciphertext)
+
+  private fun startCipher(mode: Int, key: ByteArray, nonce: ByteArray, associatedData: ByteArray): Cipher {
     require(key.size == 32 && nonce.size == NONCE_LENGTH)
     val subkey = hChaCha20(key, nonce.copyOfRange(0, 16))
     val shortNonce = ByteArray(12).also { nonce.copyInto(it, destinationOffset = 4, startIndex = 16) }
     val cipher = chaCha20Poly1305Cipher()
-    cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(subkey, "ChaCha20"), IvParameterSpec(shortNonce))
+    cipher.init(mode, SecretKeySpec(subkey, "ChaCha20"), IvParameterSpec(shortNonce))
     cipher.updateAAD(associatedData)
-    return cipher.doFinal(plaintext)
+    return cipher
   }
 
   /** Android names it "ChaCha20/Poly1305/NoPadding"; the JDK, used in tests, "ChaCha20-Poly1305". */

@@ -1,5 +1,10 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.chunks.ChunkPosition
+import expo.modules.quicksend.chunks.countChunks
+import expo.modules.quicksend.http.binaryBody
+import expo.modules.quicksend.http.jsonBody
+import expo.modules.quicksend.http.send
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -32,7 +37,7 @@ class HttpUploadApi(private val server: UploadServer) : ServerUploadApi {
 
   private fun describe(file: FileToUpload) = JSONObject()
     .put("sealedSize", file.largestSealedSize)
-    .put("chunkCount", FileUploader.countChunks(file.size))
+    .put("chunkCount", countChunks(file.size))
 
   private fun request(path: String) = Request.Builder()
     .url("${server.url}/api/file-transfers$path")

@@ -1,11 +1,13 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.direct.DirectEndpoint
+import expo.modules.quicksend.http.RequestRefusedException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
 import java.io.FileNotFoundException
 import java.io.IOException
-import kotlin.time.Duration.Companion.seconds
 
 interface SendProgress {
   fun onStart(isDirect: Boolean)
@@ -39,7 +41,7 @@ class FileSender(
     val outcome = try {
       FileUploader(computer, SingleTry, progress::onChunkSent).upload(upload)
       DirectOutcome.RECEIVED
-    } catch (error: UploadRefusedException) {
+    } catch (error: RequestRefusedException) {
       if (error.reason != DirectUploadApi.DECLINED) return false
       DirectOutcome.DECLINED
     } catch (error: Exception) {

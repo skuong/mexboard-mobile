@@ -1,14 +1,15 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.http.RequestRefusedException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
+import java.io.IOException
 
 class UploadRetryTest {
   private val clock = TestTimeSource()
@@ -42,16 +43,16 @@ class UploadRetryTest {
   @Test
   fun triesAPassingServerProblemAFewTimes() {
     var tryCount = 0
-    assertThrows(UploadRefusedException::class.java) {
-      runBlocking { retry.untilDone { tryCount++; throw UploadRefusedException("unknown", 503) } }
+    assertThrows(RequestRefusedException::class.java) {
+      runBlocking { retry.untilDone { tryCount++; throw RequestRefusedException("unknown", 503) } }
     }
     assertEquals(1 + UploadRetry.MAX_REFUSAL_RETRIES, tryCount)
   }
 
   @Test
   fun endsAtOnceWhenTheServerRefuses() {
-    assertThrows(UploadRefusedException::class.java) {
-      runBlocking { retry.untilDone { throw UploadRefusedException("over-limit", 409) } }
+    assertThrows(RequestRefusedException::class.java) {
+      runBlocking { retry.untilDone { throw RequestRefusedException("over-limit", 409) } }
     }
     assertEquals(emptyList<Duration>(), pauses)
   }

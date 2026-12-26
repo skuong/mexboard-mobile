@@ -1,5 +1,7 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.chunks.ChunkPosition
+import expo.modules.quicksend.direct.DirectEndpoint
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
