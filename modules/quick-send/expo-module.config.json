@@ -3,7 +3,8 @@
 	"android": {
 		"modules": [
 			"expo.modules.quicksend.QuickSendModule",
-			"expo.modules.quicksend.uploads.FileUploadModule"
+			"expo.modules.quicksend.uploads.FileUploadModule",
+			"expo.modules.quicksend.downloads.DirectDownloadModule"
 		]
 	}
 }
