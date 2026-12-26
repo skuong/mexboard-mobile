@@ -1,3 +1,16 @@
+# [1.5.0](https://github.com/skuong/mexboard-mobile/compare/v1.4.0...v1.5.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* **encryption:** keep shared slides after a key reset ([6830ff2](https://github.com/skuong/mexboard-mobile/commit/6830ff247622292b6279239813b5227c700096ff))
+
+
+### Features
+
+* **devices:** remove another device from the account ([97aece3](https://github.com/skuong/mexboard-mobile/commit/97aece36dc8b515b44a6767a398edea4f61b6507))
+* **sync:** say when this phone was removed from the account ([770bcb6](https://github.com/skuong/mexboard-mobile/commit/770bcb6342996dbdd2c141b56eb8c394d611815e))
+
 # [1.4.0](https://github.com/skuong/mexboard-mobile/compare/v1.3.0...v1.4.0) (2026-12-26)
 
 
