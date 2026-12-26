@@ -20,6 +20,7 @@ function putTransfer(status: OutgoingStatus) {
 		files: [photo, movie],
 		totalBytes: 100,
 		sentBytes: 0,
+		isDirect: false,
 		toDeviceIds: ['laptop'],
 		target: 'your laptop',
 		status,
@@ -29,7 +30,15 @@ function putTransfer(status: OutgoingStatus) {
 
 function follow(state: Partial<BackgroundUploadState>) {
 	followBackgroundUploads([
-		{ transferId: 't-1', status: 'uploading', sentBytes: 0, failure: null, ...state },
+		{
+			transferId: 't-1',
+			status: 'uploading',
+			sentBytes: 0,
+			isDirect: false,
+			directOutcomes: {},
+			failure: null,
+			...state,
+		},
 	]);
 	return useFileTransferStore.getState().outgoing['t-1'];
 }
@@ -46,6 +55,16 @@ describe('followBackgroundUploads', () => {
 			status: 'waiting',
 			sentBytes: 40,
 		});
+	});
+
+	it('shows that a computer has files it took directly', () => {
+		const sentDirectly = follow({
+			status: 'sent',
+			sentBytes: 100,
+			isDirect: true,
+			directOutcomes: { laptop: 'received' },
+		});
+		expect(sentDirectly).toMatchObject({ isDirect: true, deliveries: { laptop: 'received' } });
 	});
 
 	it('removes the copies of sent files the Send sheet no longer lists', () => {

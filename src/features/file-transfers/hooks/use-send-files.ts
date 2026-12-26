@@ -21,7 +21,7 @@ export function useSendFiles(recipients: UserDevice[], target: string) {
 		if (failedTransferId) removeOutgoing(failedTransferId);
 		const transferId = sendFiles(client, {
 			files,
-			toDeviceIds: recipients.map((device) => device.id),
+			recipients,
 			target,
 			canCompress:
 				canUseCompression() && recipients.every((device) => !!device.canReceiveCompressedFiles),

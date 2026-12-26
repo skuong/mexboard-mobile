@@ -1,24 +1,27 @@
 import { useFileTransferStore } from '../file-transfer-store';
 import type { FileToSend } from './file-to-send';
-import { completeTransfer, type FileTransferClient } from './file-transfer-api';
+import {
+	completeTransfer,
+	type FileTransferClient,
+	type SealedTransfer,
+} from './file-transfer-api';
 import type { ManifestFile } from './file-transfer-protocol';
 import { sealAndUploadFile } from './seal-and-upload-file';
 
-/** A transfer the server knows about, whose files still have to be uploaded. */
 export type SealedUpload = {
-	transferId: string;
+	transfer: SealedTransfer;
 	files: FileToSend[];
 	/** Each file as the sealed manifest describes it. */
 	manifestFiles: ManifestFile[];
 	fileKeys: Uint8Array[];
 };
 
-/** Uploads the files from the app itself, where the phone can't do it in the background. */
 export async function uploadInApp(
 	client: FileTransferClient,
-	{ transferId, files, manifestFiles, fileKeys }: SealedUpload,
+	{ transfer, files, manifestFiles, fileKeys }: SealedUpload,
 	signal: AbortSignal,
 ) {
+	const transferId = transfer.id;
 	let sentBytes = 0;
 	const onChunkSent = (plaintextBytes: number) => {
 		sentBytes += plaintextBytes;
