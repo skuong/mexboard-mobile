@@ -7,7 +7,10 @@ import { letGoOfFiles } from '../lib/send-sheet-files';
 
 /** Cancel or more files while a transfer uploads, then Done, or Take back until every device has it. */
 export function TransferFooter({ transferId }: { transferId: string }) {
-	const isSent = useFileTransferStore((state) => state.outgoing[transferId]?.status === 'sent');
+	const transfer = useFileTransferStore((state) => state.outgoing[transferId]);
+	const isSent = transfer?.status === 'sent';
+	const isDoneOnEveryDevice =
+		isSent && Object.keys(transfer.deliveries).length === transfer.toDeviceIds.length;
 
 	const cancel = () => {
 		const client = useFileTransferStore.getState().client;
@@ -16,12 +19,14 @@ export function TransferFooter({ transferId }: { transferId: string }) {
 
 	return (
 		<View className="flex-row gap-2.5 pt-3">
-			<Button
-				label={isSent ? 'Take back' : 'Cancel'}
-				variant="secondary"
-				onPress={cancel}
-				className="flex-1"
-			/>
+			{!isDoneOnEveryDevice && (
+				<Button
+					label={isSent ? 'Take back' : 'Cancel'}
+					variant="secondary"
+					onPress={cancel}
+					className="flex-1"
+				/>
+			)}
 			{isSent ? (
 				<Button label="Done" onPress={router.back} className="flex-1" />
 			) : (

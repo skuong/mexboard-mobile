@@ -55,6 +55,8 @@ its README documents the API.
 4. **Send** passes a clip to your other devices over the same socket.
 5. **Send files** encrypts photos and files on the phone and uploads them for your other devices.
    On Android 9 and later the upload carries on after you leave the app, with a notification.
+   A computer on the same network gets files straight from the phone: the two agree on
+   it in sealed relay messages, and the server takes over when the direct connection fails.
    Android's Quick Settings can have a tile each for sending the clipboard and sending files.
 6. While the app is closed, the server sends a push notification instead
    (turn on **Notify when the app is closed** in Settings). Tapping it, or its **Copy** button,
@@ -107,7 +109,7 @@ changes, because Android would then refuse the APK as an update.
 config/                The version name and code that app.config.ts gives a build
 scripts/release/       What the Release workflow runs to plan and prepare a release
 modules/
-  quick-send/          Android code for the Quick Settings tiles and background uploads
+  quick-send/          Android code for the Quick Settings tiles and background and direct uploads
   mexboard-zstd/       zstd compression for sent files, on Android
 src/
   app/                 Routes (Expo Router)
