@@ -1,11 +1,13 @@
-import { type LucideIcon, Pin, PinOff, Trash2 } from 'lucide-react-native';
+import { type LucideIcon, Trash2 } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import type { Clip } from '@/features/clipboard/clip';
+import { PinIcon } from '@/features/clipboard/components/pin-icon';
 import { useClipRowActions } from '@/features/clipboard/hooks/use-clip-row-actions';
 
 type SwipeActionButtonProps = {
 	icon: LucideIcon;
+	isIconFilled?: boolean;
 	label: string;
 	backgroundClassName: string;
 	onPress: () => void;
@@ -13,6 +15,7 @@ type SwipeActionButtonProps = {
 
 function SwipeActionButton({
 	icon: Icon,
+	isIconFilled = false,
 	label,
 	backgroundClassName,
 	onPress,
@@ -23,7 +26,7 @@ function SwipeActionButton({
 			accessibilityRole="button"
 			className={`w-19 items-center justify-center gap-1 ${backgroundClassName}`}
 		>
-			<Icon size={18} strokeWidth={2} color="#ffffff" />
+			<Icon size={18} strokeWidth={2} color="#ffffff" fill={isIconFilled ? '#ffffff' : 'none'} />
 			<Text className="text-[13px] font-semibold text-white">{label}</Text>
 		</Pressable>
 	);
@@ -52,7 +55,8 @@ export function ClipSwipeActions({ clip, openProgress, closeRow }: ClipSwipeActi
 		>
 			<View className="ml-2 flex-1 flex-row overflow-hidden rounded-2xl">
 				<SwipeActionButton
-					icon={clip.isPinned ? PinOff : Pin}
+					icon={PinIcon}
+					isIconFilled={clip.isPinned}
 					label={clip.isPinned ? 'Unpin' : 'Pin'}
 					backgroundClassName="bg-pin active:opacity-80"
 					onPress={() => {
