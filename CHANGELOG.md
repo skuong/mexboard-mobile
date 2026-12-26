@@ -1,3 +1,21 @@
+# [1.2.0](https://github.com/skuong/mexboard-mobile/compare/v1.1.0...v1.2.0) (2026-12-26)
+
+
+### Features
+
+* **auth:** ask what happens to clips and files when signing out ([c114a4f](https://github.com/skuong/mexboard-mobile/commit/c114a4f933d0b7f433292014d5a5374b73f801c6))
+* **auth:** open the app without an account ([94a901e](https://github.com/skuong/mexboard-mobile/commit/94a901ef683f87bec35c4b46febc377be4eed5e7))
+* **clipboard:** remember which account each clip belongs to ([3956c4f](https://github.com/skuong/mexboard-mobile/commit/3956c4f678af0d36ad25bde4d201e785ffed896e))
+* **clipboard:** save clips on the phone without sending them ([92ae1fd](https://github.com/skuong/mexboard-mobile/commit/92ae1fdbec48d90fe3e4c96867ed15db05438567))
+* **quick-send:** add a Send files tile to Quick Settings ([5f1252d](https://github.com/skuong/mexboard-mobile/commit/5f1252de0c401270c2c52164cb2790d8cd3e8906))
+* **quick-send:** open the Send sheet from the tile while signed out ([9f1060c](https://github.com/skuong/mexboard-mobile/commit/9f1060c444c7a9bea3b5a20ab43146fc40eb028b))
+* **quick-send:** show an upload's progress on the Send files tile ([5ad5d80](https://github.com/skuong/mexboard-mobile/commit/5ad5d802873330a0398d14757aa8187d98e50969))
+* **quick-send:** upload files in an Android service ([1c8bfd2](https://github.com/skuong/mexboard-mobile/commit/1c8bfd292fc01fc7b32d423a4db4873bfaff25a6))
+* **send:** ask to sign in at the moment of sending ([e478b49](https://github.com/skuong/mexboard-mobile/commit/e478b49050b5945361c648d01529b33a7320d4ac))
+* **send:** keep sending files after the user leaves the app ([85dc45d](https://github.com/skuong/mexboard-mobile/commit/85dc45d93eeffc18f866b9e0ecb8964debeca6a5))
+* **send:** pick photos and videos apart from other files ([fde7473](https://github.com/skuong/mexboard-mobile/commit/fde747322167f05937e8272e5f197061ef67073f))
+* **send:** say what stops files before they are picked ([26a9f96](https://github.com/skuong/mexboard-mobile/commit/26a9f96f1d825c06f6ade598b5e67ed0e74f343d))
+
 # [1.1.0](https://github.com/skuong/mexboard-mobile/compare/v1.0.0...v1.1.0) (2026-12-25)
 
 
