@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { useDeviceId } from '@/features/devices/hooks/use-device-id';
 import { useHeldSyncKeyId } from '@/features/devices/hooks/use-held-sync-key-id';
 import { useFileTransferStore } from '../file-transfer-store';
-import { listOffers } from '../lib/file-transfer-api';
-import { receiveFileOffer } from '../lib/handle-file-message';
+import { fetchWaitingOffers } from '../lib/handle-file-message';
+import { listenForDirectOffers } from '../lib/listen-for-direct-offers';
 import { loadReceivedTransfers } from '../lib/received-files-folder';
 import { reportInterruptedUploads } from '../lib/report-interrupted-uploads';
 import { useBackgroundUploads } from './use-background-uploads';
@@ -29,13 +29,11 @@ export function useFileTransfers(sessionToken: string, accountId: string) {
 		useFileTransferStore.getState().setClient(client);
 		reportInterruptedUploads(client);
 		// Offers sealed with the sync key can only be opened once this phone holds it.
-		if (syncKeyId) {
-			listOffers(client)
-				.then((offers) => {
-					for (const offer of offers) receiveFileOffer(offer, { announce: false });
-				})
-				.catch((error) => console.warn('Loading waiting files failed', error));
-		}
-		return () => useFileTransferStore.getState().setClient(null);
+		if (syncKeyId) fetchWaitingOffers(client);
+		const stopListening = listenForDirectOffers(client);
+		return () => {
+			stopListening();
+			useFileTransferStore.getState().setClient(null);
+		};
 	}, [sessionToken, deviceId, syncKeyId]);
 }

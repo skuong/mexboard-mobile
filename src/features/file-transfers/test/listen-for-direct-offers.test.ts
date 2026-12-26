@@ -1,0 +1,83 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReceivedRelayMessage } from '@/features/relay/lib/receive-relay';
+import { sendRelayMessage } from '@/features/relay/lib/send-relay';
+import { listenForDirectOffers } from '../lib/listen-for-direct-offers';
+import { receiveFilesDirectly } from '../lib/receive-files-directly';
+
+const relay = vi.hoisted(() => ({
+	listener: null as ((message: ReceivedRelayMessage) => void) | null,
+}));
+
+vi.mock('@/features/relay/lib/send-relay', () => ({ sendRelayMessage: vi.fn(() => true) }));
+vi.mock('@/features/relay/lib/receive-relay', () => ({
+	onRelayMessage: (listener: (message: ReceivedRelayMessage) => void) => {
+		relay.listener = listener;
+	},
+}));
+vi.mock('../lib/receive-files-directly', () => ({ receiveFilesDirectly: vi.fn() }));
+
+const client = { sessionToken: 'session', deviceId: 'phone' };
+const transfer = {
+	id: 't-1',
+	sealedManifest: 'v1.k.b',
+	files: [{ sealedSize: 45, chunkCount: 1 }],
+};
+const address = {
+	addresses: ['192.168.1.5'],
+	port: 40_000,
+	certificateSha256: 'abc',
+	token: 'def',
+};
+const offer = {
+	kind: 'direct-files-offer',
+	fromDeviceId: 'laptop',
+	toDeviceId: 'phone',
+	transfer,
+	...address,
+};
+
+describe('listenForDirectOffers', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		listenForDirectOffers(client);
+	});
+
+	it('receives what a computer offers', async () => {
+		vi.mocked(receiveFilesDirectly).mockResolvedValue(true);
+		relay.listener?.({ fromDeviceId: 'laptop', body: offer });
+		await vi.waitFor(() => expect(receiveFilesDirectly).toHaveBeenCalled());
+		expect(receiveFilesDirectly).toHaveBeenCalledWith(client, {
+			fromDeviceId: 'laptop',
+			toDeviceId: 'phone',
+			transfer,
+			endpoint: { deviceId: 'laptop', ...address },
+		});
+		expect(sendRelayMessage).not.toHaveBeenCalled();
+	});
+
+	it('tells the computer to use the server when it cannot', async () => {
+		vi.mocked(receiveFilesDirectly).mockResolvedValue(false);
+		relay.listener?.({ fromDeviceId: 'laptop', body: offer });
+		await vi.waitFor(() => expect(sendRelayMessage).toHaveBeenCalled());
+		expect(sendRelayMessage).toHaveBeenCalledWith(
+			{
+				kind: 'direct-files-decline',
+				fromDeviceId: 'phone',
+				toDeviceId: 'laptop',
+				transferId: 't-1',
+			},
+			['laptop'],
+		);
+	});
+
+	it.each([
+		['for another phone', { ...offer, toDeviceId: 'tablet' }, 'laptop'],
+		['the server gives another sender for', offer, 'desktop'],
+		['without a usable address', { ...offer, port: 'here' }, 'laptop'],
+		['without files', { ...offer, transfer: { id: 't-1' } }, 'laptop'],
+		['about something else', { kind: 'presentation-ended' }, 'laptop'],
+	])('ignores an offer %s', (_, body, fromDeviceId) => {
+		relay.listener?.({ fromDeviceId, body });
+		expect(receiveFilesDirectly).not.toHaveBeenCalled();
+	});
+});

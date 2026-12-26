@@ -33,6 +33,8 @@ export type IncomingTransfer = {
 	/** When the server deletes the files if they haven't been downloaded. */
 	expiresAt: number;
 	status: 'offered' | 'downloading' | 'received' | 'failed';
+	/** Left out for files that came through the server. */
+	isDirect?: boolean;
 	/** Where each file was saved on this phone, once received. */
 	savedUris: string[];
 	receivedAt: number | null;

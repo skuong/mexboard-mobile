@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UserDevice } from '@/features/devices/devices-query';
 import { findComputersToAsk } from '../lib/find-computers-to-ask';
 
-const settings = vi.hoisted(() => ({ sendFilesDirectly: true }));
+const settings = vi.hoisted(() => ({ shareFilesDirectly: true }));
 
 vi.mock('expo-network', () => ({
 	getNetworkStateAsync: vi.fn(),
@@ -30,7 +30,7 @@ function beOn(type: NetworkStateType) {
 
 describe('findComputersToAsk', () => {
 	beforeEach(() => {
-		settings.sendFilesDirectly = true;
+		settings.shareFilesDirectly = true;
 		beOn(NetworkStateType.WIFI);
 	});
 
@@ -44,7 +44,7 @@ describe('findComputersToAsk', () => {
 	});
 
 	it('asks nobody when the user turned it off', async () => {
-		settings.sendFilesDirectly = false;
+		settings.shareFilesDirectly = false;
 		expect(await findComputersToAsk(recipients)).toEqual([]);
 	});
 });

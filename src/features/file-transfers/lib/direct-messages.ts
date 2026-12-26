@@ -11,6 +11,21 @@ export type DirectAsk = {
 	transfer: SealedTransfer;
 };
 
+export type DirectOffer = {
+	fromDeviceId: string;
+	toDeviceId: string;
+	transfer: SealedTransfer;
+	endpoint: DirectEndpoint;
+};
+
+/** The computer then sends the files through the server. */
+export type DirectDecline = {
+	kind: 'direct-files-decline';
+	fromDeviceId: string;
+	toDeviceId: string;
+	transferId: string;
+};
+
 export type DirectEndpoint = {
 	deviceId: string;
 	addresses: string[];
@@ -35,6 +50,22 @@ function parseEndpoint(deviceId: string, body: Record<string, unknown>): DirectE
 	if (!Array.isArray(addresses) || !addresses.every(isText)) return null;
 	if (typeof port !== 'number' || !isText(certificateSha256) || !isText(token)) return null;
 	return { deviceId, addresses, port, certificateSha256, token };
+}
+
+function isSealedTransfer(value: unknown): value is SealedTransfer {
+	if (typeof value !== 'object' || value === null) return false;
+	const { id, sealedManifest, files } = value as Record<string, unknown>;
+	return isText(id) && isText(sealedManifest) && Array.isArray(files);
+}
+
+export function parseDirectOffer(body: unknown): DirectOffer | null {
+	if (typeof body !== 'object' || body === null) return null;
+	const message = body as Record<string, unknown>;
+	const { kind, fromDeviceId, toDeviceId, transfer } = message;
+	if (kind !== 'direct-files-offer' || !isText(fromDeviceId) || !isText(toDeviceId)) return null;
+	const endpoint = parseEndpoint(fromDeviceId, message);
+	if (!endpoint || !isSealedTransfer(transfer)) return null;
+	return { fromDeviceId, toDeviceId, transfer, endpoint };
 }
 
 export function parseDirectAnswer(body: unknown): DirectAnswer | null {

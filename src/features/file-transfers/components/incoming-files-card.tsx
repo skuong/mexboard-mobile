@@ -21,6 +21,9 @@ function IncomingFilesActions({ transfer }: { transfer: IncomingTransfer }) {
 		const fraction = transfer.totalBytes === 0 ? 1 : transfer.receivedBytes / transfer.totalBytes;
 		return (
 			<View className="mt-3 gap-2.5">
+				{transfer.isDirect && (
+					<Text className="text-[13px] text-muted">Receiving on your network</Text>
+				)}
 				<ProgressBar fraction={fraction} />
 				<Button
 					label="Stop"
