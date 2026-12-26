@@ -1,3 +1,11 @@
+# [1.4.0](https://github.com/skuong/mexboard-mobile/compare/v1.3.0...v1.4.0) (2026-12-26)
+
+
+### Features
+
+* **files:** receive files directly from a computer on the same network ([ee90c30](https://github.com/skuong/mexboard-mobile/commit/ee90c30728714d8c1a3d802a0b0a4552b6537f96))
+* **quick-send:** fetch files straight from a computer nearby ([32d4909](https://github.com/skuong/mexboard-mobile/commit/32d4909fc8955f79280000b602caefaad6b42942))
+
 # [1.3.0](https://github.com/skuong/mexboard-mobile/compare/v1.2.0...v1.3.0) (2026-12-26)
 
 
