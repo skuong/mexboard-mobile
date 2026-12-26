@@ -6,6 +6,7 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import type { DeviceList } from '../hooks/use-device-list';
 import { DeviceRow } from './device-row';
 import { DeviceTile } from './device-tile';
+import { RemoveDeviceButton } from './remove-device-button';
 
 type OtherDevicesSectionProps = Pick<DeviceList, 'otherDevices' | 'isLoading' | 'hasError'>;
 
@@ -21,7 +22,11 @@ export function OtherDevicesSection({
 		return (
 			<SettingsGroup title="Other devices">
 				{otherDevices.map((device) => (
-					<DeviceRow key={device.id} device={device} />
+					<DeviceRow
+						key={device.id}
+						device={device}
+						accessory={<RemoveDeviceButton device={device} />}
+					/>
 				))}
 			</SettingsGroup>
 		);
