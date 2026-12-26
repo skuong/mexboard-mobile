@@ -4,10 +4,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.InputStream
 
-/** Seals and uploads a transfer's files one chunk at a time, then offers them to the devices. */
 class FileUploader(
   private val api: UploadApi,
-  private val retry: UploadRetry,
+  private val retry: RetryPolicy,
   private val onChunkSent: (plaintextBytes: Int) -> Unit,
 ) {
   suspend fun upload(upload: FileUpload) {

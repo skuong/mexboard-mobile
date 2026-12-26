@@ -6,13 +6,21 @@ import java.io.File
 class UploadServer(val url: String, val sessionToken: String, val deviceId: String)
 
 /** One file to seal and upload. `isCompressed` is what its sealed manifest tells the devices. */
-class FileToUpload(val file: File, val size: Long, val key: ByteArray, val isCompressed: Boolean)
+class FileToUpload(
+  val file: File,
+  val size: Long,
+  val key: ByteArray,
+  val isCompressed: Boolean,
+  val largestSealedSize: Long,
+)
 
-/** A transfer the app has already created on the server, whose files still have to be uploaded. */
 class FileUpload(
   val transferId: String,
   val server: UploadServer,
   val files: List<FileToUpload>,
+  val sealedManifest: String,
+  val serverDeviceIds: List<String>,
+  val directEndpoints: List<DirectEndpoint>,
   /** Who gets the files, as in "all your devices". */
   val target: String,
 ) {

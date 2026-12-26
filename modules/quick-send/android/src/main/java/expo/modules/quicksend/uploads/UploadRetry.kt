@@ -7,6 +7,13 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
+fun interface RetryPolicy {
+  /** `mayBeDone` is true when an earlier try got no answer: the other side may have done it already. */
+  suspend fun untilDone(step: suspend (mayBeDone: Boolean) -> Unit)
+}
+
+val SingleTry = RetryPolicy { step -> step(false) }
+
 /**
  * Tries a step of an upload until it works. Without a connection it waits for
  * one, for as long as the server keeps an unfinished upload. A server problem
@@ -17,9 +24,8 @@ class UploadRetry(
   /** Waits this long, or less when the connection comes back sooner. */
   private val pause: suspend (Duration) -> Unit,
   private val onWaitingChange: (isWaiting: Boolean) -> Unit,
-) {
-  /** `step` is told whether an earlier try got no answer, so the server may have done it already. */
-  suspend fun untilDone(step: suspend (mayBeDone: Boolean) -> Unit) {
+) : RetryPolicy {
+  override suspend fun untilDone(step: suspend (mayBeDone: Boolean) -> Unit) {
     var delay = FIRST_DELAY
     var refusalCount = 0
     var gotNoAnswer = false

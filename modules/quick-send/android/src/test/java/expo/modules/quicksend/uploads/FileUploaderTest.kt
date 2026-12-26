@@ -20,9 +20,9 @@ class FileUploaderTest {
   )
 
   @Test
-  fun uploadsEveryChunkInOrderThenOffersTheFiles() = runBlocking {
-    val bigFile = fileOf(FileUploader.CHUNK_SIZE + 5)
-    uploader.upload(uploadOf(bigFile, fileOf(0)))
+  fun uploadsEveryChunkInOrderThenSaysTheyAreComplete() = runBlocking {
+    val bigFile = folder.fileOf(FileUploader.CHUNK_SIZE + 5)
+    uploader.upload(uploadOf(bigFile, folder.fileOf(0)))
 
     assertEquals(listOf("0/0 false", "0/1 true", "1/0 true", "complete"), api.calls)
     assertEquals(FileUploader.CHUNK_SIZE + 5, sentBytes)
@@ -32,7 +32,7 @@ class FileUploaderTest {
   @Test
   fun sendsTheSameChunkAgainAfterTheConnectionDrops() = runBlocking {
     api.failures += IOException("offline")
-    uploader.upload(uploadOf(fileOf(10)))
+    uploader.upload(uploadOf(folder.fileOf(10)))
     assertEquals(listOf("0/0 true", "0/0 true", "complete"), api.calls)
     assertEquals(10, sentBytes)
   }
@@ -40,7 +40,7 @@ class FileUploaderTest {
   @Test
   fun countsAsSentWhenOnlyTheLastAnswerGotLost() = runBlocking {
     api.completeFailures += listOf(IOException("offline"), UploadRefusedException("not-found", 404))
-    uploader.upload(uploadOf(fileOf(10)))
+    uploader.upload(uploadOf(folder.fileOf(10)))
     assertEquals(listOf("0/0 true", "complete", "complete"), api.calls)
   }
 
@@ -48,34 +48,7 @@ class FileUploaderTest {
   fun failsWhenTheServerNeverHadTheTransfer() {
     api.completeFailures += UploadRefusedException("not-found", 404)
     assertThrows(UploadRefusedException::class.java) {
-      runBlocking { uploader.upload(uploadOf(fileOf(10))) }
+      runBlocking { uploader.upload(uploadOf(folder.fileOf(10))) }
     }
   }
-
-  private fun fileOf(size: Int) =
-    FileToUpload(folder.newFile().apply { writeBytes(ByteArray(size)) }, size.toLong(), ByteArray(32), isCompressed = false)
-
-  private fun uploadOf(vararg files: FileToUpload) =
-    FileUpload("t-1", UploadServer("https://example.com", "token", "phone"), files.toList(), "all your devices")
-}
-
-/** Records what was uploaded, and fails the calls it is told to. */
-private class FakeUploadApi : UploadApi {
-  val calls = mutableListOf<String>()
-  val sealedSizes = mutableListOf<Int>()
-  val failures = ArrayDeque<Exception>()
-  val completeFailures = ArrayDeque<Exception>()
-
-  override suspend fun putChunk(position: ChunkPosition, sealedChunk: ByteArray) {
-    calls += "${position.fileIndex}/${position.chunkIndex} ${position.isLastChunk}"
-    failures.removeFirstOrNull()?.let { throw it }
-    sealedSizes += sealedChunk.size
-  }
-
-  override suspend fun complete(transferId: String) {
-    calls += "complete"
-    completeFailures.removeFirstOrNull()?.let { throw it }
-  }
-
-  override suspend fun cancel(transferId: String) = Unit
 }
