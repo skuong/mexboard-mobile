@@ -1,3 +1,12 @@
+# [1.3.0](https://github.com/skuong/mexboard-mobile/compare/v1.2.0...v1.3.0) (2026-12-26)
+
+
+### Features
+
+* **quick-send:** send files straight to a computer nearby ([eee3a8b](https://github.com/skuong/mexboard-mobile/commit/eee3a8b62bfe0f21b4b518692d95e8856d520c10))
+* **send:** ask computers on the same network to take files directly ([675c896](https://github.com/skuong/mexboard-mobile/commit/675c89657354fdd2abbaabfef6a48dffda4e4466))
+* **send:** show direct sending and let the user turn it off ([5a21089](https://github.com/skuong/mexboard-mobile/commit/5a210893e7356fa766a3b541ed9ac790b73c5a67))
+
 # [1.2.0](https://github.com/skuong/mexboard-mobile/compare/v1.1.0...v1.2.0) (2026-12-26)
 
 
