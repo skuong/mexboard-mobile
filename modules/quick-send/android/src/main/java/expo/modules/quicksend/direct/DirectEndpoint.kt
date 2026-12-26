@@ -1,4 +1,4 @@
-package expo.modules.quicksend.uploads
+package expo.modules.quicksend.direct
 
 class DirectEndpoint(
   val deviceId: String,

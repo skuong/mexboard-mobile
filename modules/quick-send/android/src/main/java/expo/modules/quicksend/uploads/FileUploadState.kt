@@ -1,5 +1,6 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.http.RequestRefusedException
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -21,16 +22,13 @@ data class UploadFailure(val reason: String, val httpStatus: Int) {
   companion object {
     const val UNREACHABLE = "unreachable"
 
-    /** The server answered with an error but named no reason. */
-    const val UNNAMED = "unknown"
-
     /** Android stopped the upload, or didn't let it start because the app had left the screen. */
     const val STOPPED_BY_ANDROID = "stopped-by-android"
     const val FILE_MISSING = "file-missing"
     const val PHONE_PROBLEM = "phone-problem"
 
     fun of(error: Exception): UploadFailure = when (error) {
-      is UploadRefusedException -> UploadFailure(error.reason, error.httpStatus)
+      is RequestRefusedException -> UploadFailure(error.reason, error.httpStatus)
       is FileNotFoundException -> UploadFailure(FILE_MISSING, 0)
       is IOException -> UploadFailure(UNREACHABLE, 0)
       else -> UploadFailure(PHONE_PROBLEM, 0)

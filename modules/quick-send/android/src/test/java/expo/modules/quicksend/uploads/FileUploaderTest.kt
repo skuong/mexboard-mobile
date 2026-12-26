@@ -1,5 +1,7 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.chunks.CHUNK_SIZE
+import expo.modules.quicksend.http.RequestRefusedException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -21,12 +23,12 @@ class FileUploaderTest {
 
   @Test
   fun uploadsEveryChunkInOrderThenSaysTheyAreComplete() = runBlocking {
-    val bigFile = folder.fileOf(FileUploader.CHUNK_SIZE + 5)
+    val bigFile = folder.fileOf(CHUNK_SIZE + 5)
     uploader.upload(uploadOf(bigFile, folder.fileOf(0)))
 
     assertEquals(listOf("0/0 false", "0/1 true", "1/0 true", "complete"), api.calls)
-    assertEquals(FileUploader.CHUNK_SIZE + 5, sentBytes)
-    assertEquals(listOf(FileUploader.CHUNK_SIZE + 40, 45, 40), api.sealedSizes)
+    assertEquals(CHUNK_SIZE + 5, sentBytes)
+    assertEquals(listOf(CHUNK_SIZE + 40, 45, 40), api.sealedSizes)
   }
 
   @Test
@@ -39,15 +41,15 @@ class FileUploaderTest {
 
   @Test
   fun countsAsSentWhenOnlyTheLastAnswerGotLost() = runBlocking {
-    api.completeFailures += listOf(IOException("offline"), UploadRefusedException("not-found", 404))
+    api.completeFailures += listOf(IOException("offline"), RequestRefusedException("not-found", 404))
     uploader.upload(uploadOf(folder.fileOf(10)))
     assertEquals(listOf("0/0 true", "complete", "complete"), api.calls)
   }
 
   @Test
   fun failsWhenTheServerNeverHadTheTransfer() {
-    api.completeFailures += UploadRefusedException("not-found", 404)
-    assertThrows(UploadRefusedException::class.java) {
+    api.completeFailures += RequestRefusedException("not-found", 404)
+    assertThrows(RequestRefusedException::class.java) {
       runBlocking { uploader.upload(uploadOf(folder.fileOf(10))) }
     }
   }

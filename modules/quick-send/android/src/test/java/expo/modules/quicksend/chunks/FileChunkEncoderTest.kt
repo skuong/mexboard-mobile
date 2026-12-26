@@ -1,4 +1,4 @@
-package expo.modules.quicksend.uploads
+package expo.modules.quicksend.chunks
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

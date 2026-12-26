@@ -1,11 +1,12 @@
 package expo.modules.quicksend.uploads
 
-import java.io.IOException
+import expo.modules.quicksend.http.RequestRefusedException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+import java.io.IOException
 
 fun interface RetryPolicy {
   /** `mayBeDone` is true when an earlier try got no answer: the other side may have done it already. */
@@ -38,7 +39,7 @@ class UploadRetry(
         if (startedAt.elapsedNow() >= UPLOAD_WINDOW) throw error
         gotNoAnswer = true
         onWaitingChange(true)
-      } catch (error: UploadRefusedException) {
+      } catch (error: RequestRefusedException) {
         refusalCount++
         if (!error.mayPass || refusalCount > MAX_REFUSAL_RETRIES) throw error
       }

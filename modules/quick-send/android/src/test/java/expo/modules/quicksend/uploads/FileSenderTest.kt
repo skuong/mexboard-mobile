@@ -1,5 +1,7 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.direct.DirectEndpoint
+import expo.modules.quicksend.http.RequestRefusedException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -58,14 +60,14 @@ class FileSenderTest {
 
   @Test
   fun usesTheServerWhenTheComputerCannotSaveTheFile() {
-    laptop.failures += UploadRefusedException("not-saved", 507)
+    laptop.failures += RequestRefusedException("not-saved", 507)
     send(endpoints = listOf("laptop"))
     assertEquals(listOf("create for laptop", "0/0 true", "complete"), server.calls)
   }
 
   @Test
   fun leavesAComputerAloneWhoseUserDeclined() {
-    laptop.failures += UploadRefusedException("declined", 410)
+    laptop.failures += RequestRefusedException("declined", 410)
     send(endpoints = listOf("laptop"))
     assertEquals(emptyList<String>(), server.calls)
     assertEquals(listOf("direct", "laptop DECLINED"), progress.events)

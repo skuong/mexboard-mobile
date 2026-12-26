@@ -1,4 +1,4 @@
-package expo.modules.quicksend.uploads
+package expo.modules.quicksend.direct
 
 import android.annotation.SuppressLint
 import okhttp3.OkHttpClient

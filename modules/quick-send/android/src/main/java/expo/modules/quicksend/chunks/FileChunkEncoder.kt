@@ -1,4 +1,4 @@
-package expo.modules.quicksend.uploads
+package expo.modules.quicksend.chunks
 
 import com.github.luben.zstd.Zstd
 
@@ -29,11 +29,12 @@ class FileChunkEncoder(private val compress: (ByteArray) -> ByteArray = ::compre
   }
 
   private companion object {
-    const val UNCOMPRESSED_CHUNK: Byte = 0
-    const val ZSTD_CHUNK: Byte = 1
     const val MIN_FIRST_CHUNK_SAVING = 0.05
   }
 }
+
+internal const val UNCOMPRESSED_CHUNK: Byte = 0
+internal const val ZSTD_CHUNK: Byte = 1
 
 private const val ZSTD_LEVEL = 3
 
