@@ -1,5 +1,6 @@
 import { useSyncEncryptionStore } from '../sync-encryption-store';
 import { recordAccountKeyId } from './record-account-key-id';
+import { resealSharingKey } from './reseal-sharing-key';
 import { fail, request } from './sync-encryption-request';
 import { generateSyncKey, getKeyId } from './sync-key';
 import { saveSyncKey, saveTurnedOffHere } from './sync-key-storage';
@@ -17,8 +18,13 @@ export async function resetSyncKey(sessionToken: string): Promise<void> {
 	if (status !== 200) fail('reset the key', status);
 	await recordAccountKeyId(getKeyId(key));
 	const store = useSyncEncryptionStore.getState();
+	const oldKey = store.localKey;
 	store.setUnconfirmedKey(null);
 	store.setLocalKey(key);
+	if (!oldKey) return;
+	await resealSharingKey(sessionToken, { oldKey, newKey: key }).catch((error) =>
+		console.warn('Could not keep the sharing key after a key reset', error),
+	);
 }
 
 /**
