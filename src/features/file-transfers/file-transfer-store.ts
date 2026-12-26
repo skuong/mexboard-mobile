@@ -11,6 +11,7 @@ export type OutgoingTransfer = {
 	files: FileToSend[];
 	totalBytes: number;
 	sentBytes: number;
+	isDirect: boolean;
 	toDeviceIds: string[];
 	/** Who gets the files, as in "all your devices". */
 	target: string;

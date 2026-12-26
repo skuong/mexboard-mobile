@@ -44,12 +44,13 @@ function chunkPath(transferId: string, fileIndex: number, chunkIndex: number): s
 	return `/${encodeURIComponent(transferId)}/files/${fileIndex}/chunks/${chunkIndex}`;
 }
 
-export type NewFileTransfer = {
+export type SealedTransfer = {
 	id: string;
 	sealedManifest: string;
 	files: SealedFileSize[];
-	toDeviceIds: string[];
 };
+
+export type NewFileTransfer = SealedTransfer & { toDeviceIds: string[] };
 
 export async function createTransfer(client: FileTransferClient, transfer: NewFileTransfer) {
 	await sendJson(client, '', 'POST', transfer);

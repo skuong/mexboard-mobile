@@ -1,8 +1,9 @@
 import { type NativeModule, requireOptionalNativeModule } from 'expo';
 import type { OutgoingStatus } from '../file-transfer-store';
+import type { DirectEndpoint } from './direct-messages';
+import type { FileOfferOutcome } from './file-transfer-protocol';
 import { isUnderWay } from './outgoing-transfers';
 
-/** A transfer the server knows about, with what the phone needs to seal and upload its files. */
 export type BackgroundUpload = {
 	transferId: string;
 	serverUrl: string;
@@ -10,12 +11,16 @@ export type BackgroundUpload = {
 	deviceId: string;
 	/** Who gets the files, for the notification, as in "all your devices". */
 	target: string;
+	sealedManifest: string;
+	serverDeviceIds: string[];
+	directEndpoints: DirectEndpoint[];
 	files: {
 		uri: string;
 		size: number;
 		/** In unpadded base64url. */
 		key: string;
 		isCompressed: boolean;
+		largestSealedSize: number;
 	}[];
 };
 
@@ -23,6 +28,8 @@ export type BackgroundUploadState = {
 	transferId: string;
 	status: OutgoingStatus;
 	sentBytes: number;
+	isDirect: boolean;
+	directOutcomes: Record<string, FileOfferOutcome>;
 	/** The server's reason, or one of the phone's own with an HTTP status of 0. */
 	failure: { reason: string; httpStatus: number } | null;
 };

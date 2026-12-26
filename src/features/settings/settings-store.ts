@@ -14,12 +14,14 @@ type SettingsState = {
 	themePreference: ThemePreference;
 	/** Download files of AUTO_DOWNLOAD_MAX_SIZE or less as soon as they arrive. */
 	autoDownloadSmallFiles: boolean;
+	sendFilesDirectly: boolean;
 	setAutoCopyIncomingClips: (enabled: boolean) => void;
 	setHapticsEnabled: (enabled: boolean) => void;
 	setNotificationsEnabled: (enabled: boolean) => void;
 	setShowClipInNotifications: (enabled: boolean) => void;
 	setThemePreference: (preference: ThemePreference) => void;
 	setAutoDownloadSmallFiles: (enabled: boolean) => void;
+	setSendFilesDirectly: (enabled: boolean) => void;
 };
 
 export const useSettingsStore = create<SettingsState>()(
@@ -31,12 +33,14 @@ export const useSettingsStore = create<SettingsState>()(
 			showClipInNotifications: false,
 			themePreference: 'system',
 			autoDownloadSmallFiles: true,
+			sendFilesDirectly: true,
 			setAutoCopyIncomingClips: (enabled) => set({ autoCopyIncomingClips: enabled }),
 			setHapticsEnabled: (enabled) => set({ hapticsEnabled: enabled }),
 			setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
 			setShowClipInNotifications: (enabled) => set({ showClipInNotifications: enabled }),
 			setThemePreference: (preference) => set({ themePreference: preference }),
 			setAutoDownloadSmallFiles: (enabled) => set({ autoDownloadSmallFiles: enabled }),
+			setSendFilesDirectly: (enabled) => set({ sendFilesDirectly: enabled }),
 		}),
 		{
 			name: 'mexboard-settings',
