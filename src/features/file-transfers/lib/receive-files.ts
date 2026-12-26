@@ -1,10 +1,10 @@
-import { File } from 'expo-file-system';
 import { useFileTransferStore } from '../file-transfer-store';
+import { chooseDestinations } from './choose-destinations';
 import { downloadAndOpenFile } from './download-and-open-file';
 import { type FileTransferClient, finishOffer } from './file-transfer-api';
-import { deleteTransferFolder, saveTransferDetails, transferFolder } from './received-files-folder';
+import { keepReceivedTransfer } from './keep-received-transfer';
+import { deleteTransferFolder } from './received-files-folder';
 import { endRunningTransfer, startRunningTransfer } from './running-transfers';
-import { safeFileName, uniqueFileName } from './safe-file-name';
 
 /** Downloads and opens every file of an offer, then tells the server it was received. */
 export async function receiveFiles(client: FileTransferClient, transferId: string) {
@@ -14,40 +14,24 @@ export async function receiveFiles(client: FileTransferClient, transferId: strin
 
 	const signal = startRunningTransfer(transferId);
 	store.updateIncoming(transferId, { status: 'downloading', receivedBytes: 0 });
-	const folder = transferFolder(transferId);
-	const takenNames = new Set<string>();
-	const savedUris: string[] = [];
 	let receivedBytes = 0;
 	try {
+		const destinations = chooseDestinations(transfer);
 		for (const [fileIndex, file] of transfer.files.entries()) {
-			const name = uniqueFileName(safeFileName(file.name), (candidate) =>
-				takenNames.has(candidate),
-			);
-			takenNames.add(name);
-			const destination = new File(folder, name);
 			await downloadAndOpenFile({
 				client,
 				transferId,
 				fileIndex,
 				file,
-				destination,
+				destination: destinations[fileIndex],
 				signal,
 				onChunkReceived: (bytes) => {
 					receivedBytes += bytes;
 					store.updateIncoming(transferId, { receivedBytes });
 				},
 			});
-			savedUris.push(destination.uri);
 		}
-		const received = {
-			...transfer,
-			status: 'received' as const,
-			savedUris,
-			receivedBytes,
-			receivedAt: Date.now(),
-		};
-		saveTransferDetails(received);
-		store.putIncoming(received);
+		keepReceivedTransfer(transfer, destinations);
 		await finishOffer(client, transferId, 'received').catch((error) =>
 			console.warn('Telling the server the files arrived failed', error),
 		);

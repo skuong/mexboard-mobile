@@ -4,18 +4,18 @@ import { SettingsSwitchRow } from '@/features/settings/components/settings-switc
 import { useSettingsStore } from '@/features/settings/settings-store';
 import { fileUploadModule } from '../lib/file-upload-module';
 
-export function SendDirectlyRow() {
+export function ShareDirectlyRow() {
 	const isSignedIn = useIsSignedIn();
-	const sendFilesDirectly = useSettingsStore((state) => state.sendFilesDirectly);
-	const setSendFilesDirectly = useSettingsStore((state) => state.setSendFilesDirectly);
+	const shareFilesDirectly = useSettingsStore((state) => state.shareFilesDirectly);
+	const setShareFilesDirectly = useSettingsStore((state) => state.setShareFilesDirectly);
 	if (!isSignedIn || !fileUploadModule) return null;
 
 	return (
 		<SettingsSwitchRow
 			icon={Wifi}
-			label="Send directly on same network"
-			value={sendFilesDirectly}
-			onValueChange={setSendFilesDirectly}
+			label="Share directly on same network"
+			value={shareFilesDirectly}
+			onValueChange={setShareFilesDirectly}
 		/>
 	);
 }

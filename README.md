@@ -55,8 +55,9 @@ its README documents the API.
 4. **Send** passes a clip to your other devices over the same socket.
 5. **Send files** encrypts photos and files on the phone and uploads them for your other devices.
    On Android 9 and later the upload carries on after you leave the app, with a notification.
-   A computer on the same network gets files straight from the phone: the two agree on
-   it in sealed relay messages, and the server takes over when the direct connection fails.
+   Files go straight between the phone and a computer on the same network, in both
+   directions: the two agree on it in sealed relay messages, the phone connects to the
+   computer, and the server takes over when that fails. Receiving this way needs the app open.
    Android's Quick Settings can have a tile each for sending the clipboard and sending files.
 6. While the app is closed, the server sends a push notification instead
    (turn on **Notify when the app is closed** in Settings). Tapping it, or its **Copy** button,

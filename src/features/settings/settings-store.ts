@@ -14,15 +14,18 @@ type SettingsState = {
 	themePreference: ThemePreference;
 	/** Download files of AUTO_DOWNLOAD_MAX_SIZE or less as soon as they arrive. */
 	autoDownloadSmallFiles: boolean;
-	sendFilesDirectly: boolean;
+	shareFilesDirectly: boolean;
 	setAutoCopyIncomingClips: (enabled: boolean) => void;
 	setHapticsEnabled: (enabled: boolean) => void;
 	setNotificationsEnabled: (enabled: boolean) => void;
 	setShowClipInNotifications: (enabled: boolean) => void;
 	setThemePreference: (preference: ThemePreference) => void;
 	setAutoDownloadSmallFiles: (enabled: boolean) => void;
-	setSendFilesDirectly: (enabled: boolean) => void;
+	setShareFilesDirectly: (enabled: boolean) => void;
 };
+
+/** From app versions up to 1.3.0, where the setting only covered sending. */
+type Version0Settings = { sendFilesDirectly?: boolean };
 
 export const useSettingsStore = create<SettingsState>()(
 	persist(
@@ -33,18 +36,23 @@ export const useSettingsStore = create<SettingsState>()(
 			showClipInNotifications: false,
 			themePreference: 'system',
 			autoDownloadSmallFiles: true,
-			sendFilesDirectly: true,
+			shareFilesDirectly: true,
 			setAutoCopyIncomingClips: (enabled) => set({ autoCopyIncomingClips: enabled }),
 			setHapticsEnabled: (enabled) => set({ hapticsEnabled: enabled }),
 			setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
 			setShowClipInNotifications: (enabled) => set({ showClipInNotifications: enabled }),
 			setThemePreference: (preference) => set({ themePreference: preference }),
 			setAutoDownloadSmallFiles: (enabled) => set({ autoDownloadSmallFiles: enabled }),
-			setSendFilesDirectly: (enabled) => set({ sendFilesDirectly: enabled }),
+			setShareFilesDirectly: (enabled) => set({ shareFilesDirectly: enabled }),
 		}),
 		{
 			name: 'mexboard-settings',
 			storage: createJSONStorage(() => Storage),
+			version: 1,
+			migrate: (saved) => {
+				const { sendFilesDirectly = true, ...settings } = saved as Version0Settings;
+				return { ...settings, shareFilesDirectly: sendFilesDirectly } as SettingsState;
+			},
 		},
 	),
 );
