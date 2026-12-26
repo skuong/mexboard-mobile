@@ -45,8 +45,8 @@ class FileUploadRunner(context: Context) {
     return FileUploads.stateOf(transferId)
   }
 
-  private suspend fun uploadUnlessCancelled(upload: FileUpload, api: UploadApi) = coroutineScope {
-    val uploading = async(Dispatchers.IO) { uploaderFor(upload.transferId, api).upload(upload) }
+  private suspend fun uploadUnlessCancelled(upload: FileUpload, api: ServerUploadApi) = coroutineScope {
+    val uploading = async(Dispatchers.IO) { senderFor(upload.transferId, api).send(upload) }
     val watching = launch {
       FileUploads.states.first { !FileUploads.isUnderWay(upload.transferId) }
       throw UploadCancelledException()
@@ -55,16 +55,26 @@ class FileUploadRunner(context: Context) {
     watching.cancel()
   }
 
-  private fun uploaderFor(transferId: String, api: UploadApi): FileUploader {
+  private fun senderFor(transferId: String, api: ServerUploadApi): FileSender {
     val retry = UploadRetry(pause = connection::pause) { isWaiting ->
       if (isWaiting) wakefulness.letSleep() else wakefulness.keepAwake()
       val status = if (isWaiting) FileUploadStatus.WAITING else FileUploadStatus.UPLOADING
       FileUploads.change(transferId) { it.copy(status = status) }
     }
-    return FileUploader(api, retry) { plaintextBytes ->
+    return FileSender(api, retry, ShownProgress(transferId))
+  }
+
+  private inner class ShownProgress(private val transferId: String) : SendProgress {
+    override fun onStart(isDirect: Boolean) =
+      FileUploads.change(transferId) { it.copy(isDirect = isDirect, sentBytes = 0) }
+
+    override fun onChunkSent(plaintextBytes: Int) {
       wakefulness.keepAwake()
       FileUploads.change(transferId) { it.copy(sentBytes = it.sentBytes + plaintextBytes) }
     }
+
+    override fun onDirectOutcome(deviceId: String, outcome: DirectOutcome) =
+      FileUploads.change(transferId) { it.copy(directOutcomes = it.directOutcomes + (deviceId to outcome)) }
   }
 
   /** Frees the account's space at once. The server does it by itself later when this fails. */

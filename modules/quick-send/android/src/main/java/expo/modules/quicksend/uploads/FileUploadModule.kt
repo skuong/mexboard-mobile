@@ -56,6 +56,8 @@ class FileUploadModule : Module() {
     "transferId" to upload.transferId,
     "status" to upload.status.id,
     "sentBytes" to upload.sentBytes,
+    "isDirect" to upload.isDirect,
+    "directOutcomes" to upload.directOutcomes.mapValues { it.value.nameInApp },
     "failure" to upload.failure?.let { mapOf("reason" to it.reason, "httpStatus" to it.httpStatus) },
   )
 

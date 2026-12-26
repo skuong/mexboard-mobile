@@ -6,10 +6,10 @@ import org.junit.Test
 import java.io.File
 
 class FileUploadsTest {
-  private val file = FileToUpload(File("photo.jpg"), 200, ByteArray(32), isCompressed = false)
+  private val file = fileToUpload(File("photo.jpg"), 200)
 
   private fun add(transferId: String) = FileUploads.add(
-    FileUpload(transferId, UploadServer("https://example.com", "token", "phone"), listOf(file), "all your devices")
+    uploadOf(file, transferId = transferId)
   )
 
   @Test

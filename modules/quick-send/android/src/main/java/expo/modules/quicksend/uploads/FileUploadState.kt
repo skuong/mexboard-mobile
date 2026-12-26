@@ -44,6 +44,8 @@ data class FileUploadState(
   val totalBytes: Long,
   val target: String,
   val sentBytes: Long = 0,
+  val isDirect: Boolean = false,
+  val directOutcomes: Map<String, DirectOutcome> = emptyMap(),
   val status: FileUploadStatus = FileUploadStatus.UPLOADING,
   val failure: UploadFailure? = null,
 ) {
