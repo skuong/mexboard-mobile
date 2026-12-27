@@ -12,7 +12,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.selects.select
 import java.util.concurrent.ConcurrentHashMap
 
-/** Receives files straight from a computer on the same network. */
 class DirectDownloadModule : Module() {
   private val stops = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
 

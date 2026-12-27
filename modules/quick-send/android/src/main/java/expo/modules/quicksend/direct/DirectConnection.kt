@@ -14,13 +14,11 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.milliseconds
 
-/** A computer on the same network that listens for one transfer. */
 class DirectConnection private constructor(
   private val client: OkHttpClient,
   private val url: String,
   private val token: String,
 ) {
-  /** Returns the answer's body. */
   suspend fun send(path: String, setMethod: Request.Builder.() -> Unit = {}): ByteArray {
     val request = Request.Builder().url("$url$path").header("Authorization", "Bearer $token")
     return client.send(request.apply(setMethod).build())

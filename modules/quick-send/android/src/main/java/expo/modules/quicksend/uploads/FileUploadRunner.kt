@@ -20,7 +20,6 @@ class FileUploadRunner(context: Context) {
   private val connection = ConnectionWatcher(context)
   private val wakefulness = UploadWakeLock(context)
 
-  /** Returns how the upload ended. */
   suspend fun run(upload: FileUpload): FileUploadState {
     val transferId = upload.transferId
     val api = HttpUploadApi(upload.server)

@@ -43,5 +43,4 @@ object FileUploads {
   }
 }
 
-/** The upload to show where there is room for one. */
 fun List<FileUploadState>.firstUnderWay(): FileUploadState? = find { it.status.isUnderWay }

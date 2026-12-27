@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 
-/** Opens the app's Send sheet, the same way a mexboard:// link does. */
 object SendSheetLink {
   enum class Tab(val kind: String) { TEXT("text"), FILES("files") }
 
