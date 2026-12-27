@@ -16,7 +16,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 
-/** Fetches, opens and saves the files a computer offers. */
 class DirectReceiver(
   private val computer: DownloadApi,
   private val onReceived: (plaintextBytes: Int) -> Unit,

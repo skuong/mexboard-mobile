@@ -3,7 +3,6 @@ package expo.modules.quicksend.uploads
 import expo.modules.quicksend.direct.DirectEndpoint
 import java.io.File
 
-/** Where files are uploaded, and as whom. */
 class UploadServer(val url: String, val sessionToken: String, val deviceId: String)
 
 /** One file to seal and upload. `isCompressed` is what its sealed manifest tells the devices. */

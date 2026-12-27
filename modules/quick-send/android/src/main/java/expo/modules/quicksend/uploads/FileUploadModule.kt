@@ -8,7 +8,6 @@ import expo.modules.quicksend.XChaCha20Poly1305
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** Hands the app's uploads to [FileUploadService] and tells the app how they go. */
 class FileUploadModule : Module() {
   private var observing: Job? = null
 

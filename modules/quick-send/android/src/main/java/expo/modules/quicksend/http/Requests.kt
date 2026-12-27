@@ -26,10 +26,8 @@ class RequestRefusedException(val reason: String, val httpStatus: Int) :
   val mayPass get() = httpStatus == 429 || httpStatus >= 500
 }
 
-/** The answer named no reason. */
 private const val UNNAMED_REASON = "unknown"
 
-/** Returns the answer's body. */
 suspend fun OkHttpClient.send(request: Request): ByteArray = suspendCancellableCoroutine { continuation ->
   val call = newCall(request)
   continuation.invokeOnCancellation { call.cancel() }
