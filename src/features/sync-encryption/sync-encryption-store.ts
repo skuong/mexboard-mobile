@@ -7,7 +7,6 @@ export type AccountEncryption =
 	/** Not heard from the server yet: nothing is sent until it is known. */
 	{ state: 'unknown' } | { state: 'off' } | { state: 'on'; keyId: string };
 
-/** A key request this phone made and is waiting on. */
 export type PendingKeyRequest = {
 	id: string;
 	secret: KeyRequestSecret;

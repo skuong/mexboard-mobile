@@ -6,7 +6,6 @@ import { describeSendProblem } from '../lib/describe-send-problem';
 import { sendAndSaveClip } from '../send-and-save-clip';
 import { useSendSheetStore } from '../send-sheet-store';
 
-/** Sends the Text tab's text to the chosen devices, then closes the sheet. */
 export function useSendText() {
 	const sessionToken = useSessionToken();
 	const [isSending, setIsSending] = useState(false);

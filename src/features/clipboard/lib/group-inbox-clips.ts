@@ -10,7 +10,6 @@ export type InboxSection = {
 export type InboxClips = {
 	/** Shown as the large card. Null while searching or when there are no clips. */
 	latestClip: Clip | null;
-	/** Only sections that have clips. */
 	sections: InboxSection[];
 };
 

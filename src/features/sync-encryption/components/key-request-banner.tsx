@@ -5,7 +5,6 @@ import { Button } from '@/components/button';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { useKeyRequestPromptStore } from '../key-request-prompt-store';
 
-/** Shown at the top of Settings while a new device waits for this phone's approval. */
 export function KeyRequestBanner() {
 	const router = useRouter();
 	const colors = useThemeColors();

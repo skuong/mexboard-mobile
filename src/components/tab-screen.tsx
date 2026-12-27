@@ -8,7 +8,6 @@ type TabScreenProps = {
 	refreshControl?: ReactElement<RefreshControlProps>;
 };
 
-/** A scrolling tab with its large title at the top. */
 export function TabScreen({ title, children, refreshControl }: TabScreenProps) {
 	const insets = useSafeAreaInsets();
 

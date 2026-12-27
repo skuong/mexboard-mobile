@@ -7,7 +7,6 @@ import { ClipRow } from '@/features/clipboard/components/clip-row';
 import { ClipSwipeActions } from '@/features/clipboard/components/clip-swipe-actions';
 import { forgetClosedRow, rememberOpenedRow } from '@/features/clipboard/lib/keep-one-row-open';
 
-/** A clip row that slides left to show Pin and Delete. */
 export function SwipeableClipRow({ clip }: { clip: Clip }) {
 	const swipeableRef = useRef<SwipeableMethods>(null);
 

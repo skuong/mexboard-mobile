@@ -11,7 +11,6 @@ const KIND_OPTIONS: { value: SendKind; label: string }[] = [
 	{ value: 'files', label: 'Files' },
 ];
 
-/** "Send", the close button, and the Text and Files tabs, which make way for a transfer's progress. */
 export function SendSheetHeader() {
 	const kind = useSendSheetStore((state) => state.kind);
 	const isShowingTransfer = !!useSheetTransfer().activeTransferId && kind === 'files';

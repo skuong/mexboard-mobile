@@ -40,7 +40,6 @@ type ClipSwipeActionsProps = {
 	closeRow: () => void;
 };
 
-/** The Pin and Delete buttons a clip row uncovers when swiped to the left. */
 export function ClipSwipeActions({ clip, openProgress, closeRow }: ClipSwipeActionsProps) {
 	const { togglePin, deleteWithUndo } = useClipRowActions(clip);
 	// Hidden while closed, or the red shows through the row's rounded corners.

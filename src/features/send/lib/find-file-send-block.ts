@@ -1,6 +1,5 @@
 import type { SyncEncryptionStatus } from '@/features/sync-encryption/hooks/use-sync-encryption-status';
 
-/** What has to be fixed before any file can be sent. */
 export type FileSendBlock = 'offline' | 'encryption-off' | 'needs-approval' | 'no-other-device';
 
 type PhoneState = {

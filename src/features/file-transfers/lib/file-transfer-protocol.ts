@@ -26,7 +26,6 @@ export type FileOffer = {
 	files: SealedFileSize[];
 	/** Milliseconds since the epoch. */
 	createdAt: number;
-	/** When the server deletes the files. */
 	expiresAt: number;
 };
 

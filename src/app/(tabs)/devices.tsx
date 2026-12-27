@@ -4,7 +4,6 @@ import { SignInCard } from '@/features/auth/components/sign-in-card';
 import { useIsSignedIn } from '@/features/auth/hooks/use-is-signed-in';
 import { AccountDevices } from '@/features/devices/components/account-devices';
 
-/** The account's phones and computers, or what an account is for while signed out. */
 export default function DevicesScreen() {
 	const isSignedIn = useIsSignedIn();
 	if (isSignedIn) return <AccountDevices />;

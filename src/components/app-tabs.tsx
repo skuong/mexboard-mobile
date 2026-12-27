@@ -1,7 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-/** The system tab bar on iOS and Android. See app-tabs.web.tsx for web. */
 export function AppTabs() {
 	const colors = useThemeColors();
 

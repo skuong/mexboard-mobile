@@ -6,7 +6,6 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 type SettingsRowProps = {
 	icon: LucideIcon;
 	label: string;
-	/** Shown on the right: a switch, a value, a chevron. */
 	accessory?: ReactNode;
 	onPress?: () => void;
 };

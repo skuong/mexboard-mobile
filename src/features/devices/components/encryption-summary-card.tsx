@@ -12,7 +12,6 @@ function describeKeyHolders(devices: Pick<UserDevice, 'syncKeyState'>[]): string
 	return `${holderCount} of ${devices.length} devices ${verb} the key`;
 }
 
-/** Whether encryption is on and how many devices can read clips. Opens the encryption screen. */
 export function EncryptionSummaryCard({
 	devices,
 }: {

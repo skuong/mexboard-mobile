@@ -13,7 +13,6 @@ const MAX_SAVED_UNPINNED_CLIPS = 500;
  */
 const IS_VISIBLE_TO_ACCOUNT = '(account_id IS NULL OR account_id IS ?)';
 
-/** A row of the `clips` table, with its snake_case column names. */
 type ClipDatabaseRow = {
 	id: string;
 	content: string;

@@ -41,7 +41,6 @@ export function sealKeyFor(
 	return `v1.${encodeBase64Url(new Uint8Array([...cipherText, ...nonce, ...sealed]))}`;
 }
 
-/** Opens the sealed key an approving device sent. */
 export function openSealedKey(secret: KeyRequestSecret, sealedKey: string): SyncKey {
 	const body = sealedKey.startsWith('v1.') ? decodeBase64Url(sealedKey.slice(3)) : null;
 	if (!body || body.length <= CIPHERTEXT_LENGTH + NONCE_LENGTH) {

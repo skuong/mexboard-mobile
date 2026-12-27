@@ -1,6 +1,5 @@
 import { ScrollView, Text } from 'react-native';
 
-/** The speaker notes for the slide on screen; only the presenter sees them. */
 export function RemoteNotes({ notes }: { notes: string }) {
 	const hasNotes = notes.trim() !== '';
 	return (

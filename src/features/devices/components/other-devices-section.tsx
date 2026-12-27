@@ -10,7 +10,6 @@ import { RemoveDeviceButton } from './remove-device-button';
 
 type OtherDevicesSectionProps = Pick<DeviceList, 'otherDevices' | 'isLoading' | 'hasError'>;
 
-/** The user's other phones and computers, or why there are none to show. */
 export function OtherDevicesSection({
 	otherDevices,
 	isLoading,

@@ -4,7 +4,6 @@ import { FileSendBlockNotice } from './file-send-block-notice';
 import { FileTransferView } from './file-transfer-view';
 import { PickAndSendFiles } from './pick-and-send-files';
 
-/** The Send sheet's Files tab: picking files and who gets them, then the upload's progress. */
 export function SendFilesTab() {
 	const { activeTransferId } = useSheetTransfer();
 	const block = useFileSendBlock();

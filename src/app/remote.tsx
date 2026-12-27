@@ -15,7 +15,6 @@ import {
 import { useRemoteLayoutStore } from '@/features/presentation-remote/remote-layout-store';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-/** The phone as a remote for a presentation on one of the user's desktops. */
 export default function RemoteScreen() {
 	const colors = useThemeColors();
 	const { presentation, now } = useRunningPresentation();

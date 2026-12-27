@@ -4,7 +4,6 @@ import { formatFileSize } from '../lib/format-file-size';
 import { FileToSendRow } from './file-to-send-row';
 import { PickFilesButtons } from './pick-files-buttons';
 
-/** The files about to be sent, with their total size; files can be added or removed until sending. */
 export function FilesToSendList({ isLocked }: { isLocked: boolean }) {
 	const files = useFilesToSendStore((state) => state.files);
 	const { removeFiles } = useFilesToSendStore.getState();

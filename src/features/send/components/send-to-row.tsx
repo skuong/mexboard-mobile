@@ -8,7 +8,6 @@ import { ChoiceCheck } from './choice-check';
 type SendToRowProps = {
 	label: string;
 	icon: LucideIcon;
-	/** The line under the label, such as whether the device is connected. */
 	details: ReactNode;
 	isChosen: boolean;
 	isUnavailable?: boolean;
@@ -16,7 +15,6 @@ type SendToRowProps = {
 	onPress: () => void;
 };
 
-/** One choice in the Send to list: all devices, or a single device. */
 export function SendToRow({
 	label,
 	icon,

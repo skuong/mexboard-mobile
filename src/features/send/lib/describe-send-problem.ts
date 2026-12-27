@@ -3,7 +3,6 @@ import type { SendOutcome } from './send-outcome';
 
 type SendProblem = Exclude<SendOutcome, 'sent'>;
 
-/** Why text from the Send sheet didn't go, shown under its Send button. */
 export function describeSendProblem(problem: SendProblem): string {
 	switch (problem) {
 		case 'offline':

@@ -1,7 +1,6 @@
 import type { FileToSend } from './file-to-send';
 import { MAX_FILE_SIZE, MAX_FILES_PER_TRANSFER } from './file-transfer-limits';
 
-/** Why a set of files can't be sent as it is, and what would fix it. */
 export type FilesProblem =
 	| { kind: 'too-large'; tooLargeFiles: FileToSend[] }
 	| { kind: 'too-many'; excessCount: number };
@@ -10,7 +9,6 @@ export function isTooLargeToSend(file: FileToSend): boolean {
 	return file.size > MAX_FILE_SIZE;
 }
 
-/** The first thing to fix before these files can be sent, or null when they can be. */
 export function checkFilesToSend(files: FileToSend[]): FilesProblem | null {
 	const tooLargeFiles = files.filter(isTooLargeToSend);
 	if (tooLargeFiles.length > 0) return { kind: 'too-large', tooLargeFiles };

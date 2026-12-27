@@ -71,7 +71,6 @@ export async function uploadChunk(
 	});
 }
 
-/** Offers the uploaded files to the chosen devices. */
 export async function completeTransfer(client: FileTransferClient, transferId: string) {
 	await sendJson(client, `/${encodeURIComponent(transferId)}/complete`, 'POST', {});
 }

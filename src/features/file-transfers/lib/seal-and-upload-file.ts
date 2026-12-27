@@ -41,7 +41,6 @@ type UploadFile = {
 	signal: AbortSignal;
 };
 
-/** Reads one file a chunk at a time, seals each chunk and uploads it. */
 export async function sealAndUploadFile(upload: UploadFile) {
 	const { client, transferId, fileIndex, file, fileKey, encoding, onChunkSent, signal } = upload;
 	const chunkCount = countChunks(file.size);

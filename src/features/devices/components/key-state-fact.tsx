@@ -27,7 +27,6 @@ const TONE_TEXT_CLASSES: Record<Tone, string> = {
 	subtle: 'text-subtle',
 };
 
-/** A key icon and whether the device holds the account's current sync key. */
 export function KeyStateFact({ keyState }: { keyState: SyncKeyState }) {
 	const colors = useThemeColors();
 	const tone = KEY_STATE_TONES[keyState];

@@ -6,7 +6,6 @@ import { keepReceivedTransfer } from './keep-received-transfer';
 import { deleteTransferFolder } from './received-files-folder';
 import { endRunningTransfer, startRunningTransfer } from './running-transfers';
 
-/** Downloads and opens every file of an offer, then tells the server it was received. */
 export async function receiveFiles(client: FileTransferClient, transferId: string) {
 	const store = useFileTransferStore.getState();
 	const transfer = store.incoming[transferId];
@@ -53,7 +52,6 @@ export async function declineFiles(client: FileTransferClient, transferId: strin
 	useFileTransferStore.getState().removeIncoming(transferId);
 }
 
-/** Deletes received files from this phone. */
 export function deleteReceivedFiles(transferId: string) {
 	deleteTransferFolder(transferId);
 	useFileTransferStore.getState().removeIncoming(transferId);

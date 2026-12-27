@@ -14,7 +14,6 @@ const STATUS_LABEL = {
 	'check-security-code': 'Check code',
 };
 
-/** Opens the encryption screen from Settings, showing whether encryption is on. */
 export function EncryptionSettingsRow() {
 	const router = useRouter();
 	const colors = useThemeColors();

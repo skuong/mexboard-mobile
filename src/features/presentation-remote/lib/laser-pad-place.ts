@@ -1,4 +1,4 @@
-/** Where the laser pad sits on the remote: above Back and Next, or below them. */
+/** Above or below the Back and Next buttons. */
 export type LaserPadPlace = 'above' | 'below';
 
 /** How far the grip must be dragged, in points, before the pad changes places. */

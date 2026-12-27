@@ -16,7 +16,6 @@ type PhoneRegistration = {
 	syncKeyId: string | null | undefined;
 };
 
-/** Registers this phone with the server, or updates its push token, settings and key. */
 export async function registerDevice(
 	sessionToken: string,
 	deviceId: string,

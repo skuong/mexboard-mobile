@@ -19,7 +19,6 @@ function iconFor(mimeType: string): LucideIcon {
 	return File;
 }
 
-/** A tile with an icon for the kind of file: picture, video, document, archive. */
 export function FileKindIcon({ mimeType }: { mimeType: string }) {
 	const colors = useThemeColors();
 	const KindIcon = iconFor(mimeType);

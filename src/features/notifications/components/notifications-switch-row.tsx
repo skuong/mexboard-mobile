@@ -4,7 +4,6 @@ import { requestPushToken } from '@/features/notifications/lib/request-push-toke
 import { SettingsSwitchRow } from '@/features/settings/components/settings-switch-row';
 import { useSettingsStore } from '@/features/settings/settings-store';
 
-/** Turning it on asks for notification permission, and explains if it's refused. */
 export function NotificationsSwitchRow() {
 	const notificationsEnabled = useSettingsStore((state) => state.notificationsEnabled);
 	const setNotificationsEnabled = useSettingsStore((state) => state.setNotificationsEnabled);

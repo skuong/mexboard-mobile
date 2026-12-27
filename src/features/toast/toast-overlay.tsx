@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useToastStore } from '@/features/toast/toast-store';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-/** An inverted banner at the top of the screen. Render once, at the root. */
+/** Render once, at the root. */
 export function ToastOverlay() {
 	const toast = useToastStore((state) => state.toast);
 	const dismissToast = useToastStore((state) => state.dismissToast);

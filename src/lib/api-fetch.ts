@@ -1,6 +1,6 @@
 import { getServerUrl } from '@/lib/server-url';
 
-/** Calls the Mexboard API with the session token. Throws on a non-2xx response. */
+/** Throws on a non-2xx response. */
 export async function apiFetch<ResponseBody>(
 	path: string,
 	sessionToken: string,

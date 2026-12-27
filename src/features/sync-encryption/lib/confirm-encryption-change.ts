@@ -1,7 +1,6 @@
 import { Alert } from 'react-native';
 import { useToastStore } from '@/features/toast/toast-store';
 
-/** Asks before a change that affects every device, then runs it and reports a failure. */
 export function confirmEncryptionChange(
 	title: string,
 	message: string,

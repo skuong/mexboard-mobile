@@ -8,7 +8,6 @@ const CHIPS = [
 	{ text: 'oklch(0.97 0 0)', position: 'right-3 top-40 -rotate-2', isMono: true },
 ] as const;
 
-/** Decorative clips scattered behind the sign-in headline, like the website's hero. */
 export function FloatingClipChips() {
 	return (
 		<View

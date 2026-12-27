@@ -5,7 +5,6 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 
 type IconButtonProps = {
 	icon: LucideIcon;
-	/** Read aloud by screen readers, since the button has no visible text. */
 	accessibilityLabel: string;
 	onPress: () => void;
 	shape?: 'square' | 'circle';

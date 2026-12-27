@@ -7,7 +7,6 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 type SignInCardProps = {
 	icon: LucideIcon;
 	title: string;
-	/** What an account adds here. */
 	description: string;
 };
 

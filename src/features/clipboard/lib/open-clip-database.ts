@@ -36,7 +36,6 @@ async function runPendingMigrations(database: SQLiteDatabase) {
 
 let databasePromise: Promise<SQLiteDatabase> | null = null;
 
-/** The clip history database, opened and brought up to date on first use. */
 export function openClipDatabase(): Promise<SQLiteDatabase> {
 	databasePromise ??= openDatabaseAsync('mexboard.db').then(async (database) => {
 		await runPendingMigrations(database);

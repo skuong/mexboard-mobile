@@ -2,7 +2,6 @@ import { CircleAlert } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-/** An error message shown under a form. Black & white: an icon and bold text, no red. */
 export function FormErrorText({ message }: { message: string | null }) {
 	const colors = useThemeColors();
 	if (!message) return null;

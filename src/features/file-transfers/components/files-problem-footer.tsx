@@ -9,7 +9,6 @@ function describeRemoval(tooLargeCount: number, fileCount: number): string {
 	return tooLargeCount < fileCount ? `${label} to send the rest` : label;
 }
 
-/** Why the files can't be sent as they are, with a button that removes the ones that are too large. */
 export function FilesProblemFooter({ problem }: { problem: FilesProblem }) {
 	const fileCount = useFilesToSendStore((state) => state.files.length);
 	const { removeFiles } = useFilesToSendStore.getState();

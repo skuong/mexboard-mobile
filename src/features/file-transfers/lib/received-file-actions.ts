@@ -28,7 +28,6 @@ export async function saveToPhotos(uri: string): Promise<boolean> {
 	return true;
 }
 
-/** Opens the file in the app the phone uses for its type. */
 export async function openFile(uri: string, mimeType: string) {
 	await File.preview(new File(uri), { mimeType });
 }

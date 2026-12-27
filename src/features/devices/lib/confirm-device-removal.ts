@@ -13,7 +13,6 @@ type DeviceRemovalQuestion = {
 	onRemove: (choice: { makesNewKey: boolean }) => void;
 };
 
-/** Says what removing a device does and can't do, and asks how to go on. */
 export function confirmDeviceRemoval({
 	deviceName,
 	offersNewKey,

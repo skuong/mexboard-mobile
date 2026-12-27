@@ -11,7 +11,6 @@ import { useClipSourceLabel } from '@/features/clipboard/hooks/use-clip-source-l
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
 import { formatRelativeTime } from '@/features/clipboard/lib/format-relative-time';
 
-/** The newest clip, outlined, with a large Copy button that turns into "Copied". */
 export function LatestClipCard({ clip }: { clip: Clip }) {
 	const isCopied = useClipStore((state) => state.lastCopiedClipId === clip.id);
 	const sourceLabel = useClipSourceLabel(clip);

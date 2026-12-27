@@ -7,7 +7,6 @@ import { DeviceTile, getPlatformIcon } from './device-tile';
 type DeviceRowProps = {
 	device: Pick<UserDevice, 'name' | 'platform' | 'isConnected' | 'lastSeenAt' | 'syncKeyState'>;
 	isThisPhone?: boolean;
-	/** Shown on the right, such as a button. */
 	accessory?: ReactNode;
 };
 
