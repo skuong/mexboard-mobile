@@ -10,7 +10,6 @@ import { EncryptionSummaryCard } from './encryption-summary-card';
 import { KeyRequestSection } from './key-request-section';
 import { OtherDevicesSection } from './other-devices-section';
 
-/** The user's phones and computers: which are connected and which hold the sync key. */
 export function AccountDevices() {
 	const insets = useSafeAreaInsets();
 	const colors = useThemeColors();

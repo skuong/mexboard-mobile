@@ -69,7 +69,6 @@ export function deleteTransferFolder(transferId: string) {
 	if (folder.exists) folder.delete();
 }
 
-/** Deletes every file an account received from this phone. */
 export function deleteReceivedFilesOf(accountId: string) {
 	for (const { id } of loadReceivedTransfers(accountId)) deleteTransferFolder(id);
 }

@@ -12,10 +12,6 @@ import { authClient } from '@/features/auth/lib/auth-client';
 
 type Mode = 'sign-in' | 'sign-up';
 
-/**
- * Email and password, for signing in or creating an account, once the person
- * agrees to the legal pages.
- */
 export function PasswordForm({ hasAgreed, onHasAgreedChange }: LegalAgreementSwitchProps) {
 	const [mode, setMode] = useState<Mode>('sign-in');
 	const [name, setName] = useState('');

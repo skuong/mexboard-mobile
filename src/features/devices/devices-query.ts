@@ -18,7 +18,6 @@ export type UserDevice = {
 	canReceivePush: boolean;
 	showClipInNotifications: boolean;
 	lastSeenAt: number;
-	/** Whether the device has a sync connection open right now. */
 	isConnected: boolean;
 	syncKeyState: SyncKeyState;
 	/** False for apps from before file sending, which can't open sent files. */
@@ -27,7 +26,6 @@ export type UserDevice = {
 	canReceiveCompressedFiles?: boolean;
 };
 
-/** The signed-in user's registered devices (GET /api/devices). */
 export function devicesQuery(sessionToken: string) {
 	return queryOptions({
 		queryKey: [QUERY_KEYS.DEVICES],

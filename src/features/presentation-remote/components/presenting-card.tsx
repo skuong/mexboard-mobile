@@ -6,7 +6,6 @@ import { useDeviceName } from '@/features/devices/hooks/use-device-name';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { useRunningPresentation } from '../hooks/use-running-presentation';
 
-/** Shown on the Clips tab while one of the user's desktops presents, to open the remote. */
 export function PresentingCard() {
 	const colors = useThemeColors();
 	const { presentation } = useRunningPresentation();

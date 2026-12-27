@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 import { useThemeColors } from '@/theme/use-theme-colors';
 import { pressRemoteButton } from '../lib/press-remote-button';
 
-/** The big Back and Next buttons, sized for a thumb. */
 export function RemoteControls() {
 	const colors = useThemeColors();
 	return (

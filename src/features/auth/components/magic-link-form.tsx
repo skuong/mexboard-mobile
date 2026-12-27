@@ -10,10 +10,7 @@ import {
 } from '@/features/auth/components/legal-agreement-switch';
 import { authClient } from '@/features/auth/lib/auth-client';
 
-/**
- * Signs in with a one-time link sent by email. The link opens the app via
- * mexboard://. Sending waits until the person agrees to the legal pages.
- */
+/** The emailed link opens the app via mexboard://. */
 export function MagicLinkForm({ hasAgreed, onHasAgreedChange }: LegalAgreementSwitchProps) {
 	const [email, setEmail] = useState('');
 	const [sentToEmail, setSentToEmail] = useState<string | null>(null);

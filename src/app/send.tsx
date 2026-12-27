@@ -9,7 +9,6 @@ import type { SendSheetParams } from '@/features/send/lib/open-and-close-send-sh
 import { useSendSheetStore } from '@/features/send/send-sheet-store';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-/** One sheet for sending text or files to all of the user's other devices, or some of them. */
 export default function SendScreen() {
 	const colors = useThemeColors();
 	useSendSheetLifecycle(useLocalSearchParams<SendSheetParams>());

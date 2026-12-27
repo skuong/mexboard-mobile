@@ -15,7 +15,6 @@ type ClipKindIconProps = {
 	size?: 'small' | 'regular';
 };
 
-/** A small tile with an icon for the clip's kind. Color clips show the color itself. */
 export function ClipKindIcon({ clip, size = 'regular' }: ClipKindIconProps) {
 	const colors = useThemeColors();
 	const isSmall = size === 'small';

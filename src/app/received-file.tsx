@@ -16,7 +16,7 @@ import {
 } from '@/features/file-transfers/lib/received-file-actions';
 import { useToastStore } from '@/features/toast/toast-store';
 
-/** Runs a file action. With a title, a toast confirms it unless the user backed out (false). */
+/** With a title, a toast confirms it unless the user backed out (false). */
 function runFileAction(action: Promise<unknown>, doneTitle?: string) {
 	const { showToast } = useToastStore.getState();
 	action

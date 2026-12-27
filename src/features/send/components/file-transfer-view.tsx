@@ -3,7 +3,6 @@ import { FilesToSendList } from '@/features/file-transfers/components/files-to-s
 import { OutgoingTransferProgress } from '@/features/file-transfers/components/outgoing-transfer-progress';
 import { TransferFooter } from './transfer-footer';
 
-/** Files on their way or already sent, with their progress. */
 export function FileTransferView({ transferId }: { transferId: string }) {
 	return (
 		<View className="flex-1">

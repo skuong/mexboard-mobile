@@ -4,7 +4,6 @@ import { useSessionToken } from '../hooks/use-session-token';
 import { confirmEncryptionChange } from '../lib/confirm-encryption-change';
 import { resetSyncKey } from '../lib/manage-sync-encryption';
 
-/** Shown after the user turned encryption off. Turning it on makes a fresh key. */
 export function EncryptionOffDetails() {
 	const sessionToken = useSessionToken();
 	const confirmTurnOn = () =>

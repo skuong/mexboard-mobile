@@ -9,7 +9,6 @@ function describePosition(state: PresentationState): string {
 		: slide;
 }
 
-/** The slide as the room sees it now, where the deck is, and what comes next. */
 export function RemoteSlideCard({ state }: { state: PresentationState }) {
 	return (
 		<View className="overflow-hidden rounded-2xl border border-border bg-background">

@@ -7,7 +7,6 @@ type SettingsGroupProps = {
 	children: ReactNode;
 };
 
-/** A bordered card of rows separated by hairlines, with an optional heading. */
 export function SettingsGroup({ title, children }: SettingsGroupProps) {
 	const rows = Children.toArray(children);
 

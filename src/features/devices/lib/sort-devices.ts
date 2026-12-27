@@ -1,6 +1,5 @@
 import type { UserDevice } from '../devices-query';
 
-/** Connected devices first, then the most recently seen. */
 export function sortDevices<Device extends Pick<UserDevice, 'isConnected' | 'lastSeenAt'>>(
 	devices: Device[],
 ): Device[] {

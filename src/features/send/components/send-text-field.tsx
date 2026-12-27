@@ -6,7 +6,6 @@ import { useThemeColors } from '@/theme/use-theme-colors';
 import { useSendSheetStore } from '../send-sheet-store';
 import { PasteFromPhoneClipboardButton } from './paste-from-phone-clipboard-button';
 
-/** The Text tab's box, with Paste from phone and Clear under it. */
 export function SendTextField() {
 	const colors = useThemeColors();
 	const text = useSendSheetStore((state) => state.text);

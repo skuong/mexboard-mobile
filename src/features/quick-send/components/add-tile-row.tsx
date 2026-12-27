@@ -6,7 +6,6 @@ import type { AppTile } from '../lib/quick-send-module';
 
 type AddTileRowProps = { tile: AppTile; label: string; icon: LucideIcon };
 
-/** A settings row that offers to add one of the app's tiles to Quick Settings. */
 export function AddTileRow({ tile, label, icon }: AddTileRowProps) {
 	const colors = useThemeColors();
 

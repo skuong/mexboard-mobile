@@ -11,12 +11,10 @@ const PLATFORM_ICONS: Record<DevicePlatform, LucideIcon> = {
 	windows: Monitor,
 };
 
-/** A phone, a laptop or a computer screen, for the device's platform. */
 export function getPlatformIcon(platform: DevicePlatform): LucideIcon {
 	return PLATFORM_ICONS[platform];
 }
 
-/** The small square at the start of a device row. */
 export function DeviceTile({ icon: Icon }: { icon: LucideIcon }) {
 	const colors = useThemeColors();
 

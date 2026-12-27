@@ -17,7 +17,6 @@ type SendToListProps = {
 	allDevicesDetails: string;
 };
 
-/** "Send to": All devices first, then each of the user's other devices. */
 export function SendToList({ devices, getUnavailableReason, allDevicesDetails }: SendToListProps) {
 	const chosenDevices = useSendSheetStore((state) => state.chosenDevices);
 	const { setChosenDevices } = useSendSheetStore.getState();

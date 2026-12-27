@@ -10,7 +10,6 @@ type ReceivedFileActionRowProps = {
 	isLast?: boolean;
 };
 
-/** One thing to do with a received file: save, open, share or delete it. */
 export function ReceivedFileActionRow({
 	icon: Icon,
 	label,

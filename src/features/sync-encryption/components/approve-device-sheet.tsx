@@ -12,7 +12,6 @@ import {
 } from '../lib/answer-key-requests';
 import { PairingCode } from './pairing-code';
 
-/** Asks the user to compare codes, then shares the key with the new device or denies it. */
 export function ApproveDeviceSheet({ prompt }: { prompt: KeyRequestPrompt }) {
 	const sessionToken = useSessionToken();
 	const removePrompt = useKeyRequestPromptStore((state) => state.removePrompt);

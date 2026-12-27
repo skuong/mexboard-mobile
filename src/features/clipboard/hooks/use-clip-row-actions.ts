@@ -3,7 +3,7 @@ import type { Clip } from '@/features/clipboard/clip';
 import { useClipStore } from '@/features/clipboard/clip-store';
 import { useToastStore } from '@/features/toast/toast-store';
 
-/** Pin and delete for a clip in the list. Both change this phone only. */
+/** Both change this phone only. */
 export function useClipRowActions(clip: Clip) {
 	const setPinned = useClipStore((state) => state.setPinned);
 	const removeClip = useClipStore((state) => state.removeClip);

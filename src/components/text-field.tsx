@@ -8,7 +8,6 @@ type TextFieldProps = TextInputProps & {
 	icon?: LucideIcon;
 };
 
-/** A bordered single-line input. The border turns solid while focused. */
 export function TextField({ icon: Icon, onFocus, onBlur, ...inputProps }: TextFieldProps) {
 	const colors = useThemeColors();
 	const [isFocused, setIsFocused] = useState(false);

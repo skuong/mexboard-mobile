@@ -11,7 +11,6 @@ type PickFilesButtonProps = {
 	onPress: () => void;
 };
 
-/** Opens one of the phone's pickers from the Files tab. */
 export function PickFilesButton({ label, icon: Icon, isLarge, onPress }: PickFilesButtonProps) {
 	const colors = useThemeColors();
 

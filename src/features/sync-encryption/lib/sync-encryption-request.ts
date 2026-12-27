@@ -1,6 +1,5 @@
 import { getServerUrl } from '@/lib/server-url';
 
-/** One call to the server's `/api/sync-encryption` routes, signed in with the session token. */
 export async function request<Body>(
 	sessionToken: string,
 	method: string,

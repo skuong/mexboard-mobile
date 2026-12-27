@@ -6,7 +6,6 @@ import { useSecondsLeft } from '@/features/sync-encryption/hooks/use-seconds-lef
 import type { KeyRequestPrompt } from '@/features/sync-encryption/lib/answer-key-requests';
 import { DeviceTile } from './device-tile';
 
-/** A new device asking for the sync key, with a button to the approval sheet. */
 export function KeyRequestRow({ prompt }: { prompt: KeyRequestPrompt }) {
 	const router = useRouter();
 	const minutesLeft = Math.ceil(useSecondsLeft(prompt.expiresAt) / 60);

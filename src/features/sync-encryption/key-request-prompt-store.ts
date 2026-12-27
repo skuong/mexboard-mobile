@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import type { KeyRequestPrompt } from './lib/answer-key-requests';
 
-/** New devices waiting for this phone to approve sharing the sync key. */
 type KeyRequestPromptState = {
 	prompts: KeyRequestPrompt[];
 	addPrompt: (prompt: KeyRequestPrompt) => void;

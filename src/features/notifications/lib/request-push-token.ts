@@ -7,7 +7,6 @@ export type PushTokenResult =
 	| { status: 'denied' }
 	| { status: 'unavailable'; reason: string };
 
-/** Asks for notification permission if needed and returns this device's Expo push token. */
 export async function requestPushToken(): Promise<PushTokenResult> {
 	if (!Device.isDevice) {
 		return { status: 'unavailable', reason: 'Push notifications need a real device.' };

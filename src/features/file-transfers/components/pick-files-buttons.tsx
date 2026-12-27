@@ -20,7 +20,6 @@ async function addPickedFiles(pick: () => Promise<FileToSend[]>) {
 	}
 }
 
-/** Adds photos and videos, or any other files, to what is about to be sent. */
 export function PickFilesButtons() {
 	const fileCount = useFilesToSendStore((state) => state.files.length);
 	if (fileCount >= MAX_FILES_PER_TRANSFER) return null;

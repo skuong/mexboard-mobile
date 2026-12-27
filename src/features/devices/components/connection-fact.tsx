@@ -7,7 +7,6 @@ type ConnectionFactProps = {
 	device: Pick<UserDevice, 'isConnected' | 'lastSeenAt'>;
 };
 
-/** A filled dot and "Connected", or a hollow dot and when the device was last seen. */
 export function ConnectionFact({ device }: ConnectionFactProps) {
 	return (
 		<View className="flex-row items-center gap-1.5">

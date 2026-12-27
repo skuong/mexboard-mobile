@@ -9,7 +9,6 @@ import { SendToList } from './send-to-list';
 const describeWhyItCantReceiveFiles = (device: UserDevice) =>
 	device.canReceiveFiles ? null : 'Update Mexboard on it to receive files';
 
-/** The files to send, the devices that get them, and the Send button. */
 export function PickAndSendFiles() {
 	const { otherDevices } = useOtherDevices();
 	const receivingCount = otherDevices.filter((device) => device.canReceiveFiles).length;

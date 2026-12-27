@@ -34,7 +34,6 @@ export function getKeyId(key: SyncKey): string {
 	return encodeBase64Url(derive(key, 'mexboard/v1/key-id', KEY_ID_LENGTH));
 }
 
-/** The XChaCha20-Poly1305 key that seals clips. */
 export function getClipCipherKey(key: SyncKey): Uint8Array {
 	return derive(key, 'mexboard/v1/clip-key', 32);
 }

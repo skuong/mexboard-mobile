@@ -5,7 +5,6 @@ import { useFileTransferStore } from '@/features/file-transfers/file-transfer-st
 import { cancelOutgoingTransfer } from '@/features/file-transfers/lib/cancel-outgoing-transfer';
 import { letGoOfFiles } from '../lib/send-sheet-files';
 
-/** Cancel or more files while a transfer uploads, then Done, or Take back until every device has it. */
 export function TransferFooter({ transferId }: { transferId: string }) {
 	const transfer = useFileTransferStore((state) => state.outgoing[transferId]);
 	const isSent = transfer?.status === 'sent';

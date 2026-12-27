@@ -4,7 +4,6 @@ import { sealKeyFor } from './key-transfer';
 import { getPairingCode } from './pairing-code';
 import { answerKeyRequest, type KeyRequest, listKeyRequests } from './sync-encryption-api';
 
-/** A new device asking for the key, as this phone shows it for approval. */
 export type KeyRequestPrompt = {
 	id: string;
 	deviceName: string;

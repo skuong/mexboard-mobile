@@ -7,7 +7,6 @@ type LogoProps = {
 	size?: number;
 };
 
-/** The Mexboard mark (three slanted strokes and a dot), optionally with the name beside it. */
 export function Logo({ showWordmark = true, size = 26 }: LogoProps) {
 	const colors = useThemeColors();
 

@@ -12,7 +12,6 @@ type ReceivedFileRowProps = {
 	isOnPhone: boolean;
 };
 
-/** One file of a card in the Inbox. Once downloaded, a tap shows what can be done with it. */
 export function ReceivedFileRow({ transferId, fileIndex, file, isOnPhone }: ReceivedFileRowProps) {
 	return (
 		<Pressable

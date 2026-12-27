@@ -9,7 +9,6 @@ import { confirmEncryptionChange } from '../lib/confirm-encryption-change';
 import { resetSyncKey } from '../lib/manage-sync-encryption';
 import { PairingCode } from './pairing-code';
 
-/** This phone has no key yet: it shows a code to approve on another device. */
 export function WaitingForApproval() {
 	const colors = useThemeColors();
 	const sessionToken = useSessionToken();

@@ -18,7 +18,6 @@ type DownloadFile = {
 	signal: AbortSignal;
 };
 
-/** Downloads a file's sealed chunks, opens each one and writes the file. */
 export async function downloadAndOpenFile(download: DownloadFile) {
 	const { client, transferId, fileIndex, file, destination, onChunkReceived, signal } = download;
 	const fileKey = decodeBase64Url(file.key);

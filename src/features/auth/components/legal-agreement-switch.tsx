@@ -10,10 +10,7 @@ export type LegalAgreementSwitchProps = {
 
 const AGREEMENT_LABEL = 'I agree to the Terms of use and Privacy policy';
 
-/**
- * A switch, off until the person turns it on, beside links to the Terms of
- * use and Privacy policy. Tapping a link opens the page; only the switch agrees.
- */
+/** Tapping a link only opens the page. Only the switch agrees. */
 export function LegalAgreementSwitch({ hasAgreed, onHasAgreedChange }: LegalAgreementSwitchProps) {
 	const colors = useThemeColors();
 

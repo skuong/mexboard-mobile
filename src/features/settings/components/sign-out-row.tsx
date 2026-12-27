@@ -4,7 +4,6 @@ import { authClient } from '@/features/auth/lib/auth-client';
 import { signOut } from '@/features/auth/lib/sign-out';
 import { SettingsRow } from '@/features/settings/components/settings-row';
 
-/** Signs out, after asking what should happen to the account's clips and files on this phone. */
 export function SignOutRow() {
 	const { data: session } = authClient.useSession();
 	if (!session) return null;

@@ -6,7 +6,6 @@ import { SettingsGroup } from '@/features/settings/components/settings-group';
 import { SettingsSwitchRow } from '@/features/settings/components/settings-switch-row';
 import { useSettingsStore } from '@/features/settings/settings-store';
 
-/** What happens when clips and files arrive from the account's other devices. */
 export function ReceivingSettingsGroup() {
 	const settings = useSettingsStore();
 

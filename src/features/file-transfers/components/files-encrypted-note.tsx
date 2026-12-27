@@ -2,7 +2,6 @@ import { Lock } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-/** What happens to sent files: sealed on the phone, kept on the server for a short time. */
 export function FilesEncryptedNote() {
 	const colors = useThemeColors();
 

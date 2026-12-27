@@ -3,7 +3,6 @@ import { Check } from 'lucide-react-native';
 import { View } from 'react-native';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
-/** The round check at the end of a Send to row: filled when chosen, an empty ring when not. */
 export function ChoiceCheck({ isChosen }: { isChosen: boolean }) {
 	const colors = useThemeColors();
 

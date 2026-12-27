@@ -54,7 +54,6 @@ function IncomingFilesActions({ transfer }: { transfer: IncomingTransfer }) {
 	);
 }
 
-/** Files sent to this phone: download or turn down, then tap a file to save, open or share it. */
 export function IncomingFilesCard({ transfer }: { transfer: IncomingTransfer }) {
 	const count = transfer.files.length;
 	return (

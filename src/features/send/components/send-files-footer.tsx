@@ -8,7 +8,6 @@ import { describeSendTarget } from '../lib/describe-send-target';
 import { useSendSheetStore } from '../send-sheet-store';
 import { SendButton } from './send-button';
 
-/** Sends the files, or says what to remove first. */
 export function SendFilesFooter() {
 	const { otherDevices } = useOtherDevices();
 	const chosenDevices = useSendSheetStore((state) => state.chosenDevices);

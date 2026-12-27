@@ -25,7 +25,6 @@ type ClipState = {
 	loadHistory: (accountId: string | null) => Promise<void>;
 	/** Saves a clip from another device. One that's already saved is returned as is. */
 	addReceivedClip: (syncedClip: SyncedClip) => Promise<Clip>;
-	/** Saves a clip this phone sent. */
 	addSentClip: (content: string) => Promise<Clip>;
 	/** Saves a clip on this phone without sending it anywhere. */
 	addSavedClip: (content: string) => Promise<Clip>;

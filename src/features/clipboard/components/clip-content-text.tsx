@@ -8,7 +8,6 @@ type ClipContentTextProps = {
 	className?: string;
 };
 
-/** Clip text: monospace for code, links and colors, the regular font for prose. */
 export function ClipContentText({ clip, numberOfLines, className }: ClipContentTextProps) {
 	const isProse = clip.kind === 'text';
 

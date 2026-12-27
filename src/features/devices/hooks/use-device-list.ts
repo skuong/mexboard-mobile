@@ -20,7 +20,7 @@ export type DeviceList = {
 	refresh: () => Promise<void>;
 };
 
-/** The user's devices for the Devices tab: this phone, then the others, connected first. */
+/** This phone first, then the others, connected first. */
 export function useDeviceList(): DeviceList {
 	const sessionToken = useSessionToken();
 	const deviceId = useDeviceId();

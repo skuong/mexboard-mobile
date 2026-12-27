@@ -8,7 +8,6 @@ import { SendButton } from './send-button';
 import { SendTextField } from './send-text-field';
 import { SendToList } from './send-to-list';
 
-/** The Send sheet's Text tab: the text, who gets it, and the Send button. */
 export function SendTextTab() {
 	const { otherDevices } = useOtherDevices();
 	const text = useSendSheetStore((state) => state.text);

@@ -5,7 +5,6 @@ import { useToastStore } from '@/features/toast/toast-store';
 import { useFilesToSendStore } from '../files-to-send-store';
 import { copyToSendCache } from '../lib/send-copies';
 
-/** Copies the shared files into the cache, then opens them on the Send sheet's Files tab. */
 async function openSharedFiles(sharedFiles: ShareIntentFile[]) {
 	try {
 		const files = await Promise.all(

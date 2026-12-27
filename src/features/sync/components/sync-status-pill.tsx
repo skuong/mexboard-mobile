@@ -9,7 +9,6 @@ const STATUS_LABELS: Record<SyncStatus, string> = {
 	'needs-plan': 'Sync off',
 };
 
-/** Connection state without color: a filled dot when live, a hollow one otherwise. */
 export function SyncStatusPill() {
 	const status = useSyncStore((state) => state.status);
 	const isLive = status === 'live';

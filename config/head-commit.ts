@@ -5,7 +5,6 @@ export type HeadCommit = {
 	committedAt: Date;
 };
 
-/** The commit being built. */
 export function readHeadCommit(): HeadCommit {
 	const output = execFileSync('git', ['log', '-1', '--format=%h %ct'], { encoding: 'utf-8' });
 	const [shortHash, committedAtSeconds] = output.trim().split(' ');
