@@ -5,9 +5,9 @@ vi.mock('@/features/devices/lib/device-id', () => ({ getDeviceId: async () => 'p
 
 const clip = { content: 'hello', encrypted: false, toDeviceIds: ['desktop-1'] };
 
-function answerWith(status: number) {
+function answerWith(status: number, body: object | null = null) {
 	const fetchMock = vi.fn(async (_url: string, _request: RequestInit) => {
-		return new Response(null, { status });
+		return new Response(body && JSON.stringify(body), { status });
 	});
 	vi.stubGlobal('fetch', fetchMock);
 	return fetchMock;
@@ -39,6 +39,13 @@ describe('sending a clip over HTTP', () => {
 		answerWith(401);
 		expect(await postClip('session-token', clip)).toBe('signed-out');
 		answerWith(413);
+		expect(await postClip('session-token', clip)).toBe('refused');
+	});
+
+	it("knows when the plan's clips for today are used up", async () => {
+		answerWith(409, { reason: 'daily-limit' });
+		expect(await postClip('session-token', clip)).toBe('daily-limit');
+		answerWith(409, { reason: 'wrong-key' });
 		expect(await postClip('session-token', clip)).toBe('refused');
 	});
 

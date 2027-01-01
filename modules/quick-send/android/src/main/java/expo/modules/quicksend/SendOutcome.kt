@@ -7,5 +7,6 @@ enum class SendOutcome(val message: Int) {
   ENCRYPTION_NOT_READY(R.string.quick_send_encryption_not_ready),
   TOO_LONG(R.string.quick_send_too_long),
   REFUSED(R.string.quick_send_refused),
+  DAILY_LIMIT(R.string.quick_send_daily_limit),
   OFFLINE(R.string.quick_send_offline),
 }

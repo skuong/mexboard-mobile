@@ -75,7 +75,9 @@ describe('followBackgroundUploads', () => {
 
 	it('says why an upload failed and keeps the files for another try', () => {
 		const failure = { reason: 'over-limit', httpStatus: 409 };
-		expect(follow({ status: 'failed', failure }).failureMessage).toMatch(/Too many files/);
+		expect(follow({ status: 'failed', failure }).failureMessage).toMatch(
+			/no room for more waiting files/,
+		);
 		expect(removeSendCopies).not.toHaveBeenCalled();
 	});
 

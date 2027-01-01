@@ -2,6 +2,7 @@ import { MonitorSmartphone } from 'lucide-react-native';
 import { TabScreen } from '@/components/tab-screen';
 import { SignInCard } from '@/features/auth/components/sign-in-card';
 import { useIsSignedIn } from '@/features/auth/hooks/use-is-signed-in';
+import { UsageSettingsGroup } from '@/features/plan-usage/components/usage-settings-group';
 import { QuickSendSettingsGroup } from '@/features/quick-send/components/quick-send-settings-group';
 import { AppVersionRow } from '@/features/settings/components/app-version-row';
 import { ClearHistoryRow } from '@/features/settings/components/clear-history-row';
@@ -36,6 +37,8 @@ function AccountSettings() {
 				<ThemePickerRow />
 				<ClearHistoryRow />
 			</SettingsGroup>
+
+			<UsageSettingsGroup />
 
 			<SettingsGroup title="Account">
 				<ManageSubscriptionRow />
