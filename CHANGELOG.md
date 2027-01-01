@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/skuong/mexboard-mobile/compare/v1.5.0...v1.6.0) (2027-01-01)
+
+
+### Features
+
+* **auth:** tell the server that someone agreed to the legal pages ([f7b017e](https://github.com/skuong/mexboard-mobile/commit/f7b017e32c0b1999e21c61242a2ba672a320d983))
+
 # [1.5.0](https://github.com/skuong/mexboard-mobile/compare/v1.4.0...v1.5.0) (2026-12-26)
 
 
