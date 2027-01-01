@@ -1,3 +1,10 @@
+# [1.8.0](https://github.com/skuong/mexboard-mobile/compare/v1.7.0...v1.8.0) (2027-01-01)
+
+
+### Features
+
+* follow the plan's limits and show how much is used ([6672cd5](https://github.com/skuong/mexboard-mobile/commit/6672cd56a06123cc670aded0e2d64dbf3fc60229))
+
 # [1.7.0](https://github.com/skuong/mexboard-mobile/compare/v1.6.0...v1.7.0) (2027-01-01)
 
 
