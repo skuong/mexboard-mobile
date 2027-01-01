@@ -19,6 +19,14 @@ describe('describeSendError', () => {
 		expect(message).toBe("The server didn't get every part of the files. Try again.");
 	});
 
+	it.each([
+		['file-too-large', 'larger than your plan allows'],
+		['monthly-limit', 'starts again on the 1st'],
+		['over-limit', 'no room for more waiting files'],
+	])('says which plan limit %s is', (reason, explanation) => {
+		expect(describeSendError(new FileTransferError(reason, 413))).toContain(explanation);
+	});
+
 	it('passes on what went wrong on the phone', () => {
 		const message = describeSendError(new Error('Unable to read the file'));
 		expect(message).toContain('Unable to read the file');

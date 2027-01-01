@@ -9,6 +9,7 @@ describe('describeSendProblem', () => {
 			'encryption-not-ready',
 			'too-long',
 			'refused',
+			'daily-limit',
 		] as const) {
 			expect(describeSendProblem(problem).length).toBeGreaterThan(0);
 		}

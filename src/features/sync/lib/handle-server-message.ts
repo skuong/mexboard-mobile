@@ -4,6 +4,7 @@ import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to
 import { getCachedDeviceName } from '@/features/devices/lib/device-name';
 import { handleFileMessage } from '@/features/file-transfers/lib/handle-file-message';
 import { receiveRelay } from '@/features/relay/lib/receive-relay';
+import { describeClipRejection } from '@/features/sync/lib/describe-clip-rejection';
 import type { ServerMessage, SyncedClip } from '@/features/sync/lib/sync-protocol';
 import { tryAutoCopy } from '@/features/sync/lib/try-auto-copy';
 import { useKeyRequestPromptStore } from '@/features/sync-encryption/key-request-prompt-store';
@@ -42,9 +43,10 @@ export function handleServerMessage(message: ServerMessage) {
 			);
 			return;
 		case 'clip-rejected':
-			return useToastStore
-				.getState()
-				.showToast({ title: "That clip wasn't sent", message: message.reason });
+			return useToastStore.getState().showToast({
+				title: "That clip wasn't sent",
+				message: describeClipRejection(message.reason),
+			});
 		case 'key-request':
 			// Only a phone that holds the key can approve, so others aren't asked.
 			if (!getUsableSyncKey()) return;

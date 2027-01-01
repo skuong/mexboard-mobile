@@ -31,7 +31,7 @@ export function FileToSendRow({ file, onRemove, isLast }: FileToSendRowProps) {
 				</Text>
 				<Text className={clsx('mt-0.5 text-[12.5px]', isTooLarge ? 'text-danger' : 'text-muted')}>
 					{formatFileSize(file.size)}
-					{isTooLarge && ', over the 250 MB limit'}
+					{isTooLarge && ', over the 1 GB limit'}
 				</Text>
 			</View>
 			{onRemove && (

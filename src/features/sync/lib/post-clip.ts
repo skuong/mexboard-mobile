@@ -1,8 +1,14 @@
 import { getDeviceId } from '@/features/devices/lib/device-id';
 import { getServerUrl } from '@/lib/server-url';
+import { DAILY_LIMIT_REASON } from './describe-clip-rejection';
 import type { OutgoingClip } from './sync-protocol';
 
-export type PostClipOutcome = 'sent' | 'signed-out' | 'refused' | 'offline';
+export type PostClipOutcome = 'sent' | 'signed-out' | 'refused' | 'daily-limit' | 'offline';
+
+async function readRefusalReason(response: Response): Promise<unknown> {
+	const body: unknown = await response.json().catch(() => null);
+	return typeof body === 'object' && body !== null && 'reason' in body ? body.reason : null;
+}
 
 /**
  * Sends a clip with one HTTP request instead of the sync socket, so it still
@@ -20,7 +26,8 @@ export async function postClip(sessionToken: string, clip: OutgoingClip): Promis
 			body: JSON.stringify(clip),
 		});
 		if (response.status === 401) return 'signed-out';
-		return response.ok ? 'sent' : 'refused';
+		if (response.ok) return 'sent';
+		return (await readRefusalReason(response)) === DAILY_LIMIT_REASON ? 'daily-limit' : 'refused';
 	} catch (error) {
 		console.warn('Posting a clip failed', error);
 		return 'offline';

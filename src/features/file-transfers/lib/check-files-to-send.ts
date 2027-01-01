@@ -1,12 +1,12 @@
 import type { FileToSend } from './file-to-send';
-import { MAX_FILE_SIZE, MAX_FILES_PER_TRANSFER } from './file-transfer-limits';
+import { MAX_FILES_PER_TRANSFER, MAX_SERVER_FILE_SIZE } from './file-transfer-limits';
 
 export type FilesProblem =
 	| { kind: 'too-large'; tooLargeFiles: FileToSend[] }
 	| { kind: 'too-many'; excessCount: number };
 
 export function isTooLargeToSend(file: FileToSend): boolean {
-	return file.size > MAX_FILE_SIZE;
+	return file.size > MAX_SERVER_FILE_SIZE;
 }
 
 export function checkFilesToSend(files: FileToSend[]): FilesProblem | null {
@@ -22,6 +22,6 @@ export function describeFilesProblem(problem: FilesProblem): string {
 	}
 	const [firstFile, ...otherFiles] = problem.tooLargeFiles;
 	return otherFiles.length === 0
-		? `${firstFile.name} is over the 250 MB limit.`
-		: `${problem.tooLargeFiles.length} files are over the 250 MB limit.`;
+		? `${firstFile.name} is over the 1 GB limit.`
+		: `${problem.tooLargeFiles.length} files are over the 1 GB limit.`;
 }
