@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/skuong/mexboard-mobile/compare/v1.6.0...v1.7.0) (2027-01-01)
+
+
+### Features
+
+* **auth:** keep clips in the Inbox after signing out ([33a15b1](https://github.com/skuong/mexboard-mobile/commit/33a15b16178ef164f07be6c38caf430c0c731289))
+
 # [1.6.0](https://github.com/skuong/mexboard-mobile/compare/v1.5.0...v1.6.0) (2027-01-01)
 
 
