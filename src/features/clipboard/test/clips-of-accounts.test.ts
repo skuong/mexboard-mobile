@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useClipStore } from '@/features/clipboard/clip-store';
-import { deleteAccountClips } from '@/features/clipboard/lib/clip-database';
 import { openClipDatabase, UNKNOWN_ACCOUNT_ID } from '@/features/clipboard/lib/open-clip-database';
 import type { SyncedClip } from '@/features/sync/lib/sync-protocol';
 
@@ -46,7 +45,7 @@ describe('whose clips are listed', () => {
 		);
 	});
 
-	it("hides an account's clips after signing out, and brings them back", async () => {
+	it("hides an account's clips once its session ends, and brings them back", async () => {
 		await save('saved before');
 		await showClipsFor('sok');
 		await receive('from my laptop');
@@ -83,7 +82,7 @@ describe('whose clips are listed', () => {
 		]);
 	});
 
-	it("clears only the listed clips, and only one account's on request", async () => {
+	it('clears only the listed clips', async () => {
 		await showClipsFor('sok');
 		await receive('from my laptop');
 		await showClipsFor(null);
@@ -91,12 +90,6 @@ describe('whose clips are listed', () => {
 		await useClipStore.getState().clearHistory();
 		await showClipsFor('sok');
 		expect(listedContents()).toEqual(['from my laptop']);
-
-		await showClipsFor(null);
-		await save('another note');
-		await deleteAccountClips('sok');
-		await showClipsFor('sok');
-		expect(listedContents()).toEqual(['another note']);
 	});
 
 	it('gives clips from before accounts were recorded to the next account to sign in', async () => {

@@ -1,7 +1,7 @@
 import { Alert } from 'react-native';
 import { authClient } from '@/features/auth/lib/auth-client';
 
-/** Signs this phone out after another device removed it, and says why it stopped syncing. */
+/** A removed phone may be lost, so unlike signing out on it, this leaves the account's clips hidden. */
 export async function leaveRemovedAccount() {
 	await authClient.signOut().catch((error) => console.warn('Could not end the session', error));
 	Alert.alert(

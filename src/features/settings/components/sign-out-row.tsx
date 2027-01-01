@@ -11,15 +11,15 @@ export function SignOutRow() {
 	const confirmSignOut = () =>
 		Alert.alert(
 			'Sign out?',
-			"This account's clips and files are hidden on this phone until you sign in again. Clips you saved while signed out stay.",
+			'Your clips stay in the Inbox, where anyone using this phone can see them. Received files are hidden until you sign in again.',
 			[
 				{ text: 'Cancel', style: 'cancel' },
 				{
-					text: 'Delete them and sign out',
+					text: 'Delete all and sign out',
 					style: 'destructive',
 					onPress: () => signOut(session, 'delete'),
 				},
-				{ text: 'Sign out', onPress: () => signOut(session, 'hide') },
+				{ text: 'Sign out', onPress: () => signOut(session, 'keep') },
 			],
 		);
 

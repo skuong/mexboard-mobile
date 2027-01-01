@@ -1,14 +1,16 @@
 import { authClient, type Session } from '@/features/auth/lib/auth-client';
-import { deleteAccountClips } from '@/features/clipboard/lib/clip-database';
+import { useClipStore } from '@/features/clipboard/clip-store';
+import {
+	deleteVisibleClips,
+	keepClipsWithoutAccount,
+} from '@/features/clipboard/lib/clip-database';
 import { getDeviceId } from '@/features/devices/lib/device-id';
 import { removeUserDevice } from '@/features/devices/lib/remove-user-device';
 import { deleteReceivedFilesOf } from '@/features/file-transfers/lib/received-files-folder';
 
-/** Signing out also has to work offline, so the server gets only this long to answer. */
 const REMOVE_TIMEOUT_MS = 3_000;
 
-/** What becomes of the account's clips and files on this phone. Hidden ones return at sign-in. */
-export type AccountHistoryChoice = 'hide' | 'delete';
+export type ClipsAfterSignOut = 'keep' | 'delete';
 
 async function removeThisPhone(sessionToken: string) {
 	try {
@@ -19,16 +21,14 @@ async function removeThisPhone(sessionToken: string) {
 	}
 }
 
-/**
- * Signs out and takes this phone off the account's devices. The app stays open without an
- * account; SignedInServices then forgets what it knew about this one.
- */
-export async function signOut({ session, user }: Session, accountHistory: AccountHistoryChoice) {
-	// While still signed in, since the server only lets the account do this.
+export async function signOut({ session, user }: Session, clipsAfterSignOut: ClipsAfterSignOut) {
 	await removeThisPhone(session.token);
-	// The session is gone from this phone even if the server can't be told.
 	await authClient.signOut().catch((error) => console.warn('Could not end the session', error));
-	if (accountHistory === 'hide') return;
-	await deleteAccountClips(user.id);
-	deleteReceivedFilesOf(user.id);
+	if (clipsAfterSignOut === 'keep') {
+		await keepClipsWithoutAccount(user.id);
+	} else {
+		await deleteVisibleClips(user.id);
+		deleteReceivedFilesOf(user.id);
+	}
+	await useClipStore.getState().loadHistory(null);
 }

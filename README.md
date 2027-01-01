@@ -33,14 +33,16 @@ pin and delete those clips, all on the phone. Sending and receiving need an acco
   itself (`components/app-stack.tsx`), so the text and files are still there. They are also kept on
   the phone for a day, in case it closes the app while the person looks for the emailed link.
 - Each clip and received file remembers the account that was signed in when it was added
-  (`account_id`, null for signed out). Only that account sees it again.
+  (`account_id`, null for clips that belong to the phone). Other accounts don't see it.
 - Clips saved signed out stay on the phone after signing in. Nothing sends them but their own
   **Send** button.
-- Signing out asks whether to hide the account's clips and files or delete them, and takes the phone
-  off the account's devices.
+- Signing out takes the phone off the account's devices and asks what to do with the clips. Kept
+  clips belong to the phone from then on, so whoever uses it sees them. Received files are hidden
+  until the account signs in again. The other choice deletes every clip in the Inbox and the files.
 - The trash button beside another device in **Devices** removes it. The server signs it out, and the
   phone can make a new encryption key right after. What is already on that device stays there.
-- A phone that another device removed signs out and says so.
+- A phone that another device removed signs out and says so. Its clips are hidden, not kept, since it
+  may be lost. They are also hidden when a session ends by itself.
 - `SignedInServices` runs everything that needs a session, once for each account.
 
 ## How syncing works
