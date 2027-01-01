@@ -17,6 +17,6 @@ export type Clip = {
 	createdAt: number;
 	/** Pinned clips are listed above the others and kept when old clips are deleted. */
 	isPinned: boolean;
-	/** The account that was signed in when the clip was added. Null for a clip added signed out. */
+	/** Null for clips that belong to the phone: added signed out, or kept after signing out. */
 	accountId: string | null;
 };

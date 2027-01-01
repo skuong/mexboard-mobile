@@ -2,7 +2,6 @@ import { Text, View } from 'react-native';
 import type { SignInReason } from '@/features/auth/lib/open-sign-in';
 import { useClipStore } from '@/features/clipboard/clip-store';
 
-/** What signing in is for, and what it does with the clips already on this phone. */
 export function SignInHeadline({ reason }: { reason?: SignInReason }) {
 	const hasClips = useClipStore((state) => state.clips.length > 0);
 	const isForSending = reason === 'send';
@@ -19,7 +18,7 @@ export function SignInHeadline({ reason }: { reason?: SignInReason }) {
 			</Text>
 			{hasClips && (
 				<Text className="mt-2 text-base leading-6 text-muted">
-					Clips you saved on this phone stay here until you send them.
+					The clips on this phone stay here until you send them.
 				</Text>
 			)}
 		</View>

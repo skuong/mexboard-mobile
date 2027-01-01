@@ -13,7 +13,7 @@ import { addClipToTop, insertClipByTime } from '@/features/clipboard/lib/place-c
 import type { SyncedClip } from '@/features/sync/lib/sync-protocol';
 
 type ClipState = {
-	/** Newest first: the account's clips and the ones added signed out. */
+	/** Newest first: the account's clips and the ones that belong to the phone. */
 	clips: Clip[];
 	/** The signed-in account the clips are listed for, or null while signed out. */
 	accountId: string | null;

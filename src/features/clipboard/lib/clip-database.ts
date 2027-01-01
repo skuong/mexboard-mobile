@@ -1,16 +1,8 @@
 import type { Clip, ClipDirection, ClipKind } from '@/features/clipboard/clip';
 import { openClipDatabase, UNKNOWN_ACCOUNT_ID } from '@/features/clipboard/lib/open-clip-database';
 
-/**
- * Older unpinned clips are deleted as new ones are saved, counted apart for each account and
- * for clips added signed out. Pinned clips are always kept.
- */
 const MAX_SAVED_UNPINNED_CLIPS = 500;
 
-/**
- * The clips someone can see: their account's and the ones added signed out. Takes the account
- * id, or null while signed out. In SQLite, IS also compares with null.
- */
 const IS_VISIBLE_TO_ACCOUNT = '(account_id IS NULL OR account_id IS ?)';
 
 type ClipDatabaseRow = {
@@ -20,7 +12,6 @@ type ClipDatabaseRow = {
 	direction: ClipDirection;
 	from_device_id: string | null;
 	created_at: number;
-	/** SQLite has no boolean type: 1 or 0. */
 	is_pinned: number;
 	account_id: string | null;
 };
@@ -38,7 +29,6 @@ function toClip(row: ClipDatabaseRow): Clip {
 	};
 }
 
-/** The clips an account can see, or someone signed out for null, newest first. */
 export async function loadClipHistory(accountId: string | null): Promise<Clip[]> {
 	const database = await openClipDatabase();
 	const rows = await database.getAllAsync<ClipDatabaseRow>(
@@ -48,7 +38,6 @@ export async function loadClipHistory(accountId: string | null): Promise<Clip[]>
 	return rows.map(toClip);
 }
 
-/** Gives an account the clips from before the app recorded accounts. */
 export async function claimClipsOfUnknownAccount(accountId: string): Promise<void> {
 	const database = await openClipDatabase();
 	await database.runAsync(
@@ -58,11 +47,6 @@ export async function claimClipsOfUnknownAccount(accountId: string): Promise<voi
 	);
 }
 
-/**
- * Saves a clip. An older clip with the same content is replaced, so it moves to the top,
- * and the oldest unpinned clips beyond MAX_SAVED_UNPINNED_CLIPS are deleted. Clips of other
- * accounts are left alone.
- */
 export async function saveClip(clip: Clip, visibleToAccountId: string | null): Promise<void> {
 	const database = await openClipDatabase();
 	await database.withTransactionAsync(async () => {
@@ -105,14 +89,12 @@ export async function deleteClip(id: string): Promise<void> {
 	await database.runAsync('DELETE FROM clips WHERE id = ?', id);
 }
 
-/** Deletes the clips an account can see, or someone signed out for null. */
 export async function deleteVisibleClips(accountId: string | null): Promise<void> {
 	const database = await openClipDatabase();
 	await database.runAsync(`DELETE FROM clips WHERE ${IS_VISIBLE_TO_ACCOUNT}`, [accountId]);
 }
 
-/** Deletes an account's clips and keeps the ones added signed out. */
-export async function deleteAccountClips(accountId: string): Promise<void> {
+export async function keepClipsWithoutAccount(accountId: string): Promise<void> {
 	const database = await openClipDatabase();
-	await database.runAsync('DELETE FROM clips WHERE account_id = ?', accountId);
+	await database.runAsync('UPDATE clips SET account_id = NULL WHERE account_id = ?', accountId);
 }

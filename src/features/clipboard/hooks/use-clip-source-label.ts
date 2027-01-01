@@ -1,15 +1,13 @@
+import { useIsSignedIn } from '@/features/auth/hooks/use-is-signed-in';
 import type { Clip } from '@/features/clipboard/clip';
 import { useDeviceName } from '@/features/devices/hooks/use-device-name';
 
-/**
- * Where the clip came from, as shown under it: "From Workstation", "Sent from phone" or
- * "Saved on this phone".
- */
 export function useClipSourceLabel(clip: Clip): string {
+	const isSignedIn = useIsSignedIn();
 	const senderName = useDeviceName(clip.fromDeviceId);
 	switch (clip.direction) {
 		case 'received':
-			return `From ${senderName}`;
+			return isSignedIn ? `From ${senderName}` : 'From another device';
 		case 'sent':
 			return 'Sent from phone';
 		case 'saved':

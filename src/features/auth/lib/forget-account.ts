@@ -7,10 +7,6 @@ import { useKeyRequestPromptStore } from '@/features/sync-encryption/key-request
 import { useSyncEncryptionStore } from '@/features/sync-encryption/sync-encryption-store';
 import { queryClient } from '@/lib/query-client';
 
-/**
- * Drops what the app holds in memory about an account once it signs out, since the app stays
- * open without one. Its clips and files stay stored on the phone, hidden, and so does its key.
- */
 export function forgetAccount() {
 	stopAllTransfers();
 	useFileTransferStore.setState(useFileTransferStore.getInitialState());
@@ -18,7 +14,6 @@ export function forgetAccount() {
 	useSyncEncryptionStore.setState(useSyncEncryptionStore.getInitialState());
 	useKeyRequestPromptStore.setState(useKeyRequestPromptStore.getInitialState());
 	useRemoteStore.setState(useRemoteStore.getInitialState());
-	// The Send sheet can stay open with its text and files, but the devices were the account's.
 	useSendSheetStore.setState({ chosenDevices: [], fileTransferId: null });
 	queryClient.clear();
 }
