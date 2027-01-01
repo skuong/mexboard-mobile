@@ -1,6 +1,10 @@
 import { openBrowserAsync } from 'expo-web-browser';
 import { Switch, Text, View } from 'react-native';
-import { PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from '@/features/auth/lib/legal-pages';
+import {
+	LIBRARY_RULES_URL,
+	PRIVACY_POLICY_URL,
+	TERMS_OF_USE_URL,
+} from '@/features/auth/lib/legal-pages';
 import { useThemeColors } from '@/theme/use-theme-colors';
 
 export type LegalAgreementSwitchProps = {
@@ -8,9 +12,8 @@ export type LegalAgreementSwitchProps = {
 	onHasAgreedChange: (hasAgreed: boolean) => void;
 };
 
-const AGREEMENT_LABEL = 'I agree to the Terms of use and Privacy policy';
+const AGREEMENT_LABEL = 'I agree to the Terms of use, Privacy policy and Slide library rules';
 
-/** Tapping a link only opens the page. Only the switch agrees. */
 export function LegalAgreementSwitch({ hasAgreed, onHasAgreedChange }: LegalAgreementSwitchProps) {
 	const colors = useThemeColors();
 
@@ -25,8 +28,9 @@ export function LegalAgreementSwitch({ hasAgreed, onHasAgreedChange }: LegalAgre
 				ios_backgroundColor={colors.surfaceStrong}
 			/>
 			<Text className="flex-1 text-[13px] leading-5 text-muted">
-				I agree to the <LegalPageLink url={TERMS_OF_USE_URL} label="Terms of use" /> and{' '}
-				<LegalPageLink url={PRIVACY_POLICY_URL} label="Privacy policy" />
+				I agree to the <LegalPageLink url={TERMS_OF_USE_URL} label="Terms of use" />,{' '}
+				<LegalPageLink url={PRIVACY_POLICY_URL} label="Privacy policy" /> and{' '}
+				<LegalPageLink url={LIBRARY_RULES_URL} label="Slide library rules" />
 			</Text>
 		</View>
 	);

@@ -8,7 +8,7 @@ import {
 	LegalAgreementSwitch,
 	type LegalAgreementSwitchProps,
 } from '@/features/auth/components/legal-agreement-switch';
-import { authClient } from '@/features/auth/lib/auth-client';
+import { signInWithPassword, signUpWithPassword } from '@/features/auth/lib/password-account';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -24,10 +24,14 @@ export function PasswordForm({ hasAgreed, onHasAgreedChange }: LegalAgreementSwi
 	const submit = async () => {
 		setIsSubmitting(true);
 		setErrorMessage(null);
-		const options = { headers: { platform: 'mobile' } };
+		const credentials = { email: email.trim(), password };
 		const { error } = isSignUp
-			? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password }, options)
-			: await authClient.signIn.email({ email: email.trim(), password }, options);
+			? await signUpWithPassword({
+					...credentials,
+					name: name.trim(),
+					hasAgreedToLegalPages: hasAgreed,
+				})
+			: await signInWithPassword(credentials);
 		setIsSubmitting(false);
 
 		if (error) setErrorMessage(error.message ?? 'Something went wrong. Try again.');

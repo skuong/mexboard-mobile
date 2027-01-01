@@ -8,9 +8,8 @@ import {
 	LegalAgreementSwitch,
 	type LegalAgreementSwitchProps,
 } from '@/features/auth/components/legal-agreement-switch';
-import { authClient } from '@/features/auth/lib/auth-client';
+import { sendMagicLink } from '@/features/auth/lib/send-magic-link';
 
-/** The emailed link opens the app via mexboard://. */
 export function MagicLinkForm({ hasAgreed, onHasAgreedChange }: LegalAgreementSwitchProps) {
 	const [email, setEmail] = useState('');
 	const [sentToEmail, setSentToEmail] = useState<string | null>(null);
@@ -20,10 +19,10 @@ export function MagicLinkForm({ hasAgreed, onHasAgreedChange }: LegalAgreementSw
 	const sendLink = async () => {
 		setIsSending(true);
 		setErrorMessage(null);
-		const { error } = await authClient.signIn.magicLink(
-			{ email: email.trim(), callbackURL: 'mexboard://' },
-			{ headers: { platform: 'mobile' } },
-		);
+		const { error } = await sendMagicLink({
+			email: email.trim(),
+			hasAgreedToLegalPages: hasAgreed,
+		});
 		setIsSending(false);
 
 		if (error) setErrorMessage(error.message ?? 'Could not send the link. Try again.');
