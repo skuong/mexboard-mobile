@@ -1,16 +1,18 @@
 import { onRelayMessage } from '@/features/relay/lib/receive-relay';
 import { sendRelayMessage } from '@/features/relay/lib/send-relay';
+import { waitForSyncConnection } from '@/features/sync/lib/wait-for-sync-connection';
+import { useSyncStore } from '@/features/sync/sync-store';
 import { type DirectAsk, type DirectEndpoint, parseDirectAnswer } from './direct-messages';
 import type { SealedTransfer } from './file-transfer-api';
 
-const ANSWER_TIMEOUT_MS = 1000;
+const ANSWER_TIMEOUT_MS = 4000;
 
-export function askForDirectEndpoints(
+export async function askForDirectEndpoints(
 	phoneDeviceId: string,
 	computerIds: string[],
 	transfer: SealedTransfer,
 ): Promise<DirectEndpoint[]> {
-	if (computerIds.length === 0) return Promise.resolve([]);
+	if (computerIds.length === 0 || !(await waitForSyncConnection())) return [];
 
 	return new Promise((resolve) => {
 		const endpoints: DirectEndpoint[] = [];
@@ -19,6 +21,7 @@ export function askForDirectEndpoints(
 		const finish = () => {
 			clearTimeout(timeout);
 			stopListening();
+			stopWatchingConnection();
 			resolve(endpoints);
 		};
 		const timeout = setTimeout(finish, ANSWER_TIMEOUT_MS);
@@ -34,6 +37,9 @@ export function askForDirectEndpoints(
 			unanswered.delete(answer.fromDeviceId);
 			if (answer.endpoint) endpoints.push(answer.endpoint);
 			if (unanswered.size === 0) finish();
+		});
+		const stopWatchingConnection = useSyncStore.subscribe(({ status }) => {
+			if (status !== 'live') finish();
 		});
 
 		for (const toDeviceId of computerIds) {
