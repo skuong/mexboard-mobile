@@ -1,3 +1,11 @@
+# [1.11.0](https://github.com/skuong/mexboard-mobile/compare/v1.10.0...v1.11.0) (2027-01-02)
+
+
+### Features
+
+* **icons:** use the desktop app's logo for the app icon, start screen and notifications ([04c0441](https://github.com/skuong/mexboard-mobile/commit/04c0441fb0aec3056c89fa694018b8e33eba23c5))
+* **logo:** show the desktop app's logo in the inbox and on the sign-in screen ([a5bd2e0](https://github.com/skuong/mexboard-mobile/commit/a5bd2e07eb953b1eadb5945aacac8e90b8671377))
+
 # [1.10.0](https://github.com/skuong/mexboard-mobile/compare/v1.9.1...v1.10.0) (2027-01-02)
 
 
