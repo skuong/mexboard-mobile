@@ -65,7 +65,7 @@ async function sealAndSend(client: FileTransferClient, id: string, request: File
 	try {
 		const upload = sealUpload(id, request);
 		if (fileUploadModule) {
-			const computerIds = await findComputersToAsk(recipients);
+			const computerIds = findComputersToAsk(recipients);
 			const directEndpoints = await askForDirectEndpoints(
 				client.deviceId,
 				computerIds,

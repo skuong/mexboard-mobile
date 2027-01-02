@@ -5,7 +5,7 @@ import { directDownloadModule } from './direct-download-module';
 import type { DirectEndpoint, DirectOffer } from './direct-messages';
 import type { FileTransferClient } from './file-transfer-api';
 import { fetchWaitingOffers } from './handle-file-message';
-import { isOnMobileData } from './is-on-mobile-data';
+import { isOnLocalNetwork } from './is-on-local-network';
 import { keepReceivedTransfer } from './keep-received-transfer';
 import { openFileOffer } from './open-file-offer';
 import { deleteTransferFolder } from './received-files-folder';
@@ -17,17 +17,17 @@ function openDirectOffer({ fromDeviceId, transfer }: DirectOffer): IncomingTrans
 	return opened && { ...opened, status: 'downloading', isDirect: true };
 }
 
-async function canReceiveDirectly(): Promise<boolean> {
+function canReceiveDirectly(): boolean {
 	// Direct files save without asking. A user who wants to be asked gets the server's offer instead.
 	const { shareFilesDirectly, autoDownloadSmallFiles } = useSettingsStore.getState();
-	return shareFilesDirectly && autoDownloadSmallFiles && !(await isOnMobileData());
+	return shareFilesDirectly && autoDownloadSmallFiles && isOnLocalNetwork();
 }
 
 export async function receiveFilesDirectly(
 	client: FileTransferClient,
 	offer: DirectOffer,
 ): Promise<boolean> {
-	if (!directDownloadModule || !(await canReceiveDirectly())) return false;
+	if (!directDownloadModule || !canReceiveDirectly()) return false;
 	const transfer = openDirectOffer(offer);
 	if (!transfer || useFileTransferStore.getState().incoming[transfer.id]) return false;
 

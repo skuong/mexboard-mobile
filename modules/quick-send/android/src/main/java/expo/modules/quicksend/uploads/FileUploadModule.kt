@@ -5,6 +5,7 @@ import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.quicksend.XChaCha20Poly1305
+import expo.modules.quicksend.direct.AndroidPhoneNetworks
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -17,6 +18,10 @@ class FileUploadModule : Module() {
 
     Function("isSupported") {
       XChaCha20Poly1305.isSupported
+    }
+
+    Function("isOnLocalNetwork") {
+      AndroidPhoneNetworks(context()).hasLocalNetwork
     }
 
     Function("start") { upload: FileUploadRecord ->
