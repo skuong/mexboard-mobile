@@ -35,6 +35,7 @@ declare class FileUploadModule extends NativeModule<{
 	onUploadsChange: (event: { uploads: BackgroundUploadState[] }) => void;
 }> {
 	isSupported(): boolean;
+	isOnLocalNetwork(): boolean;
 	start(upload: BackgroundUpload): void;
 	cancel(transferId: string): boolean;
 	getUploads(): BackgroundUploadState[];

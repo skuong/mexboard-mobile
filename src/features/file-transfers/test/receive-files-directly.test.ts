@@ -8,7 +8,7 @@ import { stopRunningTransfer } from '../lib/running-transfers';
 
 const phone = vi.hoisted(() => ({
 	settings: { shareFilesDirectly: true, autoDownloadSmallFiles: true },
-	isOnMobileData: false,
+	isOnLocalNetwork: true,
 	reportProgress: null as
 		| ((progress: { transferId: string; receivedBytes: number }) => void)
 		| null,
@@ -18,7 +18,7 @@ const phone = vi.hoisted(() => ({
 vi.mock('@/features/settings/settings-store', () => ({
 	useSettingsStore: { getState: () => phone.settings },
 }));
-vi.mock('../lib/is-on-mobile-data', () => ({ isOnMobileData: async () => phone.isOnMobileData }));
+vi.mock('../lib/is-on-local-network', () => ({ isOnLocalNetwork: () => phone.isOnLocalNetwork }));
 vi.mock('../lib/handle-file-message', () => ({ fetchWaitingOffers: vi.fn() }));
 vi.mock('../lib/received-files-folder', () => ({
 	deleteTransferFolder: vi.fn(),
@@ -73,7 +73,7 @@ describe('receiveFilesDirectly', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		phone.settings = { shareFilesDirectly: true, autoDownloadSmallFiles: true };
-		phone.isOnMobileData = false;
+		phone.isOnLocalNetwork = true;
 		useFileTransferStore.setState({ incoming: {} });
 	});
 
@@ -128,7 +128,7 @@ describe('receiveFilesDirectly', () => {
 	it.each([
 		['the user turned it off', () => (phone.settings.shareFilesDirectly = false)],
 		['files wait for the user', () => (phone.settings.autoDownloadSmallFiles = false)],
-		['the phone is on mobile data', () => (phone.isOnMobileData = true)],
+		['the phone has only mobile data', () => (phone.isOnLocalNetwork = false)],
 	])('leaves it to the server when %s', async (_, prepare) => {
 		prepare();
 		expect(await receiveFilesDirectly(client, offer)).toBe(false);
