@@ -1,3 +1,4 @@
+import { leaveAccountDeletedElsewhere } from '@/features/account-deletion/lib/leave-account-deleted-elsewhere';
 import { leaveRemovedAccount } from '@/features/auth/lib/leave-removed-account';
 import { useClipStore } from '@/features/clipboard/clip-store';
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
@@ -14,7 +15,8 @@ import { recordAccountKeyId } from '@/features/sync-encryption/lib/record-accoun
 import { getUsableSyncKey } from '@/features/sync-encryption/sync-encryption-store';
 import { useToastStore } from '@/features/toast/toast-store';
 
-/** A clip sent while the app is open: save it and, if enabled, copy it right away. */
+const canApproveKeyRequests = () => getUsableSyncKey() !== null;
+
 async function receiveLiveClip(syncedClip: SyncedClip) {
 	const clip = await useClipStore.getState().addReceivedClip(syncedClip);
 	const senderName = getCachedDeviceName(syncedClip.fromDeviceId);
@@ -48,13 +50,12 @@ export function handleServerMessage(message: ServerMessage) {
 				message: describeClipRejection(message.reason),
 			});
 		case 'key-request':
-			// Only a phone that holds the key can approve, so others aren't asked.
-			if (!getUsableSyncKey()) return;
+			if (!canApproveKeyRequests()) return;
 			return useKeyRequestPromptStore.getState().addPrompt(toKeyRequestPrompt(message.request));
 		case 'key-request-closed':
 			return useKeyRequestPromptStore.getState().removePrompt(message.id);
 		case 'device-removed':
-			return leaveRemovedAccount();
+			return message.wasAccountDeleted ? leaveAccountDeletedElsewhere() : leaveRemovedAccount();
 		case 'relay':
 			return receiveRelay(message.fromDeviceId, message.payload);
 		case 'file-offer':

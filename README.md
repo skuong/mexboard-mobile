@@ -43,6 +43,10 @@ pin and delete those clips, all on the phone. Sending and receiving need an acco
   phone can make a new encryption key right after. What is already on that device stays there.
 - A phone that another device removed signs out and says so. Its clips are hidden, not kept, since it
   may be lost. They are also hidden when a session ends by itself.
+- **Delete account** in Settings deletes the whole account with a code sent to its address
+  (`features/account-deletion`). The clips stay in the Inbox unless the person chooses otherwise, and
+  received files they haven't saved are deleted. A phone that hears that the account was deleted elsewhere
+  signs out and keeps its clips.
 - `SignedInServices` runs everything that needs a session, once for each account.
 
 ## How syncing works

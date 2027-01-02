@@ -24,7 +24,6 @@ function isKeyRequest(value: unknown): value is KeyRequest {
 	);
 }
 
-/** Returns the message, or null for anything this version of the app doesn't understand. */
 export function parseServerMessage(frame: string): ServerMessage | null {
 	let message: Record<string, unknown>;
 	try {
@@ -62,6 +61,12 @@ export function parseServerMessage(frame: string): ServerMessage | null {
 	if (message.type === 'key-request-closed' && typeof message.id === 'string') {
 		return { v: 1, type: 'key-request-closed', id: message.id };
 	}
-	if (message.type === 'device-removed') return { v: 1, type: 'device-removed' };
+	if (message.type === 'device-removed') {
+		return {
+			v: 1,
+			type: 'device-removed',
+			wasAccountDeleted: message.reason === 'account-deleted',
+		};
+	}
 	return parseFileMessage(message);
 }

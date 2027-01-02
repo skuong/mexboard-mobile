@@ -6,6 +6,12 @@ describe('parsing what the server sends', () => {
 		expect(parseServerMessage('{"v":1,"type":"device-removed"}')).toEqual({
 			v: 1,
 			type: 'device-removed',
+			wasAccountDeleted: false,
 		});
+	});
+
+	it('hears that the whole account was deleted', () => {
+		const frame = '{"v":1,"type":"device-removed","reason":"account-deleted"}';
+		expect(parseServerMessage(frame)).toMatchObject({ wasAccountDeleted: true });
 	});
 });
