@@ -2,16 +2,12 @@ import { useClipStore } from '@/features/clipboard/clip-store';
 import { copyClipToSystemClipboard } from '@/features/clipboard/lib/copy-clip-to-system-clipboard';
 import { getCachedDeviceName } from '@/features/devices/lib/device-name';
 import type { SyncedClip } from '@/features/sync/lib/sync-protocol';
-import { openIncomingClip } from '@/features/sync-encryption/lib/encrypt-synced-clips';
 import { useToastStore } from '@/features/toast/toast-store';
 import { apiFetch } from '@/lib/api-fetch';
+import { findNotifiedClip } from './find-notified-clip';
 
 export type ClipNotificationData = { clipId: string; createdAt: number };
 
-/**
- * Push notifications carry only the clip's id, so fetch it from the server
- * (it keeps clips for 24 hours), save it and copy it.
- */
 export async function copyClipFromNotification(
 	sessionToken: string,
 	{ clipId, createdAt }: ClipNotificationData,
@@ -21,19 +17,24 @@ export async function copyClipFromNotification(
 		`/api/clips?since=${createdAt - 1}&supports=sealed-clips`,
 		sessionToken,
 	);
-	const listedClip = clips.find((clip) => clip.id === clipId);
-	const syncedClip =
-		listedClip && openIncomingClip({ ...listedClip, encrypted: listedClip.encrypted === true });
+	const notifiedClip = findNotifiedClip(clips, clipId);
 
-	if (!syncedClip) {
+	if (notifiedClip.status === 'expired') {
 		showToast({ title: 'That clip has expired', message: 'Clips are kept for 24 hours.' });
 		return;
 	}
+	if (notifiedClip.status === 'unreadable') {
+		showToast({
+			title: "This phone couldn't open that clip",
+			message: "It's encrypted with a key this phone doesn't have yet.",
+		});
+		return;
+	}
 
-	const clip = await useClipStore.getState().addReceivedClip(syncedClip);
+	const clip = await useClipStore.getState().addReceivedClip(notifiedClip.clip);
 	await copyClipToSystemClipboard(clip);
 	showToast({
-		title: `Copied from ${getCachedDeviceName(syncedClip.fromDeviceId)}`,
+		title: `Copied from ${getCachedDeviceName(notifiedClip.clip.fromDeviceId)}`,
 		message: clip.content,
 	});
 }

@@ -5,6 +5,7 @@ import {
 	type ClipNotificationData,
 	copyClipFromNotification,
 } from '@/features/notifications/lib/copy-clip-from-notification';
+import { useSyncEncryptionStore } from '@/features/sync-encryption/sync-encryption-store';
 
 function readClipNotificationData(
 	data: Record<string, unknown> | undefined,
@@ -15,16 +16,15 @@ function readClipNotificationData(
 	return { clipId, createdAt };
 }
 
-/**
- * Copies the clip when the user taps a clip notification or its Copy button,
- * including when that tap is what launched the app.
- */
 export function useClipNotificationResponses(sessionToken: string) {
 	const lastResponse = Notifications.useLastNotificationResponse();
 	const isHistoryLoaded = useIsHistoryLoaded();
+	const isAccountEncryptionKnown = useSyncEncryptionStore(
+		(state) => state.account.state !== 'unknown',
+	);
 
 	useEffect(() => {
-		if (!lastResponse || !isHistoryLoaded) return;
+		if (!lastResponse || !isHistoryLoaded || !isAccountEncryptionKnown) return;
 
 		const clipData = readClipNotificationData(lastResponse.notification.request.content.data);
 		Notifications.clearLastNotificationResponse();
@@ -33,5 +33,5 @@ export function useClipNotificationResponses(sessionToken: string) {
 		copyClipFromNotification(sessionToken, clipData).catch((error) =>
 			console.warn('Copying the clip from a notification failed', error),
 		);
-	}, [lastResponse, isHistoryLoaded, sessionToken]);
+	}, [lastResponse, isHistoryLoaded, isAccountEncryptionKnown, sessionToken]);
 }
