@@ -18,6 +18,8 @@ export function AppStack() {
 			<Stack.Screen name="(tabs)" />
 			<Stack.Screen name="clip/[id]" options={sheetThatOpensAtFirstHeight([0.75, 1])} />
 			<Stack.Screen name="send" options={sheetThatOpensAtFirstHeight([0.9])} />
+			<Stack.Screen name="licenses/index" />
+			<Stack.Screen name="licenses/[title]" />
 			<Stack.Protected guard={isSignedIn}>
 				<Stack.Screen name="received-file" options={sheetThatOpensAtFirstHeight([0.6, 1])} />
 				<Stack.Screen name="encryption" />
