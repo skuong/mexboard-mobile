@@ -1,3 +1,10 @@
+# [1.10.0](https://github.com/skuong/mexboard-mobile/compare/v1.9.1...v1.10.0) (2027-01-02)
+
+
+### Features
+
+* **settings:** show the licenses of the open source software in the app ([ebf3d83](https://github.com/skuong/mexboard-mobile/commit/ebf3d83240b89c62f5dd410249cc301f4e34e2ed))
+
 ## [1.9.1](https://github.com/skuong/mexboard-mobile/compare/v1.9.0...v1.9.1) (2027-01-02)
 
 
