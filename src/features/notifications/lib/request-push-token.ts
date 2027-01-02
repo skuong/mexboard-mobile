@@ -7,6 +7,11 @@ export type PushTokenResult =
 	| { status: 'denied' }
 	| { status: 'unavailable'; reason: string };
 
+function describeTokenError(error: unknown): string {
+	const errorMessage = error instanceof Error ? error.message : String(error);
+	return `This phone couldn't get a push token: ${errorMessage}`;
+}
+
 export async function requestPushToken(): Promise<PushTokenResult> {
 	if (!Device.isDevice) {
 		return { status: 'unavailable', reason: 'Push notifications need a real device.' };
@@ -20,6 +25,10 @@ export async function requestPushToken(): Promise<PushTokenResult> {
 		return { status: 'unavailable', reason: 'The app has no EAS project id (run `eas init`).' };
 	}
 
-	const { data: pushToken } = await Notifications.getExpoPushTokenAsync({ projectId });
-	return { status: 'granted', pushToken };
+	try {
+		const { data: pushToken } = await Notifications.getExpoPushTokenAsync({ projectId });
+		return { status: 'granted', pushToken };
+	} catch (error) {
+		return { status: 'unavailable', reason: describeTokenError(error) };
+	}
 }
