@@ -1,3 +1,10 @@
+## [1.9.1](https://github.com/skuong/mexboard-mobile/compare/v1.9.0...v1.9.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **notifications:** show why the phone couldn't get a push token ([9dd673a](https://github.com/skuong/mexboard-mobile/commit/9dd673aaa034ad65537e6264db959d62ccd2f91b))
+
 # [1.9.0](https://github.com/skuong/mexboard-mobile/compare/v1.8.0...v1.9.0) (2027-01-02)
 
 
