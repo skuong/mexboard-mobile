@@ -37,6 +37,7 @@ export function sendFiles(client: FileTransferClient, request: FilesForDevices):
 		target,
 		status: 'uploading',
 		deliveries: {},
+		directProblems: {},
 	});
 	sealAndSend(client, id, request);
 	return id;

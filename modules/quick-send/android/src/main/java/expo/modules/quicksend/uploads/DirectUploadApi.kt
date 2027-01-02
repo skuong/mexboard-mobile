@@ -23,7 +23,7 @@ class DirectUploadApi(private val computer: DirectConnection) : UploadApi {
   companion object {
     const val DECLINED = "declined"
 
-    suspend fun connect(endpoint: DirectEndpoint, networks: PhoneNetworks): DirectUploadApi? =
-      DirectConnection.open(endpoint, networks)?.let(::DirectUploadApi)
+    suspend fun connect(endpoint: DirectEndpoint, networks: PhoneNetworks) =
+      DirectUploadApi(DirectConnection.open(endpoint, networks))
   }
 }

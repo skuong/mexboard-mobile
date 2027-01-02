@@ -1,8 +1,9 @@
 import { useSettingsStore } from '@/features/settings/settings-store';
 import { type IncomingTransfer, useFileTransferStore } from '../file-transfer-store';
 import { chooseDestinations } from './choose-destinations';
-import { directDownloadModule } from './direct-download-module';
+import { type DirectDownloadModule, directDownloadModule } from './direct-download-module';
 import type { DirectEndpoint, DirectOffer } from './direct-messages';
+import type { DirectReceiveEnd } from './direct-receive-end';
 import type { FileTransferClient } from './file-transfer-api';
 import { fetchWaitingOffers } from './handle-file-message';
 import { isOnLocalNetwork } from './is-on-local-network';
@@ -26,22 +27,24 @@ function canReceiveDirectly(): boolean {
 export async function receiveFilesDirectly(
 	client: FileTransferClient,
 	offer: DirectOffer,
-): Promise<boolean> {
-	if (!directDownloadModule || !canReceiveDirectly()) return false;
+): Promise<DirectReceiveEnd> {
+	if (!directDownloadModule || !canReceiveDirectly()) return { isSettled: false };
 	const transfer = openDirectOffer(offer);
-	if (!transfer || useFileTransferStore.getState().incoming[transfer.id]) return false;
+	if (!transfer || useFileTransferStore.getState().incoming[transfer.id]) {
+		return { isSettled: false };
+	}
 
 	const signal = startRunningTransfer(transfer.id);
 	const stop = () => directDownloadModule?.stop(transfer.id);
 	signal.addEventListener('abort', stop);
 	const stopFollowing = showProgress(transfer);
 	try {
-		return await downloadFiles(transfer, offer.endpoint);
+		return await downloadFiles(directDownloadModule, transfer, offer.endpoint);
 	} catch (error) {
 		console.warn('Receiving files directly failed', error);
 		forgetTransfer(transfer.id);
 		fetchWaitingOffers(client);
-		return false;
+		return { isSettled: false, problem: 'broken-off' };
 	} finally {
 		stopFollowing();
 		signal.removeEventListener('abort', stop);
@@ -60,9 +63,13 @@ function showProgress(transfer: IncomingTransfer): () => void {
 	return () => subscription?.remove();
 }
 
-async function downloadFiles(transfer: IncomingTransfer, endpoint: DirectEndpoint) {
+async function downloadFiles(
+	downloads: DirectDownloadModule,
+	transfer: IncomingTransfer,
+	endpoint: DirectEndpoint,
+): Promise<DirectReceiveEnd> {
 	const destinations = chooseDestinations(transfer);
-	const end = await directDownloadModule?.receive({
+	const end = await downloads.receive({
 		transferId: transfer.id,
 		endpoint,
 		files: transfer.files.map(({ size, key, encoding }, index) => ({
@@ -74,7 +81,8 @@ async function downloadFiles(transfer: IncomingTransfer, endpoint: DirectEndpoin
 	});
 	if (end === 'received') keepReceivedTransfer(transfer, destinations);
 	else forgetTransfer(transfer.id);
-	return end !== 'unreachable';
+	const isSettled = end === 'received' || end === 'stopped';
+	return isSettled ? { isSettled } : { isSettled, problem: end };
 }
 
 function forgetTransfer(id: string) {

@@ -47,7 +47,7 @@ describe('listenForDirectOffers', () => {
 	});
 
 	it('receives what a computer offers', async () => {
-		vi.mocked(receiveFilesDirectly).mockResolvedValue(true);
+		vi.mocked(receiveFilesDirectly).mockResolvedValue({ isSettled: true });
 		relay.listener?.({ fromDeviceId: 'laptop', body: offer });
 		await vi.waitFor(() => expect(receiveFilesDirectly).toHaveBeenCalled());
 		expect(receiveFilesDirectly).toHaveBeenCalledWith(client, {
@@ -59,7 +59,7 @@ describe('listenForDirectOffers', () => {
 	});
 
 	it('tells the computer that it is trying, so the computer waits', async () => {
-		vi.mocked(receiveFilesDirectly).mockResolvedValue(true);
+		vi.mocked(receiveFilesDirectly).mockResolvedValue({ isSettled: true });
 		relay.listener?.({ fromDeviceId: 'laptop', body: offer });
 		await vi.waitFor(() => expect(receiveFilesDirectly).toHaveBeenCalled());
 		expect(vi.mocked(sendRelayMessage).mock.calls).toEqual([
@@ -67,13 +67,17 @@ describe('listenForDirectOffers', () => {
 		]);
 	});
 
-	it('tells the computer to use the server when it cannot', async () => {
-		vi.mocked(receiveFilesDirectly).mockResolvedValue(false);
+	it('tells the computer why it has to use the server', async () => {
+		vi.mocked(receiveFilesDirectly).mockResolvedValue({
+			isSettled: false,
+			problem: 'vpn-on-phone',
+		});
 		relay.listener?.({ fromDeviceId: 'laptop', body: offer });
 		await vi.waitFor(() => expect(sendRelayMessage).toHaveBeenCalledTimes(2));
-		expect(sendRelayMessage).toHaveBeenLastCalledWith(replyOfKind('direct-files-decline'), [
-			'laptop',
-		]);
+		expect(sendRelayMessage).toHaveBeenLastCalledWith(
+			{ ...replyOfKind('direct-files-decline'), problem: 'vpn-on-phone' },
+			['laptop'],
+		);
 	});
 
 	it.each([

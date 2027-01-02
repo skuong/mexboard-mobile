@@ -5,7 +5,9 @@ import { useFileTransferStore } from '../file-transfer-store';
 import { describeOutgoingTransfer } from '../lib/describe-outgoing-transfer';
 import { fileUploadModule } from '../lib/file-upload-module';
 import { formatFileSize } from '../lib/format-file-size';
+import { listServerRouteReasons } from '../lib/list-server-route-reasons';
 import { ProgressBar } from './progress-bar';
+import { ServerRouteNote } from './server-route-note';
 
 export function OutgoingTransferProgress({ transferId }: { transferId: string }) {
 	const colors = useThemeColors();
@@ -35,6 +37,14 @@ export function OutgoingTransferProgress({ transferId }: { transferId: string })
 					{describeOutgoingTransfer(transfer, !!fileUploadModule)}
 				</Text>
 			</View>
+			{listServerRouteReasons(transfer).map(({ computerId, problem }) => (
+				<ServerRouteNote
+					key={computerId}
+					computerId={computerId}
+					problem={problem}
+					isSent={isDone}
+				/>
+			))}
 		</View>
 	);
 }

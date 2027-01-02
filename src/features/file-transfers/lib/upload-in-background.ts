@@ -16,11 +16,6 @@ type UploadRecipients = {
 	target: string;
 };
 
-/**
- * Hands the files to the phone's own upload service, which keeps going when
- * the user leaves the app. The upload doesn't wait for the notification to be
- * allowed: without it, it only runs unseen.
- */
 export function uploadInBackground(
 	client: FileTransferClient,
 	{ transfer, files, manifestFiles }: SealedUpload,
@@ -47,15 +42,15 @@ export function uploadInBackground(
 	requestPermissionsAsync().catch((error) => console.warn('Asking to notify failed', error));
 }
 
-/** Brings the app's transfers up to date with the uploads that are still under way in it. */
 export function followBackgroundUploads(uploads: BackgroundUploadState[]) {
 	for (const upload of uploads) {
-		const { transferId, status, sentBytes, isDirect, directOutcomes, failure } = upload;
+		const { transferId, status, sentBytes, isDirect, directOutcomes, directProblems, failure } =
+			upload;
 		const { outgoing, updateOutgoing } = useFileTransferStore.getState();
 		const transfer = outgoing[transferId];
 		if (!isUnderWay(transfer?.status)) continue;
 		const deliveries = { ...transfer.deliveries, ...directOutcomes };
-		updateOutgoing(transferId, { sentBytes, isDirect, deliveries });
+		updateOutgoing(transferId, { sentBytes, isDirect, deliveries, directProblems });
 		if (status === 'uploading' || status === 'waiting') {
 			updateOutgoing(transferId, { status });
 		} else if (status === 'failed') {

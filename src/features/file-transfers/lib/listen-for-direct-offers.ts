@@ -14,18 +14,19 @@ export function listenForDirectOffers(client: FileTransferClient) {
 }
 
 async function receiveOrDecline(client: FileTransferClient, offer: DirectOffer) {
-	replyToOffer(client, offer, 'direct-files-trying');
-	if (await receiveFilesDirectly(client, offer)) return;
-	replyToOffer(client, offer, 'direct-files-decline');
+	replyToOffer(client, offer, { kind: 'direct-files-trying' });
+	const end = await receiveFilesDirectly(client, offer);
+	if (end.isSettled) return;
+	replyToOffer(client, offer, { kind: 'direct-files-decline', problem: end.problem });
 }
 
 function replyToOffer(
 	client: FileTransferClient,
 	offer: DirectOffer,
-	kind: ReplyToDirectOffer['kind'],
+	answer: Pick<ReplyToDirectOffer, 'kind' | 'problem'>,
 ) {
 	const reply: ReplyToDirectOffer = {
-		kind,
+		...answer,
 		fromDeviceId: client.deviceId,
 		toDeviceId: offer.fromDeviceId,
 		transferId: offer.transfer.id,

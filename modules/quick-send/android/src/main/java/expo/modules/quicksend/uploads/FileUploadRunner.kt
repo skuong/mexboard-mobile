@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import expo.modules.quicksend.direct.AndroidPhoneNetworks
+import expo.modules.quicksend.direct.DirectProblem
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -76,6 +77,9 @@ class FileUploadRunner(private val context: Context) {
 
     override fun onDirectOutcome(deviceId: String, outcome: DirectOutcome) =
       FileUploads.change(transferId) { it.copy(directOutcomes = it.directOutcomes + (deviceId to outcome)) }
+
+    override fun onDirectProblem(deviceId: String, problem: DirectProblem) =
+      FileUploads.change(transferId) { it.copy(directProblems = it.directProblems + (deviceId to problem)) }
   }
 
   private suspend fun cancelOnServer(api: UploadApi, transferId: String) {
