@@ -55,8 +55,9 @@ class DirectConnection private constructor(
       .trustOnly(PinnedCertificate(endpoint.certificateSha256))
       .writeTimeout(10, TimeUnit.SECONDS)
       .readTimeout(10, TimeUnit.SECONDS)
-      // The computer takes and gives each chunk once: asking again would end the transfer.
-      .retryOnConnectionFailure(false)
+      .sendEachRequestOnlyOnce()
       .build()
+
+    private fun OkHttpClient.Builder.sendEachRequestOnlyOnce() = retryOnConnectionFailure(false)
   }
 }

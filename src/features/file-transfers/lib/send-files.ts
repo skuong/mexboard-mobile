@@ -20,16 +20,10 @@ import { uploadInBackground } from './upload-in-background';
 type FilesForDevices = {
 	files: FileToSend[];
 	recipients: UserDevice[];
-	/** Who those devices are, as in "all your devices". */
 	target: string;
-	/** Whether every one of those devices can open compressed files. */
 	canCompress: boolean;
 };
 
-/**
- * Seals the files on this phone and sends them to the chosen devices. Returns
- * the transfer's id at once; how it goes shows in the file transfer store.
- */
 export function sendFiles(client: FileTransferClient, request: FilesForDevices): string {
 	const { files, recipients, target } = request;
 	const id = randomUUID();

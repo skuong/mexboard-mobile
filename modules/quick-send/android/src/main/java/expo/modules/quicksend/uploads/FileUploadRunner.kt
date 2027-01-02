@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
-/** Runs one upload to its end, keeping its state current and the phone awake while it sends. */
 @TargetApi(Build.VERSION_CODES.P)
 class FileUploadRunner(context: Context) {
   private val interruptedUploads = InterruptedUploads(context)
@@ -76,7 +75,6 @@ class FileUploadRunner(context: Context) {
       FileUploads.change(transferId) { it.copy(directOutcomes = it.directOutcomes + (deviceId to outcome)) }
   }
 
-  /** Frees the account's space at once. The server does it by itself later when this fails. */
   private suspend fun cancelOnServer(api: UploadApi, transferId: String) {
     withTimeoutOrNull(10.seconds) { runCatching { api.cancel(transferId) } }
   }

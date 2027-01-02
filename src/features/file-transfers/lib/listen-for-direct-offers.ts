@@ -4,7 +4,6 @@ import { type DirectDecline, type DirectOffer, parseDirectOffer } from './direct
 import type { FileTransferClient } from './file-transfer-api';
 import { receiveFilesDirectly } from './receive-files-directly';
 
-/** Receives the files that computers on the same network offer. Returns a function that stops. */
 export function listenForDirectOffers(client: FileTransferClient) {
 	return onRelayMessage(({ fromDeviceId: senderNamedByServer, body }) => {
 		const offer = parseDirectOffer(body);

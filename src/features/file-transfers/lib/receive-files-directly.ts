@@ -23,7 +23,6 @@ async function canReceiveDirectly(): Promise<boolean> {
 	return shareFilesDirectly && autoDownloadSmallFiles && !(await isOnMobileData());
 }
 
-/** Returns false when the computer has to send the files through the server instead. */
 export async function receiveFilesDirectly(
 	client: FileTransferClient,
 	offer: DirectOffer,
@@ -41,7 +40,6 @@ export async function receiveFilesDirectly(
 	} catch (error) {
 		console.warn('Receiving files directly failed', error);
 		forgetTransfer(transfer.id);
-		// The computer may have noticed first, and offered the files again while they were listed here.
 		fetchWaitingOffers(client);
 		return false;
 	} finally {
@@ -51,7 +49,6 @@ export async function receiveFilesDirectly(
 	}
 }
 
-/** The card shows up with the first progress, so a computer out of reach leaves no trace. */
 function showProgress(transfer: IncomingTransfer): () => void {
 	const subscription = directDownloadModule?.addListener(
 		'onProgress',

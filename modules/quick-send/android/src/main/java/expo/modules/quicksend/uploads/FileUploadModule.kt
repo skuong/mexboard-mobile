@@ -23,7 +23,6 @@ class FileUploadModule : Module() {
       FileUploadService.start(context(), upload.toUpload())
     }
 
-    /** False when the transfer isn't being uploaded here. */
     Function("cancel") { transferId: String ->
       FileUploads.isUnderWay(transferId).also {
         FileUploads.end(transferId, FileUploadStatus.CANCELLED)

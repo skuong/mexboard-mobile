@@ -45,7 +45,6 @@ class FileSender(
       if (error.reason != DirectUploadApi.DECLINED) return false
       DirectOutcome.DECLINED
     } catch (error: Exception) {
-      // FileNotFoundException is an IOException too, but the server can't help with a missing file.
       val isConnectionLost = error is IOException && error !is FileNotFoundException
       if (isConnectionLost) return false
       cancelOn(computer, upload.transferId)
