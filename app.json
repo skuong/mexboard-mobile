@@ -39,7 +39,12 @@
 			"expo-status-bar",
 			"expo-web-browser",
 			"expo-sqlite",
-			"expo-notifications",
+			[
+				"expo-notifications",
+				{
+					"icon": "./assets/images/notification-icon.png"
+				}
+			],
 			"expo-font",
 			[
 				"expo-share-intent",
