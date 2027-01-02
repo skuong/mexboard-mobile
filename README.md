@@ -23,6 +23,7 @@ The app uses native modules (SQLite, haptics, the iOS paste button), so it needs
 | `pnpm lint` / `pnpm lint:fix` | Biome lint and format check |
 | `pnpm typecheck` | TypeScript |
 | `pnpm test` | Unit tests |
+| `pnpm write-license-notices` | Updates the open source notices that the app shows. Run it after you add or update a package |
 
 ## Using it without an account
 

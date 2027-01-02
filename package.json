@@ -11,7 +11,8 @@
 		"lint:fix": "biome check --write .",
 		"format": "biome format --write .",
 		"typecheck": "tsc --noEmit",
-		"test": "vitest run"
+		"test": "vitest run",
+		"write-license-notices": "node scripts/licenses/write-license-notices.ts"
 	},
 	"dependencies": {
 		"@better-auth/expo": "^1.6.10",
