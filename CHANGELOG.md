@@ -1,3 +1,10 @@
+# [1.9.0](https://github.com/skuong/mexboard-mobile/compare/v1.8.0...v1.9.0) (2027-01-02)
+
+
+### Features
+
+* **account:** delete the account from Settings with an emailed code ([f5dc62b](https://github.com/skuong/mexboard-mobile/commit/f5dc62ba80a9628e947c1f2396d5c9870bd2415f))
+
 # [1.8.0](https://github.com/skuong/mexboard-mobile/compare/v1.7.0...v1.8.0) (2027-01-01)
 
 
