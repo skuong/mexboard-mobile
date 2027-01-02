@@ -1,9 +1,5 @@
 import type { SealedTransfer } from './file-transfer-api';
 
-/**
- * Must match the desktop app's file_transfers/direct/messages.rs. Both devices are
- * named inside, since the server could pass a message to or from another one.
- */
 export type DirectAsk = {
 	kind: 'direct-files-ask';
 	fromDeviceId: string;
@@ -18,7 +14,6 @@ export type DirectOffer = {
 	endpoint: DirectEndpoint;
 };
 
-/** The computer then sends the files through the server. */
 export type DirectDecline = {
 	kind: 'direct-files-decline';
 	fromDeviceId: string;

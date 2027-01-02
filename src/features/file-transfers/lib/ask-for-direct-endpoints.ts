@@ -3,7 +3,6 @@ import { sendRelayMessage } from '@/features/relay/lib/send-relay';
 import { type DirectAsk, type DirectEndpoint, parseDirectAnswer } from './direct-messages';
 import type { SealedTransfer } from './file-transfer-api';
 
-/** Apps from before direct sending never answer. */
 const ANSWER_TIMEOUT_MS = 1000;
 
 export function askForDirectEndpoints(

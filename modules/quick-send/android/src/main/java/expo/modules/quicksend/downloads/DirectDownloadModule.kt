@@ -71,7 +71,6 @@ class DirectDownloadModule : Module() {
   }
 }
 
-/** `id` is the end's name in direct-download-module.ts. */
 enum class DirectDownloadEnd(val id: String) {
   RECEIVED("received"),
   STOPPED("stopped"),
