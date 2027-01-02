@@ -36,6 +36,10 @@ const offer = {
 	...address,
 };
 
+function replyOfKind(kind: string) {
+	return { kind, fromDeviceId: 'phone', toDeviceId: 'laptop', transferId: 't-1' };
+}
+
 describe('listenForDirectOffers', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -52,22 +56,24 @@ describe('listenForDirectOffers', () => {
 			transfer,
 			endpoint: { deviceId: 'laptop', ...address },
 		});
-		expect(sendRelayMessage).not.toHaveBeenCalled();
+	});
+
+	it('tells the computer that it is trying, so the computer waits', async () => {
+		vi.mocked(receiveFilesDirectly).mockResolvedValue(true);
+		relay.listener?.({ fromDeviceId: 'laptop', body: offer });
+		await vi.waitFor(() => expect(receiveFilesDirectly).toHaveBeenCalled());
+		expect(vi.mocked(sendRelayMessage).mock.calls).toEqual([
+			[replyOfKind('direct-files-trying'), ['laptop']],
+		]);
 	});
 
 	it('tells the computer to use the server when it cannot', async () => {
 		vi.mocked(receiveFilesDirectly).mockResolvedValue(false);
 		relay.listener?.({ fromDeviceId: 'laptop', body: offer });
-		await vi.waitFor(() => expect(sendRelayMessage).toHaveBeenCalled());
-		expect(sendRelayMessage).toHaveBeenCalledWith(
-			{
-				kind: 'direct-files-decline',
-				fromDeviceId: 'phone',
-				toDeviceId: 'laptop',
-				transferId: 't-1',
-			},
-			['laptop'],
-		);
+		await vi.waitFor(() => expect(sendRelayMessage).toHaveBeenCalledTimes(2));
+		expect(sendRelayMessage).toHaveBeenLastCalledWith(replyOfKind('direct-files-decline'), [
+			'laptop',
+		]);
 	});
 
 	it.each([

@@ -14,8 +14,8 @@ export type DirectOffer = {
 	endpoint: DirectEndpoint;
 };
 
-export type DirectDecline = {
-	kind: 'direct-files-decline';
+export type ReplyToDirectOffer = {
+	kind: 'direct-files-trying' | 'direct-files-decline';
 	fromDeviceId: string;
 	toDeviceId: string;
 	transferId: string;
