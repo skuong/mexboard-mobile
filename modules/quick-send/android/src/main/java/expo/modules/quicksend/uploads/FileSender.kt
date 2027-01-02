@@ -21,7 +21,7 @@ class FileSender(
   private val server: ServerUploadApi,
   private val serverRetry: RetryPolicy,
   private val progress: SendProgress,
-  private val connect: suspend (DirectEndpoint) -> UploadApi? = DirectUploadApi::connect,
+  private val connect: suspend (DirectEndpoint) -> UploadApi?,
 ) {
   suspend fun send(upload: FileUpload) {
     val failedEndpoints = upload.directEndpoints.filterNot { trySendingDirectly(upload, it) }

@@ -3,6 +3,7 @@ package expo.modules.quicksend.uploads
 import expo.modules.quicksend.chunks.ChunkPosition
 import expo.modules.quicksend.direct.DirectConnection
 import expo.modules.quicksend.direct.DirectEndpoint
+import expo.modules.quicksend.direct.PhoneNetworks
 import expo.modules.quicksend.http.binaryBody
 import expo.modules.quicksend.http.jsonBody
 
@@ -22,7 +23,7 @@ class DirectUploadApi(private val computer: DirectConnection) : UploadApi {
   companion object {
     const val DECLINED = "declined"
 
-    suspend fun connect(endpoint: DirectEndpoint): DirectUploadApi? =
-      DirectConnection.open(endpoint)?.let(::DirectUploadApi)
+    suspend fun connect(endpoint: DirectEndpoint, networks: PhoneNetworks): DirectUploadApi? =
+      DirectConnection.open(endpoint, networks)?.let(::DirectUploadApi)
   }
 }
