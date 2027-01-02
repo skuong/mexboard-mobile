@@ -1,9 +1,12 @@
 package expo.modules.quicksend.downloads
 
+import android.content.Context
+import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.quicksend.XChaCha20Poly1305
+import expo.modules.quicksend.direct.AndroidPhoneNetworks
 import expo.modules.quicksend.direct.DirectConnection
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -52,7 +55,8 @@ class DirectDownloadModule : Module() {
     }
 
   private suspend fun receive(record: DirectDownloadRecord): DirectDownloadEnd {
-    val computer = DirectConnection.open(record.endpoint.toEndpoint()) ?: return DirectDownloadEnd.UNREACHABLE
+    val networks = AndroidPhoneNetworks(context())
+    val computer = DirectConnection.open(record.endpoint.toEndpoint(), networks) ?: return DirectDownloadEnd.UNREACHABLE
     var receivedBytes = 0L
     reportProgress(record.transferId, receivedBytes)
     val receiver = DirectReceiver(DirectDownloadApi(computer)) { plaintextBytes ->
@@ -65,6 +69,8 @@ class DirectDownloadModule : Module() {
 
   private fun reportProgress(transferId: String, receivedBytes: Long) =
     sendEvent(ON_PROGRESS, mapOf("transferId" to transferId, "receivedBytes" to receivedBytes))
+
+  private fun context(): Context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
 
   private companion object {
     const val ON_PROGRESS = "onProgress"

@@ -4,6 +4,7 @@ import android.annotation.TargetApi
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import expo.modules.quicksend.direct.AndroidPhoneNetworks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -14,7 +15,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
 @TargetApi(Build.VERSION_CODES.P)
-class FileUploadRunner(context: Context) {
+class FileUploadRunner(private val context: Context) {
   private val interruptedUploads = InterruptedUploads(context)
   private val connection = ConnectionWatcher(context)
   private val wakefulness = UploadWakeLock(context)
@@ -59,7 +60,9 @@ class FileUploadRunner(context: Context) {
       val status = if (isWaiting) FileUploadStatus.WAITING else FileUploadStatus.UPLOADING
       FileUploads.change(transferId) { it.copy(status = status) }
     }
-    return FileSender(api, retry, ShownProgress(transferId))
+    return FileSender(api, retry, ShownProgress(transferId)) { endpoint ->
+      DirectUploadApi.connect(endpoint, AndroidPhoneNetworks(context))
+    }
   }
 
   private inner class ShownProgress(private val transferId: String) : SendProgress {

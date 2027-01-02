@@ -11,8 +11,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
+import java.net.Proxy
 import java.util.concurrent.TimeUnit
-import kotlin.time.Duration.Companion.milliseconds
+import javax.net.SocketFactory
 
 class DirectConnection private constructor(
   private val client: OkHttpClient,
@@ -34,16 +35,20 @@ class DirectConnection private constructor(
   }
 
   companion object {
-    private val CONNECT_TIMEOUT = 1_500.milliseconds
+    private const val WAIT_FOR_ANY_ANSWER_MS = 2_500L
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    suspend fun open(endpoint: DirectEndpoint): DirectConnection? {
-      val client = clientFor(endpoint)
-      return withTimeoutOrNull(CONNECT_TIMEOUT) {
-        endpoint.addresses.asFlow()
-          .flatMapMerge { address ->
+    suspend fun open(endpoint: DirectEndpoint, networks: PhoneNetworks): DirectConnection? {
+      val plan = ConnectionPlan.of(endpoint.addresses, networks)
+      if (plan.attempts.isEmpty()) return null
+      val clients = plan.attempts.map { it.socketFactory }.distinct().associateWith { clientFor(endpoint, it) }
+      return withTimeoutOrNull(plan.timeout) {
+        plan.attempts.asFlow()
+          .flatMapMerge(concurrency = plan.attempts.size) { attempt ->
             flow {
-              val computer = DirectConnection(client, "https://$address:${endpoint.port}", endpoint.token)
+              val client = clients.getValue(attempt.socketFactory)
+              val url = "https://${attempt.address}:${endpoint.port}"
+              val computer = DirectConnection(client, url, endpoint.token)
               if (computer.isReachable()) emit(computer)
             }
           }
@@ -51,8 +56,11 @@ class DirectConnection private constructor(
       }
     }
 
-    private fun clientFor(endpoint: DirectEndpoint) = OkHttpClient.Builder()
+    private fun clientFor(endpoint: DirectEndpoint, socketFactory: SocketFactory) = OkHttpClient.Builder()
+      .socketFactory(socketFactory)
+      .proxy(Proxy.NO_PROXY)
       .trustOnly(PinnedCertificate(endpoint.certificateSha256))
+      .connectTimeout(WAIT_FOR_ANY_ANSWER_MS, TimeUnit.MILLISECONDS)
       .writeTimeout(10, TimeUnit.SECONDS)
       .readTimeout(10, TimeUnit.SECONDS)
       .sendEachRequestOnlyOnce()
