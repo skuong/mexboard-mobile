@@ -84,7 +84,7 @@ describe('receiveFilesDirectly', () => {
 			expect(listed()).toMatchObject({ status: 'downloading', isDirect: true, receivedBytes: 4 });
 			return 'received';
 		});
-		expect(await receiveFilesDirectly(client, offer)).toBe(true);
+		expect(await receiveFilesDirectly(client, offer)).toEqual({ isSettled: true });
 		expect(phone.native.receive).toHaveBeenCalledWith({
 			transferId: 't-1',
 			endpoint,
@@ -99,8 +99,11 @@ describe('receiveFilesDirectly', () => {
 	});
 
 	it('leaves no trace of a computer it cannot reach', async () => {
-		phone.native.receive.mockResolvedValue('unreachable');
-		expect(await receiveFilesDirectly(client, offer)).toBe(false);
+		phone.native.receive.mockResolvedValue('vpn-on-phone');
+		expect(await receiveFilesDirectly(client, offer)).toEqual({
+			isSettled: false,
+			problem: 'vpn-on-phone',
+		});
 		expect(listed()).toBeUndefined();
 		expect(deleteTransferFolder).toHaveBeenCalledWith('t-1');
 	});
@@ -110,7 +113,10 @@ describe('receiveFilesDirectly', () => {
 			phone.reportProgress?.({ transferId: 't-1', receivedBytes: 4 });
 			throw new Error('connection reset');
 		});
-		expect(await receiveFilesDirectly(client, offer)).toBe(false);
+		expect(await receiveFilesDirectly(client, offer)).toEqual({
+			isSettled: false,
+			problem: 'broken-off',
+		});
 		expect(listed()).toBeUndefined();
 		expect(fetchWaitingOffers).toHaveBeenCalledWith(client);
 	});
@@ -121,7 +127,7 @@ describe('receiveFilesDirectly', () => {
 			expect(phone.native.stop).toHaveBeenCalledWith('t-1');
 			return 'stopped';
 		});
-		expect(await receiveFilesDirectly(client, offer)).toBe(true);
+		expect(await receiveFilesDirectly(client, offer)).toEqual({ isSettled: true });
 		expect(listed()).toBeUndefined();
 	});
 
@@ -131,7 +137,7 @@ describe('receiveFilesDirectly', () => {
 		['the phone has only mobile data', () => (phone.isOnLocalNetwork = false)],
 	])('leaves it to the server when %s', async (_, prepare) => {
 		prepare();
-		expect(await receiveFilesDirectly(client, offer)).toBe(false);
+		expect(await receiveFilesDirectly(client, offer)).toEqual({ isSettled: false });
 		expect(phone.native.receive).not.toHaveBeenCalled();
 	});
 });

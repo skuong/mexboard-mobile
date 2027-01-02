@@ -1,14 +1,13 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.direct.DirectProblem
 import expo.modules.quicksend.http.RequestRefusedException
 import java.io.FileNotFoundException
 import java.io.IOException
 
-/** `id` is the status's name in file-upload-module.ts. */
 enum class FileUploadStatus(val id: String) {
   UPLOADING("uploading"),
 
-  /** The connection is gone. The upload carries on by itself once it is back. */
   WAITING("waiting"),
   SENT("sent"),
   FAILED("failed"),
@@ -17,12 +16,10 @@ enum class FileUploadStatus(val id: String) {
   val isUnderWay get() = this == UPLOADING || this == WAITING
 }
 
-/** Why an upload failed: the server's reason and HTTP status, or one of the phone's own reasons and 0. */
 data class UploadFailure(val reason: String, val httpStatus: Int) {
   companion object {
     const val UNREACHABLE = "unreachable"
 
-    /** Android stopped the upload, or didn't let it start because the app had left the screen. */
     const val STOPPED_BY_ANDROID = "stopped-by-android"
     const val FILE_MISSING = "file-missing"
     const val PHONE_PROBLEM = "phone-problem"
@@ -44,6 +41,7 @@ data class FileUploadState(
   val sentBytes: Long = 0,
   val isDirect: Boolean = false,
   val directOutcomes: Map<String, DirectOutcome> = emptyMap(),
+  val directProblems: Map<String, DirectProblem> = emptyMap(),
   val status: FileUploadStatus = FileUploadStatus.UPLOADING,
   val failure: UploadFailure? = null,
 ) {

@@ -1,3 +1,4 @@
+import type { DirectProblem } from './direct-problem';
 import type { SealedTransfer } from './file-transfer-api';
 
 export type DirectAsk = {
@@ -19,6 +20,7 @@ export type ReplyToDirectOffer = {
 	fromDeviceId: string;
 	toDeviceId: string;
 	transferId: string;
+	problem?: DirectProblem;
 };
 
 export type DirectEndpoint = {

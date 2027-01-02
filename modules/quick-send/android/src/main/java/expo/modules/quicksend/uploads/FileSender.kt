@@ -1,6 +1,8 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.direct.ComputerUnreachableException
 import expo.modules.quicksend.direct.DirectEndpoint
+import expo.modules.quicksend.direct.DirectProblem
 import expo.modules.quicksend.http.RequestRefusedException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -13,6 +15,7 @@ interface SendProgress {
   fun onStart(isDirect: Boolean)
   fun onChunkSent(plaintextBytes: Int)
   fun onDirectOutcome(deviceId: String, outcome: DirectOutcome)
+  fun onDirectProblem(deviceId: String, problem: DirectProblem)
 }
 
 enum class DirectOutcome(val nameInApp: String) { RECEIVED("received"), DECLINED("declined") }
@@ -21,7 +24,7 @@ class FileSender(
   private val server: ServerUploadApi,
   private val serverRetry: RetryPolicy,
   private val progress: SendProgress,
-  private val connect: suspend (DirectEndpoint) -> UploadApi?,
+  private val connect: suspend (DirectEndpoint) -> UploadApi,
 ) {
   suspend fun send(upload: FileUpload) {
     val failedEndpoints = upload.directEndpoints.filterNot { trySendingDirectly(upload, it) }
@@ -36,7 +39,12 @@ class FileSender(
   }
 
   private suspend fun trySendingDirectly(upload: FileUpload, endpoint: DirectEndpoint): Boolean {
-    val computer = connect(endpoint) ?: return false
+    val computer = try {
+      connect(endpoint)
+    } catch (error: ComputerUnreachableException) {
+      progress.onDirectProblem(endpoint.deviceId, error.problem)
+      return false
+    }
     progress.onStart(isDirect = true)
     val outcome = try {
       FileUploader(computer, SingleTry, progress::onChunkSent).upload(upload)
@@ -46,7 +54,10 @@ class FileSender(
       DirectOutcome.DECLINED
     } catch (error: Exception) {
       val isConnectionLost = error is IOException && error !is FileNotFoundException
-      if (isConnectionLost) return false
+      if (isConnectionLost) {
+        progress.onDirectProblem(endpoint.deviceId, DirectProblem.BROKEN_OFF)
+        return false
+      }
       cancelOn(computer, upload.transferId)
       throw error
     }

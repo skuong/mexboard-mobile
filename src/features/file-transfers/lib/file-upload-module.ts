@@ -1,6 +1,7 @@
 import { type NativeModule, requireOptionalNativeModule } from 'expo';
 import type { OutgoingStatus } from '../file-transfer-store';
 import type { DirectEndpoint } from './direct-messages';
+import type { DirectProblem } from './direct-problem';
 import type { FileOfferOutcome } from './file-transfer-protocol';
 import { isUnderWay } from './outgoing-transfers';
 
@@ -28,6 +29,7 @@ export type BackgroundUploadState = {
 	sentBytes: number;
 	isDirect: boolean;
 	directOutcomes: Record<string, FileOfferOutcome>;
+	directProblems: Record<string, DirectProblem>;
 	failure: { reason: string; httpStatus: number } | null;
 };
 

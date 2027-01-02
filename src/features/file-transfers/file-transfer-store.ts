@@ -1,9 +1,9 @@
 import { create } from 'zustand';
+import type { DirectProblem } from './lib/direct-problem';
 import type { FileToSend } from './lib/file-to-send';
 import type { FileTransferClient } from './lib/file-transfer-api';
 import type { FileOfferOutcome, ManifestFile } from './lib/file-transfer-protocol';
 
-/** `waiting` is an upload without a connection, which carries on by itself. */
 export type OutgoingStatus = 'uploading' | 'waiting' | 'sent' | 'failed' | 'cancelled';
 
 export type OutgoingTransfer = {
@@ -13,13 +13,11 @@ export type OutgoingTransfer = {
 	sentBytes: number;
 	isDirect: boolean;
 	toDeviceIds: string[];
-	/** Who gets the files, as in "all your devices". */
 	target: string;
 	status: OutgoingStatus;
-	/** What to tell the user about why it failed, once it has. */
 	failureMessage?: string;
-	/** How each device finished with the files, once it says. */
 	deliveries: Record<string, FileOfferOutcome>;
+	directProblems: Record<string, DirectProblem>;
 };
 
 export type IncomingTransfer = {
@@ -28,20 +26,15 @@ export type IncomingTransfer = {
 	files: ManifestFile[];
 	totalBytes: number;
 	receivedBytes: number;
-	/** When the other device finished sending them. */
 	sentAt: number;
-	/** When the server deletes the files if they haven't been downloaded. */
 	expiresAt: number;
 	status: 'offered' | 'downloading' | 'received' | 'failed';
-	/** Left out for files that came through the server. */
 	isDirect?: boolean;
-	/** Where each file was saved on this phone, once received. */
 	savedUris: string[];
 	receivedAt: number | null;
 };
 
 type FileTransferState = {
-	/** Set while the app is signed in, so messages from the server can start downloads. */
 	client: FileTransferClient | null;
 	outgoing: Record<string, OutgoingTransfer>;
 	incoming: Record<string, IncomingTransfer>;

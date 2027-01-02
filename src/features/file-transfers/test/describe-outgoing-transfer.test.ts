@@ -13,6 +13,7 @@ function describeTransfer(change: Partial<OutgoingTransfer>): string {
 		target: 'all your devices',
 		status: 'sent',
 		deliveries: {},
+		directProblems: {},
 		...change,
 	};
 	return describeOutgoingTransfer(transfer, true);

@@ -1,6 +1,8 @@
 package expo.modules.quicksend.uploads
 
+import expo.modules.quicksend.direct.ComputerUnreachableException
 import expo.modules.quicksend.direct.DirectEndpoint
+import expo.modules.quicksend.direct.DirectProblem
 import expo.modules.quicksend.http.RequestRefusedException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
@@ -21,7 +23,10 @@ class FileSenderTest {
   private val desktop = FakeUploadApi()
   private val computers = mutableMapOf("laptop" to laptop, "desktop" to desktop)
   private val progress = RecordedProgress()
-  private val sender = FileSender(server, SingleTry, progress, connect = { computers[it.deviceId] })
+  private val sender = FileSender(server, SingleTry, progress, connect = ::connect)
+
+  private fun connect(endpoint: DirectEndpoint) =
+    computers[endpoint.deviceId] ?: throw ComputerUnreachableException(DirectProblem.VPN_ON_PHONE)
 
   @Test
   fun aFileForComputersNearbyNeverTouchesTheServer() {
@@ -47,7 +52,7 @@ class FileSenderTest {
     computers -= "laptop"
     send(endpoints = listOf("laptop"))
     assertEquals(listOf("create for laptop", "0/0 true", "complete"), server.calls)
-    assertEquals(listOf("server", "10 bytes"), progress.events)
+    assertEquals(listOf("laptop VPN_ON_PHONE", "server", "10 bytes"), progress.events)
   }
 
   @Test
@@ -55,7 +60,7 @@ class FileSenderTest {
     laptop.completeFailures += IOException("out of connect")
     send(endpoints = listOf("laptop"))
     assertEquals(listOf("create for laptop", "0/0 true", "complete"), server.calls)
-    assertEquals(listOf("direct", "10 bytes", "server", "10 bytes"), progress.events)
+    assertEquals(listOf("direct", "10 bytes", "laptop BROKEN_OFF", "server", "10 bytes"), progress.events)
   }
 
   @Test
@@ -112,5 +117,9 @@ private class RecordedProgress : SendProgress {
 
   override fun onDirectOutcome(deviceId: String, outcome: DirectOutcome) {
     events += "$deviceId $outcome"
+  }
+
+  override fun onDirectProblem(deviceId: String, problem: DirectProblem) {
+    events += "$deviceId $problem"
   }
 }

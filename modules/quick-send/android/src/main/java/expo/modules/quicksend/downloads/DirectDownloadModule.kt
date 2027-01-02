@@ -7,6 +7,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.quicksend.XChaCha20Poly1305
 import expo.modules.quicksend.direct.AndroidPhoneNetworks
+import expo.modules.quicksend.direct.ComputerUnreachableException
 import expo.modules.quicksend.direct.DirectConnection
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,8 @@ class DirectDownloadModule : Module() {
       stops[download.transferId] = stop
       try {
         receiveUnlessStopped(download, stop).id
+      } catch (error: ComputerUnreachableException) {
+        error.problem.nameInApp
       } finally {
         stops -= download.transferId
       }
@@ -56,7 +59,7 @@ class DirectDownloadModule : Module() {
 
   private suspend fun receive(record: DirectDownloadRecord): DirectDownloadEnd {
     val networks = AndroidPhoneNetworks(context())
-    val computer = DirectConnection.open(record.endpoint.toEndpoint(), networks) ?: return DirectDownloadEnd.UNREACHABLE
+    val computer = DirectConnection.open(record.endpoint.toEndpoint(), networks)
     var receivedBytes = 0L
     reportProgress(record.transferId, receivedBytes)
     val receiver = DirectReceiver(DirectDownloadApi(computer)) { plaintextBytes ->
@@ -80,5 +83,4 @@ class DirectDownloadModule : Module() {
 enum class DirectDownloadEnd(val id: String) {
   RECEIVED("received"),
   STOPPED("stopped"),
-  UNREACHABLE("unreachable"),
 }

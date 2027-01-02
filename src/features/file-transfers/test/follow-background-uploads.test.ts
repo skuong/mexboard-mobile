@@ -25,6 +25,7 @@ function putTransfer(status: OutgoingStatus) {
 		target: 'your laptop',
 		status,
 		deliveries: {},
+		directProblems: {},
 	});
 }
 
@@ -36,6 +37,7 @@ function follow(state: Partial<BackgroundUploadState>) {
 			sentBytes: 0,
 			isDirect: false,
 			directOutcomes: {},
+			directProblems: {},
 			failure: null,
 			...state,
 		},
@@ -65,6 +67,11 @@ describe('followBackgroundUploads', () => {
 			directOutcomes: { laptop: 'received' },
 		});
 		expect(sentDirectly).toMatchObject({ isDirect: true, deliveries: { laptop: 'received' } });
+	});
+
+	it('keeps why a computer could not get the files directly', () => {
+		const sending = follow({ directProblems: { laptop: 'vpn-on-phone' } });
+		expect(sending.directProblems).toEqual({ laptop: 'vpn-on-phone' });
 	});
 
 	it('removes the copies of sent files the Send sheet no longer lists', () => {

@@ -37,9 +37,13 @@ class DirectConnection private constructor(
   companion object {
     private const val WAIT_FOR_ANY_ANSWER_MS = 2_500L
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    suspend fun open(endpoint: DirectEndpoint, networks: PhoneNetworks): DirectConnection? {
+    suspend fun open(endpoint: DirectEndpoint, networks: PhoneNetworks): DirectConnection {
       val plan = ConnectionPlan.of(endpoint.addresses, networks)
+      return connect(endpoint, plan) ?: throw ComputerUnreachableException(plan.problemIfUnreachable)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun connect(endpoint: DirectEndpoint, plan: ConnectionPlan): DirectConnection? {
       if (plan.attempts.isEmpty()) return null
       val clients = plan.attempts.map { it.socketFactory }.distinct().associateWith { clientFor(endpoint, it) }
       return withTimeoutOrNull(plan.timeout) {
